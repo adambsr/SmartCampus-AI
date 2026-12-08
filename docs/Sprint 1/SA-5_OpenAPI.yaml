@@ -19,6 +19,7 @@ tags:
 - name: Candidats
 - name: Conversations
 - name: Documents
+- name: Documents officiels
 security:
 - accountBearer: []
 paths:
@@ -928,6 +929,194 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /admin/documents:
+    get:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Lister les documents officiels (administrateur)
+      description: SA-41. Corpus officiel IIT/ISB utilisé par le RAG, y compris les pages importées par le crawler.
+      parameters:
+      - {in: query, name: publication_status, schema: {$ref: '#/components/schemas/PublicationStatus'}}
+      - {in: query, name: institution, schema: {type: string, example: IIT}}
+      - {in: query, name: document_type, schema: {$ref: '#/components/schemas/OfficialDocumentType'}}
+      - {in: query, name: program_code, schema: {type: string}}
+      - {in: query, name: q, description: Partie du titre ou de l'identifiant externe, schema: {type: string, minLength: 2}}
+      - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+      - {in: query, name: offset, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        '200':
+          description: Page de documents, du plus récemment modifié au plus ancien
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocumentList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    post:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Importer un document officiel (enregistré en brouillon)
+      description: 'SA-41/SA-42. Fichier PDF ou DOCX, 10 Mo maximum (DOCUMENT_MAX_UPLOAD_MB). Le backend vérifie
+        l''extension et la signature du contenu, calcule le SHA-256 et range le fichier hors de git dans DOCUMENT_STORAGE_DIR.
+        Le document est créé en version 1, au statut draft.'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, title, document_type, institution]
+              properties:
+                file: {type: string, format: binary, description: PDF ou DOCX ; 10 Mo maximum.}
+                title: {type: string, minLength: 3, maxLength: 300}
+                document_type: {$ref: '#/components/schemas/OfficialDocumentType'}
+                institution: {type: string, description: IIT ou ISB}
+                program_code: {type: string, description: Formation liée ; doit appartenir au même établissement.}
+                language: {type: string, example: fr}
+                academic_year: {type: string, pattern: '^\d{4}-\d{4}$', example: 2026-2027}
+      responses:
+        '201':
+          description: Document créé en brouillon
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413':
+          description: Fichier supérieur à la taille maximale.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /admin/documents/{document_id}:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    get:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Consulter un document officiel et l'historique de ses versions
+      responses:
+        '200':
+          description: Document et versions de fichier, de la plus récente à la plus ancienne
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Modifier les informations d'un document officiel
+      description: Le fichier change uniquement par une nouvelle version. program_code null détache la formation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/OfficialDocumentUpdate'}
+      responses:
+        '200':
+          description: Document modifié
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /admin/documents/{document_id}/versions:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    post:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Publier une nouvelle version du fichier
+      description: 'La version augmente de 1 et le statut de publication est conservé : un document publié est
+        remplacé par la nouvelle version. Le texte extrait précédent est effacé pour être extrait à nouveau (SA-44/SA-49).
+        Refusé si le fichier est identique à la version courante ou si le document est retiré.'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary, description: PDF ou DOCX ; 10 Mo maximum.}
+      responses:
+        '201':
+          description: Nouvelle version enregistrée
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413':
+          description: Fichier supérieur à la taille maximale.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /admin/documents/{document_id}/publish:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    post:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Publier un document pour que l'agent IA puisse l'utiliser
+      responses:
+        '200':
+          description: Document publié
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /admin/documents/{document_id}/withdraw:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    post:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Retirer un document des sources de l'agent IA
+      description: Le document et son historique sont conservés ; il peut être publié à nouveau.
+      responses:
+        '200':
+          description: Document retiré
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocument'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /admin/documents/{document_id}/file:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    get:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Télécharger le fichier courant ou une version précédente
+      parameters:
+      - {in: query, name: version, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Fichier en pièce jointe
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '410':
+          description: Le fichier enregistré est introuvable sur le serveur.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /conversations/{conversation_id}/audio:
     post:
       x-implementation-status: future
@@ -1082,6 +1271,11 @@ components:
       schema:
         type: string
         format: uuid
+    OfficialDocumentId:
+      in: path
+      name: document_id
+      required: true
+      schema: {type: integer, format: int64}
     DocumentId:
       in: path
       name: document_id
@@ -1579,6 +1773,72 @@ components:
         created_at:
           type: string
           format: date-time
+    PublicationStatus:
+      type: string
+      enum: [draft, published, withdrawn]
+      description: État éditorial. Seuls les documents published alimentent le RAG.
+    OfficialDocumentType:
+      type: string
+      enum: [academic_program, study_plan, registration, tuition_fees, scholarship, regulation, career,
+        student_services, international, research, brochure, university_info, general_page, pdf_document]
+    OfficialDocumentFile:
+      type: object
+      required: [version, original_name, mime_type, size_bytes, sha256, uploaded_at]
+      properties:
+        version: {type: integer, minimum: 1}
+        original_name: {type: string}
+        mime_type: {type: string}
+        size_bytes: {type: integer, minimum: 1}
+        sha256: {type: string, minLength: 64, maxLength: 64}
+        uploaded_at: {type: string, format: date-time}
+        uploaded_by: {type: [integer, 'null'], format: int64}
+    OfficialDocument:
+      type: object
+      required: [id, external_id, title, document_type, format, institution, version, publication_status,
+        processing_status, has_file, updated_at]
+      properties:
+        id: {type: integer, format: int64}
+        external_id: {type: string, description: 'Identifiant du crawler, ou upload-... pour un fichier importé'}
+        title: {type: string}
+        document_type: {$ref: '#/components/schemas/OfficialDocumentType'}
+        format: {type: string, enum: [html, pdf, docx]}
+        institution: {type: string}
+        program_code: {type: [string, 'null']}
+        language: {type: [string, 'null']}
+        academic_year: {type: [string, 'null']}
+        version: {type: integer, minimum: 1}
+        publication_status: {$ref: '#/components/schemas/PublicationStatus'}
+        processing_status: {type: string, enum: [active, needs_ocr, archived], description: État du crawler et de l'extraction.}
+        source_url: {type: [string, 'null'], description: URL publique pour une page crawlée ; null pour un fichier importé.}
+        has_file: {type: boolean}
+        published_at: {type: [string, 'null'], format: date-time}
+        updated_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        created_by: {type: [integer, 'null'], format: int64}
+        updated_by: {type: [integer, 'null'], format: int64}
+        published_by: {type: [integer, 'null'], format: int64}
+        withdrawn_at: {type: [string, 'null'], format: date-time}
+        withdrawn_by: {type: [integer, 'null'], format: int64}
+        files:
+          type: array
+          description: Présent dans le détail ; versions de la plus récente à la plus ancienne.
+          items: {$ref: '#/components/schemas/OfficialDocumentFile'}
+    OfficialDocumentList:
+      type: object
+      required: [total, items]
+      properties:
+        total: {type: integer, minimum: 0}
+        items: {type: array, items: {$ref: '#/components/schemas/OfficialDocument'}}
+    OfficialDocumentUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title: {type: string, minLength: 3, maxLength: 300}
+        document_type: {$ref: '#/components/schemas/OfficialDocumentType'}
+        program_code: {type: [string, 'null']}
+        language: {type: [string, 'null']}
+        academic_year: {type: [string, 'null'], pattern: '^\d{4}-\d{4}$'}
     Error:
       type: object
       required:

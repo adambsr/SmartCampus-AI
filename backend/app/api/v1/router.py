@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints.admission import router as admission_router
+from app.api.v1.endpoints.admin_documents import router as admin_documents_router
 from app.api.v1.endpoints.admin_users import router as admin_users_router
 from app.api.v1.endpoints.appointments import router as appointments_router
 from app.api.v1.endpoints.auth import router as auth_router
@@ -18,6 +19,7 @@ api_router.include_router(auth_router, tags=["Account authentication"])
 api_router.include_router(candidates_router, tags=["Candidates"])
 api_router.include_router(appointments_router, tags=["Appointments"])
 api_router.include_router(admin_users_router, tags=["User administration"])
+api_router.include_router(admin_documents_router, tags=["Official documents"])
 api_router.include_router(programs_router, tags=["Programs"])
 api_router.include_router(admission_router, tags=["Admission & fees"])
 api_router.include_router(conversations_router, tags=["Conversations"])
