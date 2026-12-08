@@ -78,6 +78,8 @@ class MemoryDb:
             return Cursor(self.conversation.copy() if allowed else None)
         if q.startswith("select id, role, content, language, created_at from conversation_message"):
             return Cursor(rows=list(self.messages))
+        if q.startswith("select id, role, content, created_at from conversation_message"):
+            return Cursor(rows=list(reversed(self.messages))[:params[1]])
         if q.startswith("select status from conversation"):
             owner = params[1]
             allowed = params[0] == self.conversation_id and (
@@ -159,7 +161,7 @@ def test_guest_message_and_transfer_serialize_without_losing_message(setup):
                 visitor_sessions.get_visitor_session(db, session_id=db.session_id, token=token, now=now, settings=settings)
                 conversations.save_exchange(db, conversation_id=db.conversation_id,
                     visitor_session_id=db.session_id, content="Racing message", language="fr",
-                    reply="Assistant reply")
+                    reply="Assistant reply", expected_latest_message=db.messages[0]["id"])
             return True
         except AppError:
             return False

@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -127,6 +127,11 @@ class FakeConnection:
             ]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])))
             return Cursor(rows=rows)
+        if query.startswith("select id, role, content, created_at from conversation_message"):
+            conversation_id, limit = params
+            rows = [row for row in self.message_rows if row["conversation_id"] == conversation_id]
+            rows.sort(key=lambda row: (row["created_at"], str(row["id"])), reverse=True)
+            return Cursor(rows=rows[:limit])
         if query.startswith("insert into conversation_message"):
             message_id, conversation_id, role, content, language, created_at = params
             row = {
@@ -300,9 +305,58 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> Non
     assert hidden.json()["error"]["code"] == "CONVERSATION_NOT_FOUND"
     assert blocked_message.status_code == 404
     assert model.requests == [
-        [{"role": "system", "content": get_system_prompt()}, {"role": "user", "content": content}]
-        for content in ("first", "second")
+        [{"role": "system", "content": get_system_prompt()}, {"role": "user", "content": "first"}],
+        [
+            {"role": "system", "content": get_system_prompt()},
+            {"role": "user", "content": "first"},
+            {"role": "assistant", "content": first.json()["assistant_message"]["content"]},
+            {"role": "user", "content": "second"},
+        ],
     ]
+
+
+def test_oversized_message_is_rejected_before_inference(api) -> None:
+    client, db, _ = api
+    model = FakeChatModel()
+    app.dependency_overrides[get_chat_model] = lambda: model
+    session = _new_session(client)
+    conversation = _new_conversation(client, session)
+    response = client.post(
+        f"/api/v1/conversations/{conversation['id']}/messages",
+        json={"content": "é" * 4096, "content_type": "text"},
+        headers=_headers(session),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "LLM_INPUT_TOO_LONG"
+    assert not model.requests
+    assert not db.message_rows
+
+
+def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api) -> None:
+    client, db, now = api
+    session = _new_session(client)
+    conversation = _new_conversation(client, session)
+    concurrent_message = {
+        "id": uuid4(), "role": "assistant", "content": "Réponse concurrente",
+        "language": None, "created_at": now[0], "conversation_id": UUID(conversation["id"]),
+    }
+
+    class ConcurrentChatModel:
+        def generate(self, messages):
+            db.message_rows.append(concurrent_message)
+            return "Réponse calculée avec un historique différent."
+
+    app.dependency_overrides[get_chat_model] = ConcurrentChatModel
+    response = client.post(
+        f"/api/v1/conversations/{conversation['id']}/messages",
+        json={"content": "Bonjour", "content_type": "text"},
+        headers=_headers(session),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "CONVERSATION_CHANGED"
+    assert db.message_rows == [concurrent_message]
 
 
 @pytest.mark.parametrize(

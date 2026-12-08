@@ -173,10 +173,11 @@ If generation fails, the API saves neither message. It returns a structured
 error with code `LLM_INVALID_RESPONSE` (502), `LLM_UNAVAILABLE` (503), or
 `LLM_TIMEOUT` (504). See the [SA-5 API contract](../docs/SA-5_OpenAPI.yaml).
 
-SA-36 sends the system prompt and current message. The output token limit applies
-to generation only. SA-37 covers prior turns and input budgeting. This route
-returns a single JSON response after generation. Transferred candidate
-conversations currently accept and store text messages.
+The visitor chat returns a single JSON response after generation. SA-37 adds
+recent conversation history and an input budget to that request. See the
+[SA-37 memory guide](../docs/sa37-conversation-memory.md) for configuration and
+how to test a follow-up. Transferred candidate conversations currently accept
+and store text messages.
 
 ### Verification
 
@@ -185,7 +186,7 @@ Open `http://localhost:5173/chat`, start a visitor conversation, and send
 m’aider à m’orienter ? »*. Check that the assistant replies in French and that
 both messages still appear after refreshing the page.
 
-The local Docker smoke test used Qwen 3.5 9B and confirmed that both messages
+The SA-36 local Docker smoke test used Qwen 3.5 9B and confirmed that both messages
 were stored in order and retrievable through the API. The frontend build
 passed. The backend suite reported 72 passed and 14 database-backed tests
 skipped. The adapter and API tests cover timeout, unavailability, and invalid

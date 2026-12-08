@@ -37,6 +37,10 @@ export default function GuestChatPage() {
         setError('L’assistant met trop de temps à répondre. Réessayez dans un instant.')
       } else if (code === 'LLM_UNAVAILABLE' || code === 'LLM_INVALID_RESPONSE') {
         setError('L’assistant est temporairement indisponible. Réessayez dans un instant.')
+      } else if (code === 'LLM_INPUT_TOO_LONG') {
+        setError('Votre message est trop long. Raccourcissez-le puis réessayez.')
+      } else if (code === 'CONVERSATION_CHANGED') {
+        setError('Un échange a été ajouté entre-temps. Actualisez la conversation avant de réessayer.')
       } else {
         setError(e instanceof ApiError ? e.message : 'Impossible d’envoyer le message.')
       }

@@ -42,16 +42,11 @@ reported 72 passed and 14 database-backed tests skipped. See the
 [adapter tests](../backend/tests/test_ollama.py) and
 [visitor API tests](../backend/tests/test_conversations.py).
 
-## Handoff for SA-37 and SA-38
+## Follow-up work
 
-- SA-37 starts where the visitor route assembles the two messages for
-  `ChatModel.generate()`. It currently sends the Markdown system prompt and
-  the latest user message. Reuse SA-26 history to add recent turns from the
-  authorized conversation.
-- The 512-token limit controls output only. For SA-37, budget the input
-  separately, reserve room for the reply, and keep complete recent turns within
-  the available space. The runtime context size and token-counting approach
-  are implementation decisions for SA-37.
+- SA-36 sent the system prompt and latest user message. SA-37 adds recent
+  history and budgets the input separately from the output. See the
+  [SA-37 memory guide](sa37-conversation-memory.md).
 - For SA-38, add a French follow-up whose answer depends on an earlier turn,
   plus ambiguous and unavailable-model cases. The existing SA-36 smoke test
   verifies one real exchange.

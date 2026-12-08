@@ -32,7 +32,10 @@ class OllamaChatModel:
             "model": settings.llm_model,
             "messages": list(messages),
             "stream": False,
-            "options": {"num_predict": settings.llm_max_output_tokens},
+            "options": {
+                "num_ctx": settings.llm_context_tokens,
+                "num_predict": settings.llm_max_output_tokens,
+            },
         }
         if settings.ollama_think is not None:
             payload["think"] = settings.ollama_think

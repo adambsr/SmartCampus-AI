@@ -56,6 +56,7 @@ Invitation delivery is manual; the system does not send email. See [SA-28 accoun
 - [SA-28 authentication and role rules](docs/sa28-auth-roles.md)
 - [SA-29 guest conversation transfer](docs/sa29-guest-account-link.md)
 - [SA-36 visitor chat and LLM integration](docs/sa36-llm-integration.md)
+- [SA-37 visitor conversation memory](docs/sa37-conversation-memory.md)
 - [Backend guide](backend/README.md)
 - [Frontend guide](frontend/README.md)
 

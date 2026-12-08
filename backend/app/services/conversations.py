@@ -80,6 +80,17 @@ def ensure_active_conversation(
         )
 
 
+def recent_messages(
+    conn: Connection, *, conversation_id: UUID, limit: int
+) -> list[dict[str, Any]]:
+    return conn.execute(
+        """SELECT id, role, content, created_at FROM conversation_message
+           WHERE conversation_id = %s
+           ORDER BY created_at DESC, id DESC LIMIT %s""",
+        (conversation_id, limit),
+    ).fetchall()
+
+
 def _insert_message(
     conn: Connection,
     *,
@@ -106,11 +117,19 @@ def save_exchange(
     content: str,
     language: str | None,
     reply: str,
+    expected_latest_message: UUID | None,
 ) -> dict[str, Any]:
     ensure_active_conversation(
         conn, conversation_id=conversation_id, visitor_session_id=visitor_session_id, lock=True
     )
+    latest = next(iter(recent_messages(conn, conversation_id=conversation_id, limit=1)), None)
+    if (latest["id"] if latest else None) != expected_latest_message:
+        raise AppError(
+            "CONVERSATION_CHANGED", "A new reply was saved while you waited. Send your message again.", 409
+        )
     created_at = _now()
+    if latest:
+        created_at = max(created_at, latest["created_at"] + timedelta(microseconds=1))
     return {
         "user_message": _insert_message(
             conn, conversation_id=conversation_id, role="user", content=content,

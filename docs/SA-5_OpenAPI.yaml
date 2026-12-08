@@ -417,7 +417,7 @@ paths:
       tags:
       - Conversations
       summary: Send a visitor message and receive an assistant reply
-      description: Generates a reply to the current text message and stores both messages on success.
+      description: Generates a reply using recent conversation history and stores both messages on success.
       parameters:
       - $ref: '#/components/parameters/ConversationId'
       requestBody:
@@ -438,7 +438,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Conversation is closed
+          description: Conversation is closed or changed while the assistant was generating
           content:
             application/json:
               schema:

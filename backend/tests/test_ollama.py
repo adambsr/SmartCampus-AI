@@ -29,7 +29,7 @@ def test_ollama_uses_configured_model_and_returns_only_reply(monkeypatch):
         assert request.headers["Authorization"] == "Bearer test-key"
         assert json.loads(request.content) == {
             "model": "alternate", "messages": messages, "stream": False, "think": False,
-            "options": {"num_predict": 100},
+            "options": {"num_ctx": 4096, "num_predict": 100},
         }
         return httpx.Response(200, json={
             "done": True,
