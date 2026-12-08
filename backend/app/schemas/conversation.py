@@ -32,6 +32,11 @@ class MessageResponse(BaseModel):
     created_at: datetime
 
 
+class MessageExchange(BaseModel):
+    user_message: MessageResponse
+    assistant_message: MessageResponse
+
+
 class ConversationResponse(BaseModel):
     id: UUID
     visitor_session_id: UUID

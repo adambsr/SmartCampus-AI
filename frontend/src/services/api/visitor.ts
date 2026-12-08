@@ -3,6 +3,7 @@ import { toApiError } from './api-error'
 
 type GuestSession = { id: string; access_token: string; refresh_token: string; expires_at: string }
 export type ChatMessage = { id: string; role: string; content: string; language: string | null; created_at: string }
+type MessageExchange = { user_message: ChatMessage; assistant_message: ChatMessage }
 export type ChatConversation = { id: string; visitor_session_id: string; status: string; created_at: string; messages: ChatMessage[] }
 type StoredGuest = { id: string; refresh_token: string; conversation_id?: string }
 const KEY = 'smartcampus_guest_session'
@@ -66,7 +67,7 @@ export async function currentGuestConversation() {
 }
 
 export async function sendGuestMessage(conversationId: string, content: string) {
-  return guestRequest<ChatMessage>(`/api/v1/conversations/${conversationId}/messages`, 'POST', { content, content_type: 'text' })
+  return guestRequest<MessageExchange>(`/api/v1/conversations/${conversationId}/messages`, 'POST', { content, content_type: 'text' })
 }
 
 export async function linkGuestSession() {

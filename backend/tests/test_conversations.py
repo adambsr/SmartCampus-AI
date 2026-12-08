@@ -1,19 +1,21 @@
-"""SA-26 conversation API tests using an in-memory fake connection."""
+"""Visitor conversation API tests using a fake database and chat model."""
 
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app.core.config import Settings
-from app.db.session import get_db
+from app.core.errors import AppError
+from app.db.session import get_db, get_pool
 from app.main import app
 from app.services import conversations, visitor_sessions
+from app.services.chat_model import get_chat_model, get_system_prompt
 
 
 class Cursor:
@@ -39,6 +41,10 @@ class FakeConnection:
     @contextmanager
     def transaction(self):
         yield
+
+    @contextmanager
+    def connection(self):
+        yield self
 
     def execute(self, sql: str, params: tuple = ()) -> Cursor:
         query = " ".join(sql.lower().split())
@@ -121,11 +127,16 @@ class FakeConnection:
             ]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])))
             return Cursor(rows=rows)
+        if query.startswith("select id, role, content, created_at from conversation_message"):
+            conversation_id, limit = params
+            rows = [row for row in self.message_rows if row["conversation_id"] == conversation_id]
+            rows.sort(key=lambda row: (row["created_at"], str(row["id"])), reverse=True)
+            return Cursor(rows=rows[:limit])
         if query.startswith("insert into conversation_message"):
-            message_id, conversation_id, content, language, created_at = params
+            message_id, conversation_id, role, content, language, created_at = params
             row = {
                 "id": message_id,
-                "role": "user",
+                "role": role,
                 "content": content,
                 "language": language,
                 "created_at": created_at,
@@ -147,9 +158,23 @@ def api(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(visitor_sessions, "_now", lambda: now[0])
     monkeypatch.setattr(conversations, "_now", lambda: now[0])
     app.dependency_overrides[get_db] = lambda: database
+    app.dependency_overrides[get_pool] = lambda: database
+    app.dependency_overrides[get_chat_model] = lambda: FakeChatModel()
     with TestClient(app, client=("203.0.113.10", 12345)) as client:
         yield client, database, now
     app.dependency_overrides.clear()
+
+
+class FakeChatModel:
+    def __init__(self) -> None:
+        self.requests = []
+        self.error: AppError | None = None
+
+    def generate(self, messages):
+        self.requests.append(messages)
+        if self.error:
+            raise self.error
+        return "Bonjour, comment puis-je vous orienter ?"
 
 
 def _new_session(client: TestClient) -> dict[str, Any]:
@@ -238,6 +263,8 @@ def test_conversation_creation_rejects_unsupported_channel_or_language(api, body
 
 def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> None:
     client, _, now = api
+    model = FakeChatModel()
+    app.dependency_overrides[get_chat_model] = lambda: model
     owner = _new_session(client)
     other = _new_session(client)
     conversation = _new_conversation(client, owner)
@@ -254,9 +281,9 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> Non
     )
 
     assert first.status_code == second.status_code == 201
-    assert first.json()["role"] == second.json()["role"] == "user"
-    assert first.json()["language"] == "fr"
-    assert "assistant_message" not in second.json()
+    assert first.json()["user_message"]["role"] == second.json()["user_message"]["role"] == "user"
+    assert first.json()["user_message"]["language"] == "fr"
+    assert first.json()["assistant_message"]["role"] == "assistant"
     retrieved = client.get(
         f"/api/v1/conversations/{conversation['id']}", headers=_headers(owner)
     )
@@ -270,13 +297,88 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> Non
     )
 
     assert retrieved.status_code == 200
-    assert [message["content"] for message in retrieved.json()["messages"]] == [
-        "first",
-        "second",
+    assert retrieved.json()["messages"] == [
+        first.json()["user_message"], first.json()["assistant_message"],
+        second.json()["user_message"], second.json()["assistant_message"],
     ]
     assert hidden.status_code == 404
     assert hidden.json()["error"]["code"] == "CONVERSATION_NOT_FOUND"
     assert blocked_message.status_code == 404
+    assert model.requests == [
+        [{"role": "system", "content": get_system_prompt()}, {"role": "user", "content": "first"}],
+        [
+            {"role": "system", "content": get_system_prompt()},
+            {"role": "user", "content": "first"},
+            {"role": "assistant", "content": first.json()["assistant_message"]["content"]},
+            {"role": "user", "content": "second"},
+        ],
+    ]
+
+
+def test_oversized_message_is_rejected_before_inference(api) -> None:
+    client, db, _ = api
+    model = FakeChatModel()
+    app.dependency_overrides[get_chat_model] = lambda: model
+    session = _new_session(client)
+    conversation = _new_conversation(client, session)
+    response = client.post(
+        f"/api/v1/conversations/{conversation['id']}/messages",
+        json={"content": "é" * 4096, "content_type": "text"},
+        headers=_headers(session),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "LLM_INPUT_TOO_LONG"
+    assert not model.requests
+    assert not db.message_rows
+
+
+def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api) -> None:
+    client, db, now = api
+    session = _new_session(client)
+    conversation = _new_conversation(client, session)
+    concurrent_message = {
+        "id": uuid4(), "role": "assistant", "content": "Réponse concurrente",
+        "language": None, "created_at": now[0], "conversation_id": UUID(conversation["id"]),
+    }
+
+    class ConcurrentChatModel:
+        def generate(self, messages):
+            db.message_rows.append(concurrent_message)
+            return "Réponse calculée avec un historique différent."
+
+    app.dependency_overrides[get_chat_model] = ConcurrentChatModel
+    response = client.post(
+        f"/api/v1/conversations/{conversation['id']}/messages",
+        json={"content": "Bonjour", "content_type": "text"},
+        headers=_headers(session),
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "CONVERSATION_CHANGED"
+    assert db.message_rows == [concurrent_message]
+
+
+@pytest.mark.parametrize(
+    ("code", "status"),
+    [("LLM_TIMEOUT", 504), ("LLM_UNAVAILABLE", 503), ("LLM_INVALID_RESPONSE", 502)],
+)
+def test_model_failure_leaves_no_partial_exchange(api, code, status) -> None:
+    client, db, _ = api
+    model = FakeChatModel()
+    model.error = AppError(code, "Generation failed.", status)
+    app.dependency_overrides[get_chat_model] = lambda: model
+    session = _new_session(client)
+    conversation = _new_conversation(client, session)
+    response = client.post(
+        f"/api/v1/conversations/{conversation['id']}/messages",
+        json={"content": "Bonjour", "content_type": "text"},
+        headers=_headers(session),
+    )
+
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == code
+    assert db.message_rows == []
 
 
 def test_message_creation_requires_token_and_rejects_audio_or_invalid_body(api) -> None:
@@ -367,7 +469,7 @@ def test_openapi_describes_text_only_message_response(api) -> None:
     )
     assert message["responses"]["201"]["content"]["application/json"]["schema"][
         "$ref"
-    ].endswith("/MessageResponse")
+    ].endswith("/MessageExchange")
 
 
 def test_conversation_schema_declares_owner_and_text_only_constraints() -> None:

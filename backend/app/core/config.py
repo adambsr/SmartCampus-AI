@@ -1,8 +1,9 @@
 import json
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -25,6 +26,15 @@ class Settings(BaseSettings):
     account_invite_hours: int = Field(default=24, gt=0)
     # Production must keep this true. A loopback-only HTTP dev deployment may override it.
     auth_cookie_secure: bool = True
+    llm_model: str = Field(default="qwen3.5:9b", min_length=1)
+    llm_timeout_seconds: float = Field(default=120, gt=0)
+    llm_max_output_tokens: int = Field(default=512, gt=0)
+    llm_context_tokens: int = Field(default=4096, gt=0)
+    llm_history_turns: int = Field(default=8, ge=0, le=50)
+    llm_system_prompt_path: Path = Path(__file__).resolve().parents[1] / "prompts" / "system.md"
+    ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
+    ollama_think: bool | None = None
+    ollama_api_key: SecretStr | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -32,6 +42,12 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def validate_llm_context(self) -> "Settings":
+        if self.llm_max_output_tokens >= self.llm_context_tokens:
+            raise ValueError("LLM_CONTEXT_TOKENS must exceed LLM_MAX_OUTPUT_TOKENS")
+        return self
 
     @field_validator("cors_origins", mode="before")
     @classmethod

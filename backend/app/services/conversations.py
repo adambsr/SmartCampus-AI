@@ -1,6 +1,6 @@
 """Visitor-owned conversations and text messages (SA-26)."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -62,36 +62,81 @@ def get_conversation(
     return {**row, "messages": messages}
 
 
-def create_message(
+def ensure_active_conversation(
+    conn: Connection, *, conversation_id: UUID, visitor_session_id: UUID, lock: bool = False
+) -> None:
+    query = """SELECT status FROM conversation
+               WHERE id = %s AND visitor_session_id = %s AND user_id IS NULL"""
+    if lock:
+        query += " FOR UPDATE"
+    conversation = conn.execute(query, (conversation_id, visitor_session_id)).fetchone()
+    if conversation is None:
+        raise _not_found()
+    if conversation["status"] != "active":
+        raise AppError(
+            code="CONVERSATION_CLOSED",
+            message="Messages cannot be added to a closed conversation.",
+            status_code=409,
+        )
+
+
+def recent_messages(
+    conn: Connection, *, conversation_id: UUID, limit: int
+) -> list[dict[str, Any]]:
+    return conn.execute(
+        """SELECT id, role, content, created_at FROM conversation_message
+           WHERE conversation_id = %s
+           ORDER BY created_at DESC, id DESC LIMIT %s""",
+        (conversation_id, limit),
+    ).fetchall()
+
+
+def _insert_message(
+    conn: Connection,
+    *,
+    conversation_id: UUID,
+    role: str,
+    content: str,
+    language: str | None,
+    created_at: datetime,
+) -> dict[str, Any]:
+    return conn.execute(
+        """INSERT INTO conversation_message
+           (id, conversation_id, role, content, language, created_at)
+           VALUES (%s, %s, %s, %s, %s, %s)
+           RETURNING id, role, content, language, created_at""",
+        (uuid4(), conversation_id, role, content, language, created_at),
+    ).fetchone()
+
+
+def save_exchange(
     conn: Connection,
     *,
     conversation_id: UUID,
     visitor_session_id: UUID,
     content: str,
     language: str | None,
-    now: datetime | None = None,
+    reply: str,
+    expected_latest_message: UUID | None,
 ) -> dict[str, Any]:
-    created_at = now or _now()
-    with conn.transaction():
-        conversation = conn.execute(
-            """SELECT status FROM conversation
-               WHERE id = %s AND visitor_session_id = %s AND user_id IS NULL
-               FOR UPDATE""",
-            (conversation_id, visitor_session_id),
-        ).fetchone()
-        if conversation is None:
-            raise _not_found()
-        if conversation["status"] != "active":
-            raise AppError(
-                code="CONVERSATION_CLOSED",
-                message="Messages cannot be added to a closed conversation.",
-                status_code=409,
-            )
-
-        return conn.execute(
-            """INSERT INTO conversation_message
-               (id, conversation_id, role, content, language, created_at)
-               VALUES (%s, %s, 'user', %s, %s, %s)
-               RETURNING id, role, content, language, created_at""",
-            (uuid4(), conversation_id, content, language, created_at),
-        ).fetchone()
+    ensure_active_conversation(
+        conn, conversation_id=conversation_id, visitor_session_id=visitor_session_id, lock=True
+    )
+    latest = next(iter(recent_messages(conn, conversation_id=conversation_id, limit=1)), None)
+    if (latest["id"] if latest else None) != expected_latest_message:
+        raise AppError(
+            "CONVERSATION_CHANGED", "A new reply was saved while you waited. Send your message again.", 409
+        )
+    created_at = _now()
+    if latest:
+        created_at = max(created_at, latest["created_at"] + timedelta(microseconds=1))
+    return {
+        "user_message": _insert_message(
+            conn, conversation_id=conversation_id, role="user", content=content,
+            language=language, created_at=created_at,
+        ),
+        "assistant_message": _insert_message(
+            conn, conversation_id=conversation_id, role="assistant", content=reply,
+            language=None, created_at=created_at + timedelta(microseconds=1),
+        ),
+    }

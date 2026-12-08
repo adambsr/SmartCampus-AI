@@ -37,7 +37,7 @@ npm run preview   # serve the production bundle locally
 | `/` | Public | Landing page with links to the catalog and visitor chat |
 | `/catalog` | Public | Searchable academic program catalog |
 | `/programs/:code` | Public | Program details, published admission data, eligibility check, campaign, and sourced tariffs |
-| `/chat` | Public | Visitor text session and conversation storage; assistant replies are not generated |
+| `/chat` | Public | Visitor text session, assistant replies, and conversation history |
 | `/login` | Public | Sign in |
 | `/register` | Public | Candidate registration |
 | `/activate` | Public | Staff account activation using an invitation token |
@@ -53,7 +53,7 @@ Protected routes enforce account roles in the frontend and rely on backend autho
 
 Typed API clients are in `src/services/api/`. The catalog screens load real program, admission, eligibility, campaign, and tariff responses. Candidate and staff screens use the profile, application, conversation, dossier, and admin APIs. Empty or unpublished backend data is shown as such; illustrative Stitch values are not used as production data.
 
-Visitor session credentials remain in tab `sessionStorage`. A signed-in candidate can explicitly consent to transfer the entire visitor session and its conversations to their account. Transfer invalidates that visitor session. The visitor chat stores text messages but does not produce assistant responses. See [SA-29 conversation transfer](../docs/sa29-guest-account-link.md).
+Visitor session credentials remain in tab `sessionStorage`. A signed-in candidate can explicitly consent to transfer the entire visitor session and its conversations to their account. Transfer invalidates that visitor session. The visitor chat displays each saved user message and assistant reply. See [SA-29 conversation transfer](../docs/sa29-guest-account-link.md).
 
 The frontend does not access the database directly. Configure backend secrets and database settings in the backend environment file as described in the [backend guide](../backend/README.md). Default Neon was confirmed at migration `0008_simplify_roles` (repository head) by authorized read-only verification on 2026-11-27. Other database environments require their own approved migration application; SA-29 transfer requires at least 0007_guest_account_link; the frontend does not apply migrations.
 

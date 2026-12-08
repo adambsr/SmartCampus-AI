@@ -129,11 +129,68 @@ uv.lock                         Locked dependency versions
 
 Database integration, migrations, visitor authentication, account authentication,
 candidate reads, staff provisioning, and the SA-29 consented guest-conversation
-linking flow are implemented. The visitor conversation API stores text messages;
-assistant response generation is not implemented. Migration
+linking flow are implemented. The visitor conversation API generates and stores
+assistant replies. Migration
 `0007_guest_account_link` is applied to the configured Neon database. Other
 database environments must apply it before enabling transfer. See
 `../docs/sa29-guest-account-link.md`.
+
+## SA-36 visitor chat
+
+The [SA-36 handoff](../docs/sa36-llm-integration.md) records the design decisions
+and the starting point for SA-37 and SA-38.
+
+### Setup
+
+Run Ollama and install the model configured by `LLM_MODEL` (default
+`qwen3.5:9b`). Set `OLLAMA_BASE_URL` to `http://127.0.0.1:11434` when FastAPI
+runs on the host, or `http://host.docker.internal:11434` for the local Docker
+Desktop stack with Ollama on the host. The `OLLAMA_THINK` setting can request
+disabled thinking for the benchmarked Qwen model. Set `OLLAMA_API_KEY` only if
+the configured endpoint requires bearer authentication.
+
+The system prompt is [system.md](app/prompts/system.md). To use a different Markdown file,
+set `LLM_SYSTEM_PROMPT_PATH` to an absolute path or one relative to the backend's
+working directory. FastAPI loads the UTF-8 file at startup and reports missing
+or empty prompt files. Restart FastAPI to reload changes. The default Ollama
+response timeout is 120 seconds and the default output limit is 512 tokens.
+See [.env.example](.env.example) for the setting names.
+
+### Request flow
+
+The visitor route uses [ChatModel](app/services/chat_model.py), which accepts
+chat messages and returns reply text. The [Ollama adapter](app/services/ollama.py)
+handles the provider payload, HTTP request, and response validation.
+
+`POST /api/v1/conversations/{conversation_id}/messages` returns
+`201 Created` with a `MessageExchange` containing `user_message` and
+`assistant_message`. FastAPI checks the visitor session and conversation
+ownership, releases the database connection during inference, then rechecks
+access and saves both messages in one transaction. SA-36 uses the existing
+conversation tables.
+
+If generation fails, the API saves neither message. It returns a structured
+error with code `LLM_INVALID_RESPONSE` (502), `LLM_UNAVAILABLE` (503), or
+`LLM_TIMEOUT` (504). See the [SA-5 API contract](../docs/SA-5_OpenAPI.yaml).
+
+The visitor chat returns a single JSON response after generation. SA-37 adds
+recent conversation history and an input budget to that request. See the
+[SA-37 memory guide](../docs/sa37-conversation-memory.md) for configuration and
+how to test a follow-up. Transferred candidate conversations currently accept
+and store text messages.
+
+### Verification
+
+Open `http://localhost:5173/chat`, start a visitor conversation, and send
+*« J’aime les maths et l’informatique. Quelle question me poserais-tu pour
+m’aider à m’orienter ? »*. Check that the assistant replies in French and that
+both messages still appear after refreshing the page.
+
+The SA-36 local Docker smoke test used Qwen 3.5 9B and confirmed that both messages
+were stored in order and retrievable through the API. The frontend build
+passed. The backend suite reported 72 passed and 14 database-backed tests
+skipped. The adapter and API tests cover timeout, unavailability, and invalid
+replies.
 
 ## SA-28 account authentication
 

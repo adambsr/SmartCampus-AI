@@ -3,19 +3,23 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Connection
+from psycopg_pool import ConnectionPool
 
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.core.openapi import ERROR_RESPONSES
-from app.db.session import get_db
+from app.db.session import get_db, get_pool
 from app.schemas.conversation import (
     ConversationCreate,
     ConversationResponse,
-    MessageResponse,
+    MessageExchange,
     VisitorTextMessageCreate,
 )
 from app.schemas.error import ErrorResponse
 from app.services import conversations as service
 from app.services import visitor_sessions
+from app.services.chat_model import ChatModel, get_chat_model, get_system_prompt
+from app.services.conversation_context import build_chat_messages
 
 
 router = APIRouter(responses=ERROR_RESPONSES)
@@ -92,29 +96,49 @@ def get_conversation(
 
 @router.post(
     "/conversations/{conversation_id}/messages",
-    response_model=MessageResponse,
+    response_model=MessageExchange,
     status_code=201,
-    summary="Persist a visitor text message",
+    summary="Send a visitor message and receive an assistant reply",
     description=(
-        "Stores the visitor message and returns it. Assistant response generation is not "
-        "configured; audio content is not supported."
+        "Generates a reply using recent conversation history and stores both messages on success."
     ),
     responses={
         **AUTH_RESPONSES,
         404: ERROR_RESPONSES[404],
-        409: {"model": ErrorResponse, "description": "Conversation is closed"},
+        409: {"model": ErrorResponse, "description": "Conversation closed or changed during generation"},
         422: ERROR_RESPONSES[422],
+        502: {"model": ErrorResponse, "description": "Invalid assistant response"},
+        503: {"model": ErrorResponse, "description": "Assistant unavailable"},
+        504: {"model": ErrorResponse, "description": "Assistant timed out"},
     },
 )
 def create_message(
     conversation_id: UUID,
     body: VisitorTextMessageCreate,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    db: Connection = Depends(get_db),
+    pool: ConnectionPool = Depends(get_pool),
+    model: ChatModel = Depends(get_chat_model),
+    settings: Settings = Depends(get_settings),
 ) -> dict:
-    with db.transaction():
+    with pool.connection() as db, db.transaction():
         session = _authenticated_session(credentials, db)
-        return service.create_message(
+        service.ensure_active_conversation(
             db, conversation_id=conversation_id, visitor_session_id=session["id"],
-            content=body.content, language=body.language,
+        )
+        history = service.recent_messages(
+            db, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2),
+        )
+
+    messages = build_chat_messages(
+        system_prompt=get_system_prompt(), content=body.content,
+        history=reversed(history), settings=settings,
+    )
+    reply = model.generate(messages)
+
+    with pool.connection() as db, db.transaction():
+        session = _authenticated_session(credentials, db)
+        return service.save_exchange(
+            db, conversation_id=conversation_id, visitor_session_id=session["id"],
+            content=body.content, language=body.language, reply=reply,
+            expected_latest_message=history[0]["id"] if history else None,
         )
