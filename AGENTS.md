@@ -11,13 +11,17 @@ The repository uses FastAPI, Python, uv, Psycopg 3, PostgreSQL (Neon), Alembic, 
 For each SA task, read the relevant documents and inspect the actual implementation before planning. Start with:
 
 - `docs/Source of Truth/Projet SmartCampus AI.pdf`
-- `docs/Source of Truth/SMART_CAMPUS_AI_ADAM_SOURCE_OF_TRUTH.md`
-- `docs/Source of Truth/Sprint1_Task_Distribution.docx`
-- `docs/SA-3 Acteurs & Processus Métier.docx`
-- `docs/SA-4 Architecture Technique.docx`
-- `docs/SA-5 Les API et les Règles d’Accès.docx`
-- `docs/SA-5_OpenAPI.yaml`
-- Relevant technical design and API documents under `docs/`, especially SA-12, SA-13, SA-14, SA-17, SA-18 and SA-28.
+- `docs/Source of Truth/SoT Sprint2/SMART_CAMPUS_AI_ADAM_SPRINT2_SOURCE_OF_TRUTH.md`
+- `docs/Source of Truth/SoT Sprint2/Sprint2_Task_Distribution.docx`
+- `docs/Source of Truth/SoT Sprint1/SMART_CAMPUS_AI_ADAM_SOURCE_OF_TRUTH.md`
+- `docs/Source of Truth/SoT Sprint1/Sprint1_Task_Distribution.docx`
+- `docs/Sprint 1/SA-3 Acteurs & Processus Métier.docx`
+- `docs/Sprint 1/SA-4 Architecture Technique.docx`
+- `docs/Sprint 1/SA-5 Les API et les Règles d’Accès.docx`
+- `docs/Sprint 1/SA-5_OpenAPI.yaml`
+- Relevant technical design and API documents under `docs/Sprint 1/`, especially SA-12, SA-13, SA-14, SA-17, SA-18 and SA-28.
+
+Use the Sprint 2 Markdown as the primary reference for Sprint 2 tasks and preserve previously approved project decisions.
 
 Verify actual paths and read document contents, not just filenames. Distinguish official requirements, approved project decisions, proposed parameters and engineering recommendations. Flag conflicts between documents and implementation; do not silently resolve incompatible contracts. Preserve original source-of-truth documents unless explicitly asked to edit them. Update affected API contracts and technical documentation when behavior changes.
 

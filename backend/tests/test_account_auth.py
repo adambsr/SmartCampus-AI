@@ -351,7 +351,7 @@ def test_documented_role_contract_and_implementation_status_match_the_api(api) -
     import yaml
     client, _, _ = api
     actual = client.get("/openapi.json").json()
-    documented = yaml.safe_load((Path(__file__).resolve().parents[2] / "docs/SA-5_OpenAPI.yaml").read_text(encoding="utf-8"))
+    documented = yaml.safe_load((Path(__file__).resolve().parents[2] / "docs/Sprint 1/SA-5_OpenAPI.yaml").read_text(encoding="utf-8"))
     for documented_name, actual_name in [("Account", "AccountPublic"), ("StaffCreateRequest", "StaffCreateRequest")]:
         assert documented["components"]["schemas"][documented_name]["properties"]["role"]["enum"] == actual["components"]["schemas"][actual_name]["properties"]["role"]["enum"]
     for path, operations in documented["paths"].items():

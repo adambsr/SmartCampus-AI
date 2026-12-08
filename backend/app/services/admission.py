@@ -22,7 +22,7 @@ def _program(conn: Connection, code: str) -> dict[str, Any]:
     return row
 
 
-def _norm(text: str) -> str:
+def normalize_background(text: str) -> str:
     """Lowercase without accents, so 'Économie' matches 'Economie'."""
     text = unicodedata.normalize("NFKD", text)
     return "".join(c for c in text if not unicodedata.combining(c)).lower().strip()
@@ -45,32 +45,38 @@ def list_campaigns(conn: Connection, institution: str | None = None,
     return conn.execute(sql + " ORDER BY c.academic_year DESC, i.code", params).fetchall()
 
 
-def get_admission(conn: Connection, code: str) -> dict[str, Any]:
-    prog = _program(conn, code)
+def get_program_requirements(conn: Connection, program_id: int) -> dict[str, Any] | None:
     req = conn.execute(
         """SELECT id, entry_level::text AS entry_level, COALESCE(selection_steps, '{}') AS selection_steps,
                   min_average, language_requirement,
                   COALESCE(required_documents, '{}') AS required_documents, notes, source_url
            FROM admission_requirement WHERE program_id = %s""",
-        (prog["id"],),
+        (program_id,),
     ).fetchone()
     if req is None:
-        raise AppError(code="ADMISSION_NOT_FOUND",
-                       message=f"No admission rules recorded for {prog['code']}.", status_code=404)
+        return None
     backgrounds: dict[str, list[str]] = {k: [] for k in KINDS}
     for row in conn.execute(
         "SELECT kind::text AS kind, value FROM accepted_background WHERE requirement_id = %s ORDER BY id",
         (req.pop("id"),),
     ):
         backgrounds[row["kind"]].append(row["value"])
+    return {**req, "accepted_backgrounds": backgrounds}
+
+
+def get_admission(conn: Connection, code: str) -> dict[str, Any]:
+    prog = _program(conn, code)
+    req = get_program_requirements(conn, prog["id"])
+    if req is None:
+        raise AppError(code="ADMISSION_NOT_FOUND",
+                       message=f"No admission rules recorded for {prog['code']}.", status_code=404)
     campaign = conn.execute(
         """SELECT %s AS institution, academic_year, opens_at, closes_at, status::text AS status
            FROM admission_campaign WHERE institution_id = %s
            ORDER BY (status = 'open') DESC, academic_year DESC LIMIT 1""",
         (prog["institution"], prog["institution_id"]),
     ).fetchone()
-    return {"program_code": prog["code"], "program_name": prog["name"], **req,
-            "accepted_backgrounds": backgrounds, "campaign": campaign}
+    return {"program_code": prog["code"], "program_name": prog["name"], **req, "campaign": campaign}
 
 
 def check_eligibility(conn: Connection, code: str, kind: str, value: str) -> dict[str, Any]:
@@ -83,7 +89,7 @@ def check_eligibility(conn: Connection, code: str, kind: str, value: str) -> dic
                 "reason": ("This program does not list this kind of background."
                            if has_any else
                            "No list of accepted backgrounds is published; ask the admissions office.")}
-    match = _norm(value) in {_norm(a) for a in accepted}
+    match = normalize_background(value) in {normalize_background(a) for a in accepted}
     return {**result, "eligible": match,
             "reason": ("Listed among the accepted backgrounds." if match
                        else "Not in the published list of accepted backgrounds.")}

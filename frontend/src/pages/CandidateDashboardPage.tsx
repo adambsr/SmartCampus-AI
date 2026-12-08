@@ -4,8 +4,9 @@ import { Link } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
 import { LoadState } from '../components/shared/LoadState'
 import { Modal } from '../components/shared/Modal'
+import PreRegistrationDialog from '../components/shared/PreRegistrationDialog'
 import { useAuth } from '../components/shared/AuthContext'
-import { candidateApi, type Application, type ConversationSummary } from '../services/api/candidate'
+import { applicationStatusLabel, candidateApi, type Application, type ConversationSummary } from '../services/api/candidate'
 import { clearGuest, linkGuestSession, pendingGuest, validateGuestSession } from '../services/api/visitor'
 import type { CandidateDossier } from '../services/api/staff'
 
@@ -23,6 +24,7 @@ export default function CandidateDashboardPage() {
   const [transferError, setTransferError] = useState('')
   const [transferNotice, setTransferNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const [registration, setRegistration] = useState<{ id: number | null } | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     candidateApi.profile(controller.signal).then(({ data }) => setProfile({ data, loading: false, error: '' })).catch((e: unknown) => { if (!controller.signal.aborted) setProfile({ data: null, loading: false, error: e instanceof Error ? e.message : 'Profil indisponible.' }) })
@@ -52,10 +54,29 @@ export default function CandidateDashboardPage() {
       setTransferError(caught instanceof Error ? caught.message : 'Transfert impossible.')
     } finally { setTransferring(false) }
   }
-  return <CandidateShell><p className="sc-eyebrow">Espace candidat</p><h1>Bonjour, {account?.full_name}</h1><p className="sc-page-intro">Consultez votre profil, vos candidatures et les conversations associées à votre compte.</p>{transferNotice && <p className="sc-success" role="status">{transferNotice}</p>}
+  return <CandidateShell><p className="sc-eyebrow">Espace candidat</p><h1>Bonjour, {profile.data?.full_name || account?.full_name}</h1><p className="sc-page-intro">Consultez votre profil, vos candidatures et les conversations associées à votre compte.</p>{transferNotice && <p className="sc-success" role="status">{transferNotice}</p>}
     <div className="sc-candidate-grid"><section className="sc-panel"><h2>Mon profil</h2><LoadState loading={profile.loading} error={profile.error} retry={() => setRefresh((n) => n + 1)}>{profile.data && <dl className="sc-facts"><div><dt>Nom</dt><dd>{profile.data.full_name}</dd></div><div><dt>E-mail</dt><dd>{profile.data.email}</dd></div><div><dt>Niveau actuel</dt><dd>{profile.data.current_level || 'Non renseigné'}</dd></div><div><dt>Langue préférée</dt><dd>{profile.data.preferred_language}</dd></div></dl>}</LoadState></section>
-      <section className="sc-panel"><h2>Mes candidatures</h2><LoadState loading={applications.loading} error={applications.error} empty={applications.data?.length === 0 ? 'Aucune candidature enregistrée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{applications.data?.map((item) => <li key={item.id}><strong>{item.program_name}</strong><span>{item.institution_code} · {item.status}</span></li>)}</ul></LoadState></section></div>
+      <section className="sc-panel">
+        <div className="sc-title-row sc-application-heading">
+          <h2>Mes candidatures</h2>
+          <button type="button" className="sc-button" onClick={() => setRegistration({ id: null })}>Nouvelle préinscription</button>
+        </div>
+        <LoadState loading={applications.loading} error={applications.error} empty={applications.data?.length === 0 ? 'Aucune candidature enregistrée.' : undefined} retry={() => setRefresh((n) => n + 1)}>
+          <ul className="sc-simple-list">{applications.data?.map((item) => <li key={item.id} className="sc-application-row">
+            <div><strong>{item.program_name}</strong><span>{item.institution_code} · {applicationStatusLabel(item.status)}</span></div>
+            <button type="button" className="sc-button secondary" onClick={() => setRegistration({ id: item.id })}>
+              {item.status === 'draft' ? 'Reprendre le brouillon' : 'Voir la candidature'}
+            </button>
+          </li>)}</ul>
+        </LoadState>
+      </section></div>
     <section className="sc-panel"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
     {showConsent && guest?.conversation_id && <Modal title="Conserver vos conversations" close={() => setShowConsent(false)}><p>Toutes les conversations de cette session visiteur seront liées à votre compte. L’accès visiteur à cette session prendra fin.</p><label className="sc-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> J’accepte le transfert de toute cette session.</label>{transferError && <p className="sc-error" role="alert">{transferError}</p>}<div className="sc-actions"><button type="button" className="sc-button" disabled={!consent || transferring} onClick={transfer}>{transferring ? 'Transfert…' : 'Transférer'}</button><button type="button" className="sc-button secondary" onClick={() => setShowConsent(false)}>Pas maintenant</button></div></Modal>}
+    {registration && !showConsent && <PreRegistrationDialog
+      key={registration.id ?? 'new'}
+      id={registration.id}
+      close={() => setRegistration(null)}
+      onSaved={() => setRefresh((value) => value + 1)}
+    />}
   </CandidateShell>
 }

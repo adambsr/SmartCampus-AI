@@ -322,6 +322,94 @@ paths:
                     items: {$ref: '#/components/schemas/CandidateApplication'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      summary: Créer ou reprendre une préinscription
+      description: Réservé au candidat connecté. Réutilise le dossier du même candidat pour la même formation et campagne, y compris sans campagne.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApplicationCreate'}
+      responses:
+        '200':
+          description: Dossier existant
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '201':
+          description: Brouillon créé
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /candidates/me/applications/{application_id}:
+    parameters:
+    - $ref: '#/components/parameters/ApplicationId'
+    get:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      summary: Consulter sa préinscription
+      responses:
+        '200':
+          description: État du dossier et vérifications de soumission
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    patch:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      summary: Enregistrer son brouillon de préinscription
+      description: Enregistre la sélection et les champs fournis dans le profil commun du candidat. Un dossier soumis est en lecture seule.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApplicationDraftUpdate'}
+      responses:
+        '200':
+          description: Brouillon enregistré
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /candidates/me/applications/{application_id}/submit:
+    parameters:
+    - $ref: '#/components/parameters/ApplicationId'
+    post:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      summary: Soumettre sa demande de préinscription
+      description: Enregistre le consentement et la soumission. Une nouvelle tentative sur un dossier déjà soumis retourne son état et conserve ses horodatages.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ApplicationSubmit'}
+      responses:
+        '200':
+          description: Demande transmise ou état actuel du dossier
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /candidates/{candidate_id}:
     get:
       x-implementation-status: implemented
@@ -861,6 +949,11 @@ components:
       schema:
         type: integer
         format: int64
+    ApplicationId:
+      in: path
+      name: application_id
+      required: true
+      schema: {type: integer, format: int64}
     ConversationId:
       in: path
       name: conversation_id
@@ -949,6 +1042,81 @@ components:
         status: {type: string}
         consent_at: {type: string, format: date-time, nullable: true}
         submitted_at: {type: string, format: date-time, nullable: true}
+    ApplicationCreate:
+      type: object
+      additionalProperties: false
+      required: [program_code]
+      properties:
+        program_code: {type: string, minLength: 1, maxLength: 100}
+        campaign_academic_year: {type: [string, 'null'], pattern: '^[0-9]{4}-[0-9]{4}$'}
+    ApplicationProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        full_name: {type: [string, 'null'], maxLength: 200}
+        current_level: {type: [string, 'null'], maxLength: 200}
+        bac_section: {type: [string, 'null'], maxLength: 200}
+        last_diploma: {type: [string, 'null'], maxLength: 200}
+        last_diploma_specialty: {type: [string, 'null'], maxLength: 200}
+    ApplicationDraftUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        program_code: {type: [string, 'null'], minLength: 1, maxLength: 100}
+        campaign_academic_year:
+          type: [string, 'null']
+          pattern: '^[0-9]{4}-[0-9]{4}$'
+          description: La valeur null retire la campagne. Un changement d’établissement retire la campagne précédente si aucune autre campagne n’est fournie.
+        profile:
+          anyOf:
+          - $ref: '#/components/schemas/ApplicationProfileUpdate'
+          - type: 'null'
+    ApplicationSubmit:
+      type: object
+      additionalProperties: false
+      required: [consent]
+      properties:
+        consent: {type: boolean, description: La soumission exige la valeur true.}
+    ApplicationDetail:
+      allOf:
+      - $ref: '#/components/schemas/CandidateApplication'
+      - type: object
+        required: [program_code, campaign_academic_year, profile, submission_issues, eligibility_guidance, consent_at, submitted_at]
+        properties:
+          program_code: {type: string}
+          campaign_academic_year: {type: [string, 'null']}
+          profile:
+            type: object
+            required: [full_name, email, current_level, bac_section, last_diploma, last_diploma_specialty]
+            properties:
+              full_name: {type: string}
+              email: {type: string}
+              current_level: {type: [string, 'null']}
+              bac_section: {type: [string, 'null']}
+              last_diploma: {type: [string, 'null']}
+              last_diploma_specialty: {type: [string, 'null']}
+          submission_issues:
+            type: array
+            items:
+              type: object
+              required: [field, reason]
+              properties:
+                field: {type: string}
+                reason: {type: string}
+          eligibility_guidance:
+            type: [object, 'null']
+            required: [source_url, entry_level, comparisons]
+            properties:
+              source_url: {type: string}
+              entry_level: {type: string}
+              comparisons:
+                type: array
+                items:
+                  type: object
+                  required: [field, result]
+                  properties:
+                    field: {type: string}
+                    result: {type: string, enum: [listed, not_listed]}
     VisitorSession:
       type: object
       required:
@@ -1249,7 +1417,7 @@ components:
               type: string
   responses:
     Conflict:
-      description: Conflit avec l'état du compte ou une adresse déjà enregistrée
+      description: Conflit avec l’état de la ressource ou avec une valeur déjà enregistrée
       content:
         application/json:
           schema:
