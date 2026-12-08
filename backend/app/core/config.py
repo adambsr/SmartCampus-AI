@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     ollama_think: bool | None = None
     ollama_api_key: SecretStr | None = None
+    # SA-42: uploaded official documents are stored here (never committed to git).
+    document_storage_dir: Path = Path(__file__).resolve().parents[2] / "storage" / "documents"
+    document_max_upload_mb: int = Field(default=10, gt=0, le=100)
 
     model_config = SettingsConfigDict(
         env_file=".env",
