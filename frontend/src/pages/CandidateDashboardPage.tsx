@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
 import { LoadState } from '../components/shared/LoadState'
 import { Modal } from '../components/shared/Modal'
+import { BookingDialog, CandidateAppointments } from '../components/shared/CandidateAppointments'
 import PreRegistrationDialog from '../components/shared/PreRegistrationDialog'
 import { useAuth } from '../components/shared/AuthContext'
 import { applicationStatusLabel, candidateApi, type Application, type ConversationSummary } from '../services/api/candidate'
@@ -25,6 +26,8 @@ export default function CandidateDashboardPage() {
   const [transferNotice, setTransferNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
   const [registration, setRegistration] = useState<{ id: number | null } | null>(null)
+  const [booking, setBooking] = useState<Application | null>(null)
+  const [bookingNotice, setBookingNotice] = useState('')
   useEffect(() => {
     const controller = new AbortController()
     candidateApi.profile(controller.signal).then(({ data }) => setProfile({ data, loading: false, error: '' })).catch((e: unknown) => { if (!controller.signal.aborted) setProfile({ data: null, loading: false, error: e instanceof Error ? e.message : 'Profil indisponible.' }) })
@@ -64,13 +67,20 @@ export default function CandidateDashboardPage() {
         <LoadState loading={applications.loading} error={applications.error} empty={applications.data?.length === 0 ? 'Aucune candidature enregistrée.' : undefined} retry={() => setRefresh((n) => n + 1)}>
           <ul className="sc-simple-list">{applications.data?.map((item) => <li key={item.id} className="sc-application-row">
             <div><strong>{item.program_name}</strong><span>{item.institution_code} · {applicationStatusLabel(item.status)}</span></div>
-            <button type="button" className="sc-button secondary" onClick={() => setRegistration({ id: item.id })}>
-              {item.status === 'draft' ? 'Reprendre le brouillon' : 'Voir la candidature'}
-            </button>
+            <div className="sc-application-actions">
+              <button type="button" className="sc-button secondary" onClick={() => setRegistration({ id: item.id })}>
+                {item.status === 'draft' ? 'Reprendre le brouillon' : 'Voir la candidature'}
+              </button>
+              {item.status === 'submitted' && <button type="button" className="sc-button" onClick={() => setBooking(item)}>
+                Prendre rendez-vous
+              </button>}
+            </div>
           </li>)}</ul>
         </LoadState>
       </section></div>
-    <section className="sc-panel"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
+    {bookingNotice && <p className="sc-success" role="status">{bookingNotice}</p>}
+    <CandidateAppointments refresh={refresh} />
+    <section className="sc-panel sc-candidate-conversations"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
     {showConsent && guest?.conversation_id && <Modal title="Conserver vos conversations" close={() => setShowConsent(false)}><p>Toutes les conversations de cette session visiteur seront liées à votre compte. L’accès visiteur à cette session prendra fin.</p><label className="sc-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> J’accepte le transfert de toute cette session.</label>{transferError && <p className="sc-error" role="alert">{transferError}</p>}<div className="sc-actions"><button type="button" className="sc-button" disabled={!consent || transferring} onClick={transfer}>{transferring ? 'Transfert…' : 'Transférer'}</button><button type="button" className="sc-button secondary" onClick={() => setShowConsent(false)}>Pas maintenant</button></div></Modal>}
     {registration && !showConsent && <PreRegistrationDialog
       key={registration.id ?? 'new'}
@@ -78,5 +88,10 @@ export default function CandidateDashboardPage() {
       close={() => setRegistration(null)}
       onSaved={() => setRefresh((value) => value + 1)}
     />}
+    {booking && !showConsent && <BookingDialog application={booking} close={() => setBooking(null)} onBooked={() => {
+      setBooking(null)
+      setBookingNotice('Rendez-vous confirmé.')
+      setRefresh((value) => value + 1)
+    }} />}
   </CandidateShell>
 }

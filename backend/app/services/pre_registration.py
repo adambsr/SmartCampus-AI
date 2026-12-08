@@ -51,7 +51,7 @@ def _candidate_id(actor: dict[str, Any]) -> int:
     return actor["id"]
 
 
-def _lock_candidate(conn: Connection, candidate_id: int) -> None:
+def lock_candidate(conn: Connection, candidate_id: int) -> None:
     row = conn.execute(
         "SELECT id FROM app_user WHERE id = %s AND role = 'candidate' AND is_active FOR UPDATE",
         (candidate_id,),
@@ -151,7 +151,7 @@ def _detail(conn: Connection, row: dict[str, Any]) -> ApplicationDetail:
     })
 
 
-def _history_actor(conn: Connection, candidate_id: int) -> None:
+def set_history_actor(conn: Connection, candidate_id: int) -> None:
     conn.execute("SELECT set_config('app.user_id', %s, true)", (str(candidate_id),))
 
 
@@ -161,7 +161,7 @@ def create_or_resume(
 ) -> tuple[ApplicationDetail, bool]:
     candidate_id = _candidate_id(actor)
     with conn.transaction():
-        _lock_candidate(conn, candidate_id)
+        lock_candidate(conn, candidate_id)
         program = _program(conn, request.program_code)
         campaign_id = _campaign_id(conn, program["institution_id"], request.campaign_academic_year)
         key = (candidate_id, program["id"], campaign_id)
@@ -173,7 +173,7 @@ def create_or_resume(
         created = False
         if application is None:
             _require_active_program(program)
-            _history_actor(conn, candidate_id)
+            set_history_actor(conn, candidate_id)
             application = conn.execute(
                 """INSERT INTO application (user_id, program_id, campaign_id, source)
                    VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING id""",
@@ -214,7 +214,7 @@ def update_draft(
     candidate_id = _candidate_id(actor)
     try:
         with conn.transaction():
-            _lock_candidate(conn, candidate_id)
+            lock_candidate(conn, candidate_id)
             row = _owned_application(conn, candidate_id, application_id, lock=True)
             if row["status"] != "draft":
                 raise AppError("APPLICATION_NOT_EDITABLE", "Only draft applications can be edited.", 409)
@@ -250,7 +250,7 @@ def submit(
 ) -> ApplicationDetail:
     candidate_id = _candidate_id(actor)
     with conn.transaction():
-        _lock_candidate(conn, candidate_id)
+        lock_candidate(conn, candidate_id)
         row = _owned_application(conn, candidate_id, application_id, lock=True)
         if row["status"] != "draft" and request.consent:
             if row["submitted_at"] is not None and row["consent_at"] is not None:
@@ -262,7 +262,7 @@ def submit(
         if issues:
             raise AppError("APPLICATION_VALIDATION_FAILED", "The application is not ready to submit.", 422, issues)
 
-        _history_actor(conn, candidate_id)
+        set_history_actor(conn, candidate_id)
         conn.execute(
             """UPDATE application SET status = 'submitted', submitted_at = statement_timestamp(),
                       consent_at = statement_timestamp(), updated_at = statement_timestamp()

@@ -31,6 +31,12 @@ def require_candidate(account: dict[str, Any] = Depends(get_current_account)) ->
     return account
 
 
+def require_interviewer(account: dict[str, Any] = Depends(get_current_account)) -> dict[str, Any]:
+    if account["role"] != "interviewer":
+        raise AppError(code="FORBIDDEN", message="Interviewer access is required.", status_code=403)
+    return account
+
+
 def require_admin(account: dict[str, Any] = Depends(get_current_account)) -> dict[str, Any]:
     if account["role"] != "admin":
         raise AppError(code="FORBIDDEN", message="Administrator access is required.", status_code=403)

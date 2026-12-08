@@ -63,3 +63,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:900px){
   .sc-candidate-grid>section:first-child,.sc-candidate-grid>section:nth-child(2){grid-area:auto}
 }
+.sc-candidate main.sc-page:has(.sc-candidate-grid)>section.sc-candidate-conversations{grid-row:6}
+.sc-candidate .sc-simple-list .sc-application-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sc-appointment-options,.sc-appointment-fields{display:grid;gap:12px;min-width:0}
+.sc-appointment-options legend,.sc-appointment-fields legend{margin-bottom:12px;font-weight:600}
+.sc-appointment-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sc-interviewer-appointments .sc-simple-list p,.sc-candidate-appointments .sc-simple-list p{margin:4px 0 0}
+.sc-interviewer-appointments .sc-simple-list li{flex-wrap:wrap}
+@media(max-width:700px){.sc-appointment-fields{grid-template-columns:1fr}}
