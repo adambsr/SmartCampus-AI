@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.api.v1.dependencies import require_candidate
-from app.db.session import get_db
+from app.db.session import get_db, get_pool
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.services import conversations, guest_link, visitor_sessions
@@ -45,6 +45,10 @@ class MemoryDb:
     def transaction(self):
         with self.lock:
             yield
+
+    @contextmanager
+    def connection(self):
+        yield self
 
     def execute(self, sql, params=()):
         q = " ".join(sql.lower().split())
@@ -81,8 +85,8 @@ class MemoryDb:
                 else self.conversation["visitor_session_id"] == owner and self.conversation["user_id"] is None)
             return Cursor({"status": self.conversation["status"]} if allowed else None)
         if q.startswith("insert into conversation_message"):
-            _, _, content, language, created_at = params
-            row = dict(id=params[0], role="user", content=content, language=language, created_at=created_at)
+            role, content, language, created_at = ("user", *params[2:]) if len(params) == 5 else params[2:]
+            row = dict(id=params[0], role=role, content=content, language=language, created_at=created_at)
             self.messages.append(row)
             return Cursor(row)
         raise AssertionError(q)
@@ -153,8 +157,9 @@ def test_guest_message_and_transfer_serialize_without_losing_message(setup):
         try:
             with db.transaction():
                 visitor_sessions.get_visitor_session(db, session_id=db.session_id, token=token, now=now, settings=settings)
-                conversations.create_message(db, conversation_id=db.conversation_id,
-                    visitor_session_id=db.session_id, content="Racing message", language="fr")
+                conversations.save_exchange(db, conversation_id=db.conversation_id,
+                    visitor_session_id=db.session_id, content="Racing message", language="fr",
+                    reply="Assistant reply")
             return True
         except AppError:
             return False
@@ -164,12 +169,13 @@ def test_guest_message_and_transfer_serialize_without_losing_message(setup):
         wrote = write.result()
         linked.result()
     assert db.conversation["user_id"] == 7
-    assert (len(db.messages) == 2) == wrote
+    assert len(db.messages) == (3 if wrote else 1)
 
 
 def test_link_api_requires_explicit_consent_and_visitor_proof(setup):
     db, token, _, _, _ = setup
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_pool] = lambda: db
     try:
         with TestClient(app) as client:
             path = f"/api/v1/visitor-sessions/{db.session_id}/link"

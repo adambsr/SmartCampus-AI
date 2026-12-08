@@ -9,10 +9,12 @@ from app.core.exception_handlers import register_exception_handlers
 from app.core.openapi import ERROR_RESPONSES
 from app.core.request_id import RequestIdMiddleware
 from app.db.session import close_pool
+from app.services.chat_model import get_system_prompt
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    get_system_prompt()
     yield
     close_pool()
 

@@ -416,8 +416,8 @@ paths:
       security: [{visitorBearer: []}]
       tags:
       - Conversations
-      summary: Persist a visitor text message
-      description: Stores the visitor message and returns it. No assistant response, audio processing, or message rate limit is provided by SA-26.
+      summary: Send a visitor message and receive an assistant reply
+      description: Generates a reply to the current text message and stores both messages on success.
       parameters:
       - $ref: '#/components/parameters/ConversationId'
       requestBody:
@@ -428,11 +428,11 @@ paths:
               $ref: '#/components/schemas/VisitorTextMessageCreate'
       responses:
         '201':
-          description: Visitor message persisted; no assistant response is generated
+          description: Visitor message and assistant reply persisted
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
+                $ref: '#/components/schemas/MessageExchange'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -451,6 +451,21 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '502':
+          description: Invalid assistant response
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: Assistant unavailable
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '504':
+          description: Assistant timed out
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /visitor-sessions/{session_id}/link:
     post:
       x-implementation-status: implemented

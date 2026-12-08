@@ -12,7 +12,7 @@ The original visitor session ID stays on each conversation for provenance. Conve
 
 ## Frontend
 
-The `/chat` page provides minimal text conversation storage using SA-25/SA-26; it does not generate assistant replies. Visitor credentials are kept in tab `sessionStorage` through registration or login. The candidate page then displays an unchecked consent prompt explaining the permanent transfer and loss of visitor access. On success, it clears visitor credentials and displays the linked history for continuation.
+The `/chat` page uses SA-25/SA-26 for visitor text conversations and SA-36 for assistant replies. Visitor credentials are kept in tab `sessionStorage` through registration or login. The candidate page then displays an unchecked consent prompt explaining the permanent transfer and loss of visitor access. On success, it clears visitor credentials and displays the linked history for continuation. Candidate message generation is pending.
 
 ## Deployment
 
