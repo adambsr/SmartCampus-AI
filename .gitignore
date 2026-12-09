@@ -2,3 +2,10 @@
 __pycache__/
 .venv/
 *.pyc
+
+# Local Docker development
+/compose.local.yaml
+/.env.docker.local
+/backend/Dockerfile.local*
+/frontend/Dockerfile.local*
+/frontend/nginx.local.conf

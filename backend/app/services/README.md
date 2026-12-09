@@ -7,3 +7,6 @@ SA-28 account authentication, roles, candidate reads, and staff account
 management. SA-29 adds consented visitor-session conversation linking and
 candidate conversation history. SA-36 adds one-turn assistant replies to the
 visitor API via the chat model interface and its Ollama adapter.
+
+SA-44 provides local PDF and DOCX extraction through `document_extraction.extract_text`.
+See the [extraction contract and handoffs](../../../docs/Sprint%202/sa44-document-extraction.md).
