@@ -10,3 +10,6 @@ visitor API via the chat model interface and its Ollama adapter.
 
 SA-44 provides local PDF and DOCX extraction through `document_extraction.extract_text`.
 See the [extraction contract and handoffs](../../../docs/Sprint%202/sa44-document-extraction.md).
+
+SA-45 adds heading-aware chunking and Qwen3 embeddings. See the
+[setup, interfaces, and SA-49 handoff](../../../docs/Sprint%202/sa45-chunking-embeddings.md).
