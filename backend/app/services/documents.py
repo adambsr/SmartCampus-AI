@@ -257,3 +257,17 @@ def file_for_download(conn: Connection, storage: LocalDocumentStorage, *, docume
     if not path.is_file():
         raise AppError("DOCUMENT_FILE_MISSING", "The stored file is missing from the server.", 410)
     return path, row["original_name"], row["mime_type"]
+
+
+def list_changes(conn: Connection, document_id: int) -> dict[str, Any]:
+    """SA-48: change history of a document, newest first (kept even after deletion)."""
+    rows = conn.execute(
+        "SELECT id, change_type::text AS change_type, document_version, previous_version,"
+        " publication_status::text AS publication_status, document_status::text AS processing_status,"
+        " changed_fields, changed_by, changed_at"
+        " FROM document_change WHERE document_id = %s ORDER BY id DESC",
+        (document_id,),
+    ).fetchall()
+    if not rows:
+        raise _not_found()
+    return {"document_id": document_id, "items": rows}

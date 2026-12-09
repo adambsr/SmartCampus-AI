@@ -1117,6 +1117,24 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+  /admin/documents/{document_id}/changes:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    get:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Historique des changements d'un document (SA-48)
+      description: Création, modification, nouvelle version, publication, retrait, archivage et
+        suppression, du plus récent au plus ancien. Toujours disponible après la suppression du document.
+      responses:
+        '200':
+          description: Historique
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocumentChangeList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /conversations/{conversation_id}/audio:
     post:
       x-implementation-status: future
@@ -1829,6 +1847,26 @@ components:
       properties:
         total: {type: integer, minimum: 0}
         items: {type: array, items: {$ref: '#/components/schemas/OfficialDocument'}}
+    OfficialDocumentChangeList:
+      type: object
+      required: [document_id, items]
+      properties:
+        document_id: {type: integer}
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, change_type, document_version, publication_status, processing_status, changed_fields, changed_at]
+            properties:
+              id: {type: integer}
+              change_type: {type: string, enum: [created, updated, new_version, published, withdrawn, archived, deleted]}
+              document_version: {type: integer}
+              previous_version: {type: [integer, 'null']}
+              publication_status: {type: string, enum: [draft, published, withdrawn]}
+              processing_status: {type: string}
+              changed_fields: {type: array, items: {type: string}}
+              changed_by: {type: [integer, 'null']}
+              changed_at: {type: string, format: date-time}
     OfficialDocumentUpdate:
       type: object
       additionalProperties: false
