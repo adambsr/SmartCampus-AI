@@ -71,3 +71,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sc-interviewer-appointments .sc-simple-list p,.sc-candidate-appointments .sc-simple-list p{margin:4px 0 0}
 .sc-interviewer-appointments .sc-simple-list li{flex-wrap:wrap}
 @media(max-width:700px){.sc-appointment-fields{grid-template-columns:1fr}}
+
+.sc-candidate main.sc-page:has(.sc-candidate-grid)>section.sc-candidate-equivalences{grid-row:7}
+.sc-candidate-equivalences .sc-title-row{align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sc-candidate-equivalences .sc-title-row h2{margin:0}
+.sc-equivalence-page{display:grid;gap:18px;max-width:960px}
+.sc-equivalence-page .sc-panel{margin:0}
+.sc-equivalence-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sc-equivalence-fields>*{min-width:0}
+.sc-equivalence-fields>button{align-self:end;justify-self:start}
+.sc-equivalence-page .sc-actions{margin:12px 0 0}
+.sc-equivalence-page form>button{justify-self:start}
+.sc-equivalence-list,.sc-equivalence-sources{padding:0;list-style:none}
+.sc-equivalence-list{display:grid;gap:12px;margin:16px 0 0}
+.sc-equivalence-item,.sc-equivalence-editor{padding:16px;border-radius:10px;background:#f8f8fe;overflow-wrap:anywhere}
+.sc-equivalence-item h3,.sc-equivalence-item p,.sc-equivalence-editor h3{margin:0 0 6px}
+.sc-equivalence-item details{margin-top:12px}
+.sc-equivalence-item summary{min-height:38px;color:var(--sc-blue);cursor:pointer;font-weight:600}
+.sc-equivalence-diagnostics{padding-left:20px;color:var(--sc-muted)}
+.sc-equivalence-fieldset{min-width:0;border:1px solid var(--sc-border);border-radius:9px;padding:12px}
+.sc-equivalence-sources li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.sc-equivalence-excerpt{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .sc-equivalence-fields{grid-template-columns:1fr}
+  .sc-equivalence-page .sc-panel{padding:16px}
+}

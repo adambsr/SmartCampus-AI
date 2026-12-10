@@ -5,9 +5,7 @@ from alembic import op
 from migrations.sql_file import run_sql_file
 
 revision = "0013_vector_store"
-# Migration 0012 is reserved for SA-70 (Adam). Until it is merged this file follows 0011;
-# when 0012 lands on preprod, set down_revision to its revision id before merging.
-down_revision = "0011_document_management"
+down_revision = "0012_equivalence_dossier"
 branch_labels = None
 depends_on = None
 

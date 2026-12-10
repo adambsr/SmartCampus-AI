@@ -5,6 +5,7 @@ import { CandidateShell } from '../components/shared/CandidateShell'
 import { LoadState } from '../components/shared/LoadState'
 import { Modal } from '../components/shared/Modal'
 import { BookingDialog, CandidateAppointments } from '../components/shared/CandidateAppointments'
+import { CandidateEquivalences } from '../components/shared/CandidateEquivalences'
 import PreRegistrationDialog from '../components/shared/PreRegistrationDialog'
 import { useAuth } from '../components/shared/AuthContext'
 import { applicationStatusLabel, candidateApi, type Application, type ConversationSummary } from '../services/api/candidate'
@@ -80,6 +81,7 @@ export default function CandidateDashboardPage() {
       </section></div>
     {bookingNotice && <p className="sc-success" role="status">{bookingNotice}</p>}
     <CandidateAppointments refresh={refresh} />
+    <CandidateEquivalences />
     <section className="sc-panel sc-candidate-conversations"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
     {showConsent && guest?.conversation_id && <Modal title="Conserver vos conversations" close={() => setShowConsent(false)}><p>Toutes les conversations de cette session visiteur seront liées à votre compte. L’accès visiteur à cette session prendra fin.</p><label className="sc-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> J’accepte le transfert de toute cette session.</label>{transferError && <p className="sc-error" role="alert">{transferError}</p>}<div className="sc-actions"><button type="button" className="sc-button" disabled={!consent || transferring} onClick={transfer}>{transferring ? 'Transfert…' : 'Transférer'}</button><button type="button" className="sc-button secondary" onClick={() => setShowConsent(false)}>Pas maintenant</button></div></Modal>}
     {registration && !showConsent && <PreRegistrationDialog
