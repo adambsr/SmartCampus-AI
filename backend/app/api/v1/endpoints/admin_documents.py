@@ -14,8 +14,10 @@ from app.core.openapi import ERROR_RESPONSES
 from app.db.session import get_db
 from app.schemas.document import (
     DocumentChangeList, DocumentCreate, DocumentDetail, DocumentList, DocumentType, DocumentUpdate,
+    IndexJobList,
 )
 from app.schemas.error import ErrorResponse
+from app.services import document_indexing
 from app.services import documents as service
 
 router = APIRouter(prefix="/admin/documents", responses=ERROR_RESPONSES)
@@ -83,6 +85,15 @@ def get_document(document_id: int, _: dict = Depends(require_admin), db: Connect
                         " newest first. Still available after the document is deleted.")
 def list_changes(document_id: int, _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
     return service.list_changes(db, document_id)
+
+
+@router.get("/{document_id}/index-jobs", response_model=IndexJobList, responses=ADMIN_ERRORS,
+            summary="Indexing status of a document",
+            description="The latest automatic indexing jobs (pending, running, done or failed), newest first,"
+                        " and how many passages of the document are in the vector store.")
+def list_index_jobs(document_id: int, limit: int = Query(20, ge=1, le=100),
+                    _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
+    return document_indexing.list_jobs(db, document_id, limit=limit)
 
 
 @router.patch("/{document_id}", response_model=DocumentDetail, responses=WRITE_ERRORS,
