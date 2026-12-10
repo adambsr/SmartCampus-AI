@@ -29,6 +29,9 @@ from app.services.embeddings import embed
 from app.services.vector_store import chunks_with_embeddings, store_document_chunks
 
 UNUSABLE_EXTRACTIONS = {"needs_ocr", "unreadable"}
+# SA-50: failures that may succeed on their own later (Ollama down, slow, network...).
+TRANSIENT_ERRORS = ("EMBEDDING_UNAVAILABLE", "EMBEDDING_TIMEOUT", "EMBEDDING_INVALID_RESPONSE",
+                    "UNEXPECTED_ERROR")
 
 
 class IndexingError(Exception):
@@ -244,6 +247,59 @@ def run_pending(conn: Connection, pipeline: Pipeline, *, max_documents: int = 10
             break
         summaries.append(summary)
     return summaries
+
+
+# SA-50: retries and stuck jobs -------------------------------------------------------
+
+def retry_failed(conn: Connection, *, document_id: int | None = None, transient_only: bool = False,
+                 max_attempts: int | None = None) -> list[int]:
+    """Put failed jobs back in the queue. Returns their ids.
+
+    A failure that a later successful job of the same document already made obsolete is
+    not retried. Retrying cannot create duplicates: the worker processes all pending jobs
+    of a document once and replaces that document version's passages.
+    """
+    conditions = ["j.status = 'failed'", "NOT EXISTS (SELECT 1 FROM document_index_job later"
+                  " WHERE later.document_id = j.document_id AND later.id > j.id AND later.status = 'done')"]
+    params: list[Any] = []
+    if document_id is not None:
+        conditions.append("j.document_id = %s")
+        params.append(document_id)
+    if transient_only:
+        conditions.append("j.error_code = ANY(%s)")
+        params.append(list(TRANSIENT_ERRORS))
+    if max_attempts is not None:
+        conditions.append("j.attempts < %s")
+        params.append(max_attempts)
+    with conn.transaction():
+        rows = conn.execute(
+            "UPDATE document_index_job j SET status = 'pending', started_at = NULL, finished_at = NULL"
+            f" WHERE {' AND '.join(conditions)} RETURNING j.id",
+            params,
+        ).fetchall()
+    return sorted(r["id"] for r in rows)
+
+
+def requeue_stale(conn: Connection, *, older_than_minutes: float = 30) -> list[int]:
+    """Jobs left 'running' by a worker that stopped (crash, PC turned off) go back to the queue."""
+    with conn.transaction():
+        rows = conn.execute(
+            "UPDATE document_index_job SET status = 'pending', started_at = NULL"
+            " WHERE status = 'running' AND started_at < now() - make_interval(secs => %s) RETURNING id",
+            (older_than_minutes * 60,),
+        ).fetchall()
+    return sorted(r["id"] for r in rows)
+
+
+def retry_document(conn: Connection, document_id: int) -> dict[str, Any]:
+    """Admin action: retry the failed indexing of one document."""
+    if not conn.execute("SELECT 1 FROM document_change WHERE document_id = %s LIMIT 1",
+                        (document_id,)).fetchone():
+        raise AppError("DOCUMENT_NOT_FOUND", "The document was not found.", 404)
+    retried = retry_failed(conn, document_id=document_id)
+    if not retried:
+        raise AppError("NO_FAILED_INDEX_JOB", "This document has no failed indexing job to retry.", 409)
+    return {"document_id": document_id, "retried_job_ids": retried}
 
 
 def list_jobs(conn: Connection, document_id: int, *, limit: int = 20) -> dict[str, Any]:

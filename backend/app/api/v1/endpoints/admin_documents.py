@@ -14,7 +14,7 @@ from app.core.openapi import ERROR_RESPONSES
 from app.db.session import get_db
 from app.schemas.document import (
     DocumentChangeList, DocumentCreate, DocumentDetail, DocumentList, DocumentType, DocumentUpdate,
-    IndexJobList,
+    IndexJobList, IndexRetry,
 )
 from app.schemas.error import ErrorResponse
 from app.services import document_indexing
@@ -94,6 +94,14 @@ def list_changes(document_id: int, _: dict = Depends(require_admin), db: Connect
 def list_index_jobs(document_id: int, limit: int = Query(20, ge=1, le=100),
                     _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
     return document_indexing.list_jobs(db, document_id, limit=limit)
+
+
+@router.post("/{document_id}/index-jobs/retry", response_model=IndexRetry, responses=WRITE_ERRORS,
+             summary="Retry the failed indexing of a document",
+             description="Failed jobs go back to the queue; the indexer processes them once and"
+                         " replaces the passages, so a retry never creates duplicates.")
+def retry_index_jobs(document_id: int, _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
+    return document_indexing.retry_document(db, document_id)
 
 
 @router.patch("/{document_id}", response_model=DocumentDetail, responses=WRITE_ERRORS,
