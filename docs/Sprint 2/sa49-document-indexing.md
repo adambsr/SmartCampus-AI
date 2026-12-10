@@ -48,7 +48,7 @@ job finit en `superseded` : le job créé par ce nouveau changement s'en occupe.
 | `EMBEDDING_UNAVAILABLE`, `EMBEDDING_TIMEOUT`, `EMBEDDING_INVALID_RESPONSE` | Problème Ollama (SA-45) |
 | `UNEXPECTED_ERROR` | Autre erreur (le job ne reste jamais bloqué en `running`) |
 
-La relance des jobs échoués et la gestion fine des erreurs sont l'objet de SA-50.
+La relance des jobs échoués et des jobs bloqués est décrite dans `sa50-modifications-erreurs.md` (SA-50).
 
 ## Migration `0015_document_indexing` (non appliquée sur Neon)
 

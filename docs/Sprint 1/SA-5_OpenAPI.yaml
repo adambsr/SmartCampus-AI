@@ -1402,6 +1402,30 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /admin/documents/{document_id}/index-jobs/retry:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    post:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: Relancer l'indexation échouée d'un document (SA-50)
+      description: Remet les traitements échoués dans la file. L'indexeur les traite une seule fois et
+        remplace les passages, donc une relance ne crée jamais de doublons.
+      responses:
+        '200':
+          description: Traitements remis en file
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [document_id, retried_job_ids]
+                properties:
+                  document_id: {type: integer}
+                  retried_job_ids: {type: array, items: {type: integer}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /conversations/{conversation_id}/audio:
     post:
       x-implementation-status: future

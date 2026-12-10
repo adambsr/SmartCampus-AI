@@ -142,3 +142,10 @@ class IndexJobList(BaseModel):
     document_id: int
     indexed_passages: int = Field(description="Passages of this document currently in the vector store.")
     items: list[IndexJob]
+
+
+class IndexRetry(BaseModel):
+    """SA-50: failed jobs put back in the queue."""
+
+    document_id: int
+    retried_job_ids: list[int]

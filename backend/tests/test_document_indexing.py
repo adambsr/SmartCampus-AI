@@ -189,3 +189,84 @@ def test_crawled_markdown_pages_are_indexed_and_deletions_removed(env) -> None:
     [summary] = run_for(conn, pipeline_for(storage), doc_id)
     assert summary["result"] == "removed"
     assert jobs(client, doc_id)["items"][0]["change_type"] == "deleted"
+
+
+# SA-50: retries, stuck jobs, no duplicates ----------------------------------------------
+
+def outage(texts):
+    raise AppError("EMBEDDING_UNAVAILABLE", "The embedding service is unavailable.", 503)
+
+
+def passages(conn, document_id):
+    return conn.execute("SELECT count(*) AS n, count(DISTINCT chunk_index) AS distinct_n FROM document_chunk"
+                        " WHERE document_id = %s", (document_id,)).fetchone()
+
+
+@needs_db
+def test_admin_retry_reindexes_once_without_duplicates(env) -> None:
+    client, conn, tag, _, storage = env
+    doc = upload_docx(client, tag, "Frais d'inscription : 800 DT.")
+    client.post(f"{URL}/{doc['id']}/publish")
+    [failed] = run_for(conn, pipeline_for(storage, embed=outage), doc["id"])
+    assert failed["status"] == "failed"
+
+    retry = client.post(f"{URL}/{doc['id']}/index-jobs/retry")
+    assert retry.status_code == 200 and retry.json()["retried_job_ids"] == failed["jobs"]
+    assert jobs(client, doc["id"])["items"][0]["status"] == "pending"
+    [done] = run_for(conn, pipeline_for(storage), doc["id"])
+    assert done["result"] == "indexed"
+    latest = jobs(client, doc["id"])["items"][0]
+    assert latest["status"] == "done" and latest["attempts"] == 2 and latest["error_code"] is None
+
+    first = passages(conn, doc["id"])
+    conn.execute("UPDATE document_index_job SET status = 'pending' WHERE id = %s", (latest["id"],))
+    run_for(conn, pipeline_for(storage), doc["id"])  # the same job once more
+    assert passages(conn, doc["id"]) == first and first["n"] == first["distinct_n"]
+
+    again = client.post(f"{URL}/{doc['id']}/index-jobs/retry")
+    assert again.status_code == 409 and again.json()["error"]["code"] == "NO_FAILED_INDEX_JOB"
+    assert client.post(f"{URL}/999999999/index-jobs/retry").status_code == 404
+
+
+@needs_db
+def test_automatic_retry_only_for_temporary_errors_and_limited(env) -> None:
+    client, conn, tag, _, storage = env
+    from app.services.document_indexing import retry_failed
+    pdf = upload(client, tag).json()  # unreadable: an admin must fix the file
+    client.post(f"{URL}/{pdf['id']}/publish")
+    run_for(conn, pipeline_for(storage), pdf["id"])
+    assert retry_failed(conn, document_id=pdf["id"], transient_only=True) == []
+
+    doc = upload_docx(client, tag, "Bourses.")
+    client.post(f"{URL}/{doc['id']}/publish")
+    for attempt in (1, 2):
+        run_for(conn, pipeline_for(storage, embed=outage), doc["id"])
+        if attempt == 1:
+            assert retry_failed(conn, document_id=doc["id"], transient_only=True, max_attempts=2)
+    assert jobs(client, doc["id"])["items"][0]["attempts"] == 2
+    assert retry_failed(conn, document_id=doc["id"], transient_only=True, max_attempts=2) == []
+
+
+@needs_db
+def test_stuck_and_obsolete_jobs(env) -> None:
+    client, conn, tag, _, storage = env
+    from app.services.document_indexing import claim_next, requeue_stale, retry_failed
+    run_pending(conn, pipeline_for(storage))  # empty the shared local queue first
+    doc = upload_docx(client, tag, "Calendrier.")
+    client.post(f"{URL}/{doc['id']}/publish")
+    document_id, job_ids = claim_next(conn)  # a worker takes the job, then stops
+    assert document_id == doc["id"]
+    assert not set(job_ids) & set(requeue_stale(conn, older_than_minutes=30))  # still recent
+    conn.execute("UPDATE document_index_job SET started_at = now() - interval '1 hour' WHERE id = ANY(%s)",
+                 (job_ids,))
+    assert set(job_ids) <= set(requeue_stale(conn, older_than_minutes=30))
+    assert run_for(conn, pipeline_for(storage), doc["id"])[0]["result"] == "indexed"
+
+    # A failure followed by a successful newer job is not worth retrying.
+    client.post(f"{URL}/{doc['id']}/versions", files={"file": ("v2.docx", real_docx("Calendrier v2."),
+                                                                "application/octet-stream")})
+    run_for(conn, pipeline_for(storage, embed=outage), doc["id"])
+    client.post(f"{URL}/{doc['id']}/versions", files={"file": ("v3.docx", real_docx("Calendrier v3."),
+                                                                "application/octet-stream")})
+    run_for(conn, pipeline_for(storage), doc["id"])
+    assert retry_failed(conn, document_id=doc["id"]) == []
