@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     ollama_think: bool | None = None
     ollama_api_key: SecretStr | None = None
+    # SA-45: use the same model and vector dimensions for indexing and retrieval.
+    embedding_model: str = Field(default="qwen3-embedding:0.6b", min_length=1)
+    embedding_dimensions: int = Field(default=1024, gt=0)
+    embedding_batch_size: int = Field(default=16, gt=0)
+    embedding_timeout_seconds: float = Field(default=120, gt=0)
+    embedding_tokenizer_model: str = Field(default="Qwen/Qwen3-Embedding-0.6B", min_length=1)
+    embedding_tokenizer_revision: str = Field(default="97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3", min_length=1)
+    embedding_special_tokens: int = Field(default=1, ge=0)
+    chunk_tokens: int = Field(default=400, gt=0)
+    chunk_overlap_tokens: int = Field(default=60, ge=0)
     # SA-42: uploaded official documents are stored here (never committed to git).
     document_storage_dir: Path = Path(__file__).resolve().parents[2] / "storage" / "documents"
     document_max_upload_mb: int = Field(default=10, gt=0, le=100)
@@ -54,6 +64,11 @@ class Settings(BaseSettings):
             raise ValueError("LLM_CONTEXT_TOKENS must exceed LLM_MAX_OUTPUT_TOKENS")
         return self
 
+    @model_validator(mode="after")
+    def validate_chunk_budget(self) -> "Settings":
+        if self.chunk_tokens <= self.embedding_special_tokens + self.chunk_overlap_tokens:
+            raise ValueError("CHUNK_TOKENS must exceed EMBEDDING_SPECIAL_TOKENS plus CHUNK_OVERLAP_TOKENS")
+        return self
     @field_validator("equivalence_ollama_url")
     @classmethod
     def validate_private_ollama(cls, url: AnyHttpUrl | None) -> AnyHttpUrl | None:

@@ -10,6 +10,7 @@ from zlib import error as ZlibError
 
 import pdfplumber
 from docx import Document
+from docx.oxml.ns import qn
 from docx.opc.exceptions import PackageNotFoundError
 from docx.table import Table, _Cell
 from docx.text.paragraph import Paragraph
@@ -40,6 +41,7 @@ class TextBlock:
 class TableBlock:
     rows: tuple[tuple[str, ...], ...]
     page_number: int | None = None
+    header_row_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -270,6 +272,17 @@ def _word_cell(cell: _Cell) -> str:
     return "\n".join(piece for piece in pieces if piece.strip()).strip()
 
 
+def _word_header_row_count(table: Table) -> int:
+    count = 0
+    for row in table.rows:
+        properties = row._tr.trPr
+        marker = properties.find(qn("w:tblHeader")) if properties is not None else None
+        if marker is None or marker.get(qn("w:val")) in {"0", "false", "off"}:
+            break
+        count += 1
+    return count
+
+
 def _extract_docx(stream: BinaryIO) -> ExtractionResult:
     sections = _Sections()
     try:
@@ -278,7 +291,7 @@ def _extract_docx(stream: BinaryIO) -> ExtractionResult:
             if isinstance(block, Table):
                 rows = _word_rows(block)
                 if any(any(row) for row in rows):
-                    sections.add(TableBlock(rows))
+                    sections.add(TableBlock(rows, header_row_count=_word_header_row_count(block)))
                 continue
             text = block.text.strip()
             if not text:
