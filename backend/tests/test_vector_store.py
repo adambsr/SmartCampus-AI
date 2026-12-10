@@ -13,9 +13,18 @@ import pytest
 from psycopg.rows import dict_row
 from pydantic import ValidationError
 
+from tokenizers import Tokenizer
+from tokenizers.models import WordLevel
+from tokenizers.pre_tokenizers import WhitespaceSplit
+
+from app.core.config import Settings
 from app.core.errors import AppError
+from app.services import document_chunking
+from app.services.document_chunking import chunk_document
+from app.services.document_extraction import ExtractionResult, Section, TableBlock, TextBlock
 from app.services.vector_store import (
-    EMBEDDING_DIMENSIONS, ChunkToStore, search_chunks, store_document_chunks, to_pgvector,
+    EMBEDDING_DIMENSIONS, ChunkToStore, chunks_with_embeddings, search_chunks, store_document_chunks,
+    to_pgvector,
 )
 
 DB_URL = os.environ.get("DOCUMENTS_TEST_DATABASE_URL")
@@ -66,6 +75,51 @@ def test_search_validates_the_query_vector_before_any_query() -> None:
     with pytest.raises(AppError) as error:
         search_chunks(None, [1.0] * 10)  # type: ignore[arg-type]
     assert error.value.code == "INVALID_QUERY_EMBEDDING"
+
+
+def test_sa45_settings_match_the_vector_column() -> None:
+    settings = Settings(_env_file=None)
+    assert settings.embedding_dimensions == EMBEDDING_DIMENSIONS
+    assert settings.embedding_model == MODEL
+
+
+@pytest.fixture
+def sa45_chunks(monkeypatch):
+    """Real SA-45 chunk_document output, with a small local tokenizer (as in KC's tests)."""
+    local = Tokenizer(WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    local.pre_tokenizer = WhitespaceSplit()
+    monkeypatch.setattr(document_chunking, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(document_chunking, "_get_tokenizer", lambda model, revision: local)
+
+    def make(document_id: int, version: int):
+        extracted = ExtractionResult("", (
+            Section(("Frais", "Génie Informatique"), (TextBlock("Inscription 800 DT", 1),
+                                                      TextBlock("Mensuel 667 DT sur 9 mois", 2))),
+            Section(("Calendrier",), (TableBlock((("Étape", "Date"), ("Dépôt", "à confirmer")), 3),)),
+            Section((), (TextBlock("Texte sans titre", 4),)),
+        ), "complete")
+        return chunk_document(extracted, document_id=document_id, version=version)
+    return make
+
+
+def test_sa45_chunks_map_to_stored_chunks(sa45_chunks) -> None:
+    chunks = sa45_chunks(7, 2)
+    stored = chunks_with_embeddings(chunks, [axis(i) for i in range(len(chunks))],
+                                    document_id=7, document_version=2)
+    assert [s.chunk_index for s in stored] == [c.chunk_index for c in chunks]
+    assert stored[0].heading_path == "Frais > Génie Informatique"
+    assert stored[0].metadata == {"page_start": 1, "page_end": 2}
+    assert stored[-1].heading_path is None
+    assert all(s.content == c.content and s.token_count == c.token_count for s, c in zip(stored, chunks))
+
+
+def test_sa45_chunks_need_one_vector_each_and_the_same_document(sa45_chunks) -> None:
+    chunks = sa45_chunks(7, 2)
+    for vectors, doc, version in [([axis(0)], 7, 2), ([axis(0)] * len(chunks), 7, 3),
+                                  ([axis(0)] * len(chunks), 8, 2)]:
+        with pytest.raises(AppError) as error:
+            chunks_with_embeddings(chunks, vectors, document_id=doc, document_version=version)
+        assert error.value.code == "INVALID_CHUNKS"
 
 
 # Throwaway PostgreSQL ------------------------------------------------------------
@@ -193,3 +247,18 @@ def test_database_enforces_the_vector_size(db) -> None:
     index = conn.execute("SELECT indexdef FROM pg_indexes WHERE indexname = 'document_chunk_embedding_hnsw_idx'"
                          ).fetchone()["indexdef"]
     assert "hnsw" in index and "vector_cosine_ops" in index
+
+
+@needs_db
+def test_sa45_pipeline_output_is_stored_and_found(db, sa45_chunks) -> None:
+    conn, tag, document, _ = db
+    doc = document("Frais GI", version=1)
+    chunks = sa45_chunks(doc, 1)
+    vectors = [axis(10 + i) for i in range(len(chunks))]  # stand-in for embed()
+    stored = store_document_chunks(conn, document_id=doc, document_version=1, embedding_model=MODEL,
+                                   chunks=chunks_with_embeddings(chunks, vectors, document_id=doc,
+                                                                 document_version=1))
+    assert stored == len(chunks)
+    [top] = search_chunks(conn, axis(10), limit=1, institution=f"a{tag}")
+    assert top["document_id"] == doc and top["heading_path"] == "Frais > Génie Informatique"
+    assert top["metadata"] == {"page_start": 1, "page_end": 2} and top["similarity"] > 0.99

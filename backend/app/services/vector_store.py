@@ -52,6 +52,23 @@ def to_pgvector(vector: Sequence[float]) -> str:
     return "[" + ",".join(repr(float(x)) for x in vector) + "]"
 
 
+def chunks_with_embeddings(chunks: Sequence[Any], embeddings: Sequence[Sequence[float]], *,
+                           document_id: int, document_version: int) -> list[ChunkToStore]:
+    """Pair SA-45 ``Chunk`` objects with the vectors ``embed()`` returned, in the same order.
+
+    Refuses a count mismatch and chunks that belong to another document or version.
+    """
+    if len(chunks) != len(embeddings):
+        raise AppError("INVALID_CHUNKS", "One embedding is needed per chunk.", 422)
+    if any((c.document_id, c.document_version) != (document_id, document_version) for c in chunks):
+        raise AppError("INVALID_CHUNKS", "Every chunk must belong to the stored document version.", 422)
+    return [
+        ChunkToStore(chunk_index=c.chunk_index, content=c.content, heading_path=c.heading_path,
+                     token_count=c.token_count, embedding=list(vector), metadata=dict(c.metadata))
+        for c, vector in zip(chunks, embeddings, strict=True)
+    ]
+
+
 def store_document_chunks(
     conn: Connection, *, document_id: int, document_version: int,
     chunks: Sequence[ChunkToStore], embedding_model: str,
