@@ -1,5 +1,6 @@
 """Ollama implementation of the chat generation contract."""
 
+import time
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Literal
 
@@ -64,3 +65,40 @@ class OllamaChatModel:
         if not content:
             raise AppError("LLM_INVALID_RESPONSE", "The assistant returned an empty reply.", 502)
         return content
+
+    def generate_private_json(
+        self, messages: Sequence["ChatMessage"], schema: dict, timeout: float,
+    ) -> str:
+        """Send a bounded structured request only to the dedicated local service."""
+        url = self.settings.equivalence_ollama_url
+        model = self.settings.llm_model
+        if url is None or "cloud" in model.casefold():
+            raise AppError("LLM_UNAVAILABLE", "Private extraction is unavailable.", 503)
+        payload = {
+            "model": model,
+            "messages": list(messages),
+            "format": schema,
+            "stream": False,
+            "think": False,
+            "options": {"num_ctx": 8192, "num_predict": 1024, "temperature": 0},
+        }
+        deadline = time.monotonic() + timeout
+        try:
+            with httpx.Client(trust_env=False, follow_redirects=False, timeout=timeout) as client:
+                with client.stream("POST", f"{str(url).rstrip('/')}/api/chat", json=payload) as response:
+                    response.raise_for_status()
+                    body = bytearray()
+                    for chunk in response.iter_bytes():
+                        if time.monotonic() > deadline:
+                            raise AppError("LLM_TIMEOUT", "Private extraction timed out.", 504)
+                        body.extend(chunk)
+                        if len(body) > 24_576:
+                            raise AppError("LLM_INVALID_RESPONSE", "Private extraction returned too much data.", 502)
+        except httpx.TimeoutException:
+            raise AppError("LLM_TIMEOUT", "Private extraction timed out.", 504) from None
+        except httpx.HTTPError:
+            raise AppError("LLM_UNAVAILABLE", "Private extraction is unavailable.", 503) from None
+        try:
+            return _ChatResponse.model_validate_json(body).message.content
+        except ValidationError:
+            raise AppError("LLM_INVALID_RESPONSE", "Private extraction returned invalid data.", 502) from None
