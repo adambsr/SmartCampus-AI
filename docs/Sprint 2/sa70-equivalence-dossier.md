@@ -16,6 +16,21 @@ La proposition générique SA-5 couvre également les images, l’analyse antima
 
 ## Déploiement
 
+### Base Neon par défaut · 10 décembre 2026
+
+Le 10 décembre 2026, SA-70 a été fusionné dans `preprod` (`841d757`). La
+migration `0012_equivalence_dossier` a été appliquée avec succès à la
+branche Neon par défaut.
+
+La vérification post-déploiement a confirmé la révision Alembic
+`0012_equivalence_dossier` et la présence des quatre nouvelles tables
+`equivalence_request`, `equivalence_document`, `equivalence_subject` et
+`equivalence_subject_source`. Leurs contraintes et leurs index ont été
+vérifiés. Les nombres de lignes des tables préexistantes étaient identiques
+avant et après la migration.
+
+### Configuration restante sur l’hôte de préproduction
+
 - Configurer **EQUIVALENCE_STORAGE_DIR** sur un volume persistant réservé au compte de service. Monter le même volume pour tous les processus backend et le séparer de **DOCUMENT_STORAGE_DIR**. En développement, le dossier par défaut est **backend/storage/equivalence**.
 - Pour activer l’analyse des blocs non structurés, configurer **EQUIVALENCE_OLLAMA_URL** sur Ollama en boucle locale ou sur l’hôte Docker local, avec le modèle **LLM_MODEL** installé localement. Bloquer les sorties externes du service Ollama. Sans ce réglage, les tableaux reconnus restent extractibles et la saisie manuelle reste disponible.
 - Vérifier la persistance des fichiers après redémarrage, le téléchargement par le propriétaire et l’isolation entre comptes. En cas d’interruption pendant l’écriture, comparer les clés de stockage présentes en base aux fichiers du volume avant de supprimer un fichier sans référence. Effectuer ce contrôle hors des écritures concurrentes et respecter la politique de conservation approuvée.
