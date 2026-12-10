@@ -1382,6 +1382,26 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /admin/documents/{document_id}/index-jobs:
+    parameters:
+    - $ref: '#/components/parameters/OfficialDocumentId'
+    get:
+      x-implementation-status: implemented
+      tags: [Documents officiels]
+      summary: État de l'indexation automatique d'un document (SA-49)
+      description: Derniers traitements (pending, running, done, failed), du plus récent au plus
+        ancien, et nombre de passages du document dans la base vectorielle.
+      parameters:
+      - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: Traitements d'indexation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficialDocumentIndexJobList'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /conversations/{conversation_id}/audio:
     post:
       x-implementation-status: future
@@ -2298,6 +2318,31 @@ components:
               changed_fields: {type: array, items: {type: string}}
               changed_by: {type: [integer, 'null']}
               changed_at: {type: string, format: date-time}
+    OfficialDocumentIndexJobList:
+      type: object
+      required: [document_id, indexed_passages, items]
+      properties:
+        document_id: {type: integer}
+        indexed_passages: {type: integer, minimum: 0}
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, change_id, change_type, action, status, attempts, created_at]
+            properties:
+              id: {type: integer}
+              change_id: {type: integer}
+              change_type: {type: string}
+              action: {type: string, enum: [index, remove]}
+              status: {type: string, enum: [pending, running, done, failed]}
+              attempts: {type: integer, minimum: 0}
+              result: {type: [string, 'null'], enum: [indexed, removed, superseded, null]}
+              chunks_stored: {type: [integer, 'null']}
+              error_code: {type: [string, 'null']}
+              error_message: {type: [string, 'null']}
+              created_at: {type: string, format: date-time}
+              started_at: {type: [string, 'null'], format: date-time}
+              finished_at: {type: [string, 'null'], format: date-time}
     OfficialDocumentUpdate:
       type: object
       additionalProperties: false

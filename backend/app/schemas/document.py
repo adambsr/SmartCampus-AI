@@ -118,3 +118,27 @@ class DocumentChange(BaseModel):
 class DocumentChangeList(BaseModel):
     document_id: int
     items: list[DocumentChange]
+
+
+class IndexJob(BaseModel):
+    """SA-49: one automatic indexing job of a document."""
+
+    id: int
+    change_id: int
+    change_type: str
+    action: Literal["index", "remove"]
+    status: Literal["pending", "running", "done", "failed"]
+    attempts: int
+    result: Literal["indexed", "removed", "superseded"] | None = None
+    chunks_stored: int | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    created_at: datetime
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+
+
+class IndexJobList(BaseModel):
+    document_id: int
+    indexed_passages: int = Field(description="Passages of this document currently in the vector store.")
+    items: list[IndexJob]
