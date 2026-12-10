@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # SA-42: uploaded official documents are stored here (never committed to git).
     document_storage_dir: Path = Path(__file__).resolve().parents[2] / "storage" / "documents"
     document_max_upload_mb: int = Field(default=10, gt=0, le=100)
+    equivalence_storage_dir: Path | None = None
+    equivalence_ollama_url: AnyHttpUrl | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -67,6 +69,15 @@ class Settings(BaseSettings):
         if self.chunk_tokens <= self.embedding_special_tokens + self.chunk_overlap_tokens:
             raise ValueError("CHUNK_TOKENS must exceed EMBEDDING_SPECIAL_TOKENS plus CHUNK_OVERLAP_TOKENS")
         return self
+    @field_validator("equivalence_ollama_url")
+    @classmethod
+    def validate_private_ollama(cls, url: AnyHttpUrl | None) -> AnyHttpUrl | None:
+        if url is not None and (
+            url.host not in {"127.0.0.1", "[::1]", "host.docker.internal"}
+            or url.path not in {None, "/"} or url.query or url.fragment or url.username or url.password
+        ):
+            raise ValueError("Use a loopback or Docker host Ollama URL with no path or credentials")
+        return url
 
     @field_validator("cors_origins", mode="before")
     @classmethod
