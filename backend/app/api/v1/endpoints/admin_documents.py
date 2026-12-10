@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.openapi import ERROR_RESPONSES
 from app.db.session import get_db
 from app.schemas.document import (
-    DocumentCreate, DocumentDetail, DocumentList, DocumentType, DocumentUpdate,
+    DocumentChangeList, DocumentCreate, DocumentDetail, DocumentList, DocumentType, DocumentUpdate,
 )
 from app.schemas.error import ErrorResponse
 from app.services import documents as service
@@ -75,6 +75,14 @@ def create_document(
             summary="One document with its version history")
 def get_document(document_id: int, _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
     return service.get_document(db, document_id)
+
+
+@router.get("/{document_id}/changes", response_model=DocumentChangeList, responses=ADMIN_ERRORS,
+            summary="Change history of a document",
+            description="Every creation, edit, new version, publication, withdrawal, archiving and deletion,"
+                        " newest first. Still available after the document is deleted.")
+def list_changes(document_id: int, _: dict = Depends(require_admin), db: Connection = Depends(get_db)):
+    return service.list_changes(db, document_id)
 
 
 @router.patch("/{document_id}", response_model=DocumentDetail, responses=WRITE_ERRORS,

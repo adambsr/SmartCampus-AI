@@ -98,3 +98,23 @@ class DocumentDetail(DocumentSummary):
 class DocumentList(BaseModel):
     total: int
     items: list[DocumentSummary]
+
+
+class DocumentChange(BaseModel):
+    """SA-48: one entry of a document's change history (written by a database trigger)."""
+
+    id: int
+    change_type: Literal["created", "updated", "new_version", "published", "withdrawn",
+                         "archived", "deleted"]
+    document_version: int
+    previous_version: int | None = None
+    publication_status: PublicationStatus
+    processing_status: str
+    changed_fields: list[str] = []
+    changed_by: int | None = None
+    changed_at: datetime
+
+
+class DocumentChangeList(BaseModel):
+    document_id: int
+    items: list[DocumentChange]
