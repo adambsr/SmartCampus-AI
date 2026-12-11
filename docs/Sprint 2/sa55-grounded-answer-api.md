@@ -106,6 +106,17 @@ with patch("psycopg.connect", side_effect=AssertionError("Database connections d
 
 ## Vérification PostgreSQL et Ollama confiée à Khaled
 
+### Résultats rapportés le 11 décembre 2026
+
+Khaled a indiqué avoir terminé la vérification d’intégration avec PostgreSQL et Ollama réels.
+
+- Les vérifications de l’API et du navigateur ont réussi pour les parcours visiteur et candidat.
+- Le transfert de conversation avec consentement a réussi.
+- Les vérifications de persistance des citations et de rollback ont réussi.
+- La migration `0016_grounded_message_metadata` a été appliquée à la base de test Neon isolée. La base Neon par défaut n’a subi aucune modification.
+
+### Procédure de vérification
+
 1. Après autorisation d’exécuter des migrations, utiliser une base PostgreSQL jetable avec pgvector et le service Ollama configuré dans l’environnement de test de Khaled. Pour les tests de migration de ce dépôt, utiliser les garde-fous existants `SMARTCAMPUS_RUN_LOCAL_MIGRATION_TESTS=1` et `SMARTCAMPUS_LOCAL_MIGRATION_URL` avec une cible locale jetable. Exécuter notamment `database/tests/test_grounded_message_metadata_migration.py`. Utiliser une configuration isolée pour le serveur de test complet.
 2. Publier et indexer un document fictif avec un programme unique, une date explicite et une section identifiable. Depuis `/chat`, poser une question dont la réponse figure dans le document, puis une question sur une donnée absente. Vérifier dans Swagger et le navigateur le `201`, les références et la réponse avec preuve insuffisante. Poser ensuite une question de suivi ambiguë et vérifier la demande de clarification.
 3. Recharger le chat, transférer avec consentement, vérifier que l’ancien accès visiteur est refusé, puis poursuivre depuis l’espace candidat. Vérifier la correspondance des numéros, la restitution des deux messages et la persistance de l’historique au rechargement.
