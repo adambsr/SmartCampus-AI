@@ -19,6 +19,12 @@ def draft(evidence, answer):
     return json.dumps({"evidence": evidence, "answer": answer})
 
 
+def resolution(programs, *, query=None, clarification=None):
+    return json.dumps({
+        "program_candidates": programs, "search_query": query, "clarification_question": clarification,
+    })
+
+
 @pytest.fixture
 def dependencies(monkeypatch):
     model = Mock()
@@ -75,7 +81,7 @@ def test_follow_up_searches_the_resolved_question(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Atlas : 800 DT.")]
     model.generate_json.side_effect = [
-        '{"search_query":"Quels sont les frais du programme Atlas ?","clarification_question":null}',
+        resolution(["Atlas"], query="Quels sont les frais du programme Atlas ?"),
         draft("supported", "Les frais sont de 800 DT [1]."),
     ]
     result = service.answer_question(Mock(), "Et les frais ?", history=(
@@ -84,8 +90,8 @@ def test_follow_up_searches_the_resolved_question(dependencies):
     ))
     assert retrieve.call_args.args[1] == "Quels sont les frais du programme Atlas ?"
     assert result.status == "answered"
-    resolution, generation = model.generate_json.call_args_list
-    assert service.LANGUAGE_INSTRUCTION in resolution.args[0][0]["content"]
+    resolver_call, generation = model.generate_json.call_args_list
+    assert service.LANGUAGE_INSTRUCTION in resolver_call.args[0][0]["content"]
     payload = json.loads(generation.args[0][-1]["content"])
     assert payload["question"] == "Et les frais ?"
     assert payload["question_reformulee"] == "Quels sont les frais du programme Atlas ?"
@@ -94,8 +100,8 @@ def test_follow_up_searches_the_resolved_question(dependencies):
 
 def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies):
     model, retrieve = dependencies
-    model.generate_json.return_value = (
-        '{"search_query":null,"clarification_question":"Parlez-vous du programme Atlas ou Boréal ?"}'
+    model.generate_json.return_value = resolution(
+        ["Atlas", "Boréal", "Céleste"], clarification="Parlez-vous d’Atlas, de Boréal ou de Céleste ?",
     )
     result = service.answer_question(Mock(), "Et les frais ?", history=(
         {"role": "user", "content": "Je compare Atlas et Boréal."},
@@ -105,10 +111,54 @@ def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies)
     retrieve.assert_not_called()
 
 
+@pytest.mark.parametrize("question,search", [
+    ("Et ses frais ?", "Et ses frais ? (Solunexa 94faa17b)"),
+    ("Quand commence Solunexa 94faa17b et quelle est la couleur du badge ?",
+     "Quand commence Solunexa 94faa17b et quelle est la couleur du badge ?"),
+    ("Quelle est la couleur du badge de Solunexa 94faa17b ?",
+     "Quelle est la couleur du badge de Solunexa 94faa17b ?"),
+])
+def test_clarification_does_not_block_one_confirmed_program(dependencies, question, search):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution(
+        ["Solunexa 94faa17b", "SOLUNEXA 94FAA17B", "Autre programme"],
+        clarification="Parlez-vous de Solunexa 94faa17b ou d’un autre programme ?",
+    )
+    answer = service.answer_question(Mock(), question, history=(
+        {"role": "user", "content": "Quand commence Solunexa 94faa17b ?"},
+    ))
+    assert retrieve.call_args.args[1].casefold() == search.casefold()
+    assert answer.status == "insufficient_evidence"
+
+
+def test_explicit_program_takes_priority_over_older_alternatives(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution(
+        ["Atlas", "Boréal"], query="Quels sont les frais d’Atlas ?",
+        clarification="Parlez-vous du programme Atlas ou Boréal ?",
+    )
+    question = "Quels sont les frais du programme Boréal ?"
+    service.answer_question(Mock(), question, history=(
+        {"role": "user", "content": "Je compare Atlas et Boréal."},
+    ))
+    assert retrieve.call_args.args[1] == question
+
+
+def test_follow_up_can_ask_for_a_program_when_none_is_known(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution([], clarification="De quel programme parlez-vous ?")
+    answer = service.answer_question(Mock(), "Et ses frais ?", history=(
+        {"role": "user", "content": "Bonjour."},
+    ))
+    assert answer.status == "clarification_needed"
+    assert answer.answer == "De quel programme parlez-vous ?"
+    retrieve.assert_not_called()
+
+
 @pytest.mark.parametrize("reply", [
-    '{"search_query":null,"clarification_question":null}',
-    '{"search_query":"Frais Atlas","clarification_question":"Atlas ou Boréal ?"}',
-    '{"search_query":null,"clarification_question":"Atlas [1] ou Boréal ?"}',
+    resolution([]),
+    resolution(["Atlas", "Boréal"], clarification="Atlas [1] ou Boréal ?"),
+    resolution([""], query="Frais Atlas"),
 ])
 def test_invalid_resolution_stops_before_retrieval(dependencies, reply):
     model, retrieve = dependencies

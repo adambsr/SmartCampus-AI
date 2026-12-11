@@ -4,7 +4,7 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from psycopg import Connection
@@ -26,17 +26,21 @@ NO_EVIDENCE_ANSWER = "Les documents consultés ne permettent pas de répondre à
 CONFLICT_ANSWER_PREFIX = "Les sources se contredisent et ne permettent pas de confirmer la réponse."
 RESOLVE_QUESTION = (
     "Prepare a search query for the latest user message. "
-    "If the message names the relevant program, use the question as written, even if the history "
-    "mentions other programs. For a follow-up, fill in only missing references that the history "
-    "identifies unambiguously. "
-    "If the question is clear, fill in search_query and set clarification_question to null. "
-    "Ask for clarification only if a necessary reference remains unknown or several programs are "
-    "plausible. In that case, set search_query to null and ask the user to choose in "
-    "clarification_question, naming the known programs. Do not answer the question.\n"
+    "First list each plausible program for this request in program_candidates. Copy its full name "
+    "verbatim from the question or the relevant conversation and list each program once. "
+    "An unspecified other program is never a candidate. "
+    "If the latest message names a program, use that question as written and prioritize its "
+    "explicit subjects over earlier programs. For a follow-up, use the single relevant program "
+    "from history to fill in the missing reference. "
+    "Fill in search_query whenever the question can be searched and set clarification_question to null. "
+    "Ask only when the user must identify a missing program or choose between multiple real "
+    "candidates. Return null for search_query when you cannot form one. Do not answer the question.\n"
     "Example when Atlas is the only program discussed and the user asks « Et ses frais ? »: "
-    '{"search_query":"Quels sont les frais du programme Atlas ?","clarification_question":null}.\n'
+    '{"program_candidates":["Atlas"],"search_query":"Quels sont les frais du programme Atlas ?",'
+    '"clarification_question":null}.\n'
     "Example after comparing Atlas and Boréal, with the same follow-up « Et ses frais ? »: "
-    '{"search_query":null,"clarification_question":"Parlez-vous du programme Atlas ou du programme Boréal ?"}.'
+    '{"program_candidates":["Atlas","Boréal"],"search_query":null,'
+    '"clarification_question":"Parlez-vous du programme Atlas ou du programme Boréal ?"}.'
 )
 ANSWER_RULES = (
     "Answer question. If question_reformulee is present, use it to resolve references in question. "
@@ -70,6 +74,7 @@ CITATION = re.compile(r"\[([0-9]+)\]")
 
 class _ResolvedQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    program_candidates: list[Annotated[str, Field(min_length=1)]]
     search_query: str | None = Field(min_length=1)
     clarification_question: str | None = Field(min_length=1)
 
@@ -82,6 +87,11 @@ class _AnswerDraft(BaseModel):
 
 def _invalid_response() -> AppError:
     return AppError("LLM_INVALID_RESPONSE", "The assistant returned an invalid grounded reply.", 502)
+
+
+def _mentions_program(text: str, program: str) -> bool:
+    name = re.escape(" ".join(program.split()).casefold())
+    return re.search(rf"(?<!\w){name}(?!\w)", " ".join(text.split()).casefold()) is not None
 
 
 def answer_question(
@@ -114,13 +124,35 @@ def answer_question(
             )
         except ValidationError:
             raise _invalid_response() from None
-        if resolved.search_query is None:
-            if resolved.clarification_question is None or CITATION.search(resolved.clarification_question):
-                raise _invalid_response()
-            return GroundedAnswer(status="clarification_needed", answer=resolved.clarification_question)
-        if resolved.clarification_question is not None:
+        clarification = resolved.clarification_question
+        if (resolved.search_query is None and clarification is None) or (
+            clarification is not None and CITATION.search(clarification)
+        ):
             raise _invalid_response()
-        search_question = resolved.search_query
+
+        programs = {
+            " ".join(name.split()).casefold(): name
+            for name in resolved.program_candidates
+            if any(_mentions_program(message["content"], name) for message in resolve_messages[1:])
+        }
+        confirmed = list(programs.values())
+        if any(_mentions_program(question, name) for name in confirmed):
+            search_question = question
+        elif clarification and len(confirmed) > 1:
+            choices = f"{', '.join(confirmed[:-1])} ou {confirmed[-1]}"
+            return GroundedAnswer(
+                status="clarification_needed", answer=f"Parlez-vous du programme {choices} ?",
+            )
+        elif clarification and not resolved.program_candidates and resolved.search_query is None:
+            return GroundedAnswer(status="clarification_needed", answer=clarification)
+        elif len(confirmed) == 1:
+            program = confirmed[0]
+            if resolved.search_query and _mentions_program(resolved.search_query, program):
+                search_question = resolved.search_query
+            else:
+                search_question = f"{question} ({program})"
+        elif resolved.search_query and not clarification:
+            search_question = resolved.search_query
 
     passages = retrieve_passages(
         conn, search_question, institution=institution, program_code=program_code, document_types=document_types,
