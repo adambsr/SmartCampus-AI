@@ -43,15 +43,15 @@ See the [SA-54 answer contract and rules](../../../docs/Sprint%202/sa54-grounded
 In `backend/app/services/grounded_answers.py`, replace `LANGUAGE_INSTRUCTION`.
 The v1 text is:
 
-> Réponds en français, y compris pour les questions de clarification et les réponses signalant des informations manquantes.
+> Write all user-facing text in French, including clarification questions and statements about missing information.
 
 Use this replacement to match the candidate's latest question:
 
-> Réponds dans la langue utilisée par le candidat dans sa dernière question, y compris en français, en dialecte tunisien ou en arabizi. Conserve les noms officiels, les montants, les dates et les références des sources.
+> Write in the language of the candidate's latest question, including French, Tunisian Arabic, or Arabizi. Preserve official names, amounts, dates, and source references.
 
 Use the original candidate question to choose the response language. Both model calls
 receive it alongside any rewritten query used during answer generation. Localize the
-backend-generated `NO_EVIDENCE_ANSWER` for the zero-passage case using the same
+backend-generated `NO_EVIDENCE_ANSWER` and `CONFLICT_ANSWER_PREFIX` using the same
 language choice. Update the language assertions in
 `backend/tests/test_grounded_answers.py` for direct answers, follow-ups,
 clarification questions, and the zero-passage fallback.

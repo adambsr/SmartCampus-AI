@@ -15,6 +15,16 @@ def passage(number, content, *, academic_year=None):
                             "Calendrier", 2, 3, f"https://example.com/{number}", academic_year)
 
 
+def draft(evidence, answer):
+    return json.dumps({"evidence": evidence, "answer": answer})
+
+
+def resolution(programs, *, query=None, clarification=None):
+    return json.dumps({
+        "program_candidates": programs, "search_query": query, "clarification_question": clarification,
+    })
+
+
 @pytest.fixture
 def dependencies(monkeypatch):
     model = Mock()
@@ -28,9 +38,9 @@ def dependencies(monkeypatch):
 
 @pytest.mark.parametrize(("evidence", "answer", "academic_year"), [
     ("Le programme commence le 14 septembre 2026.",
-     "Le programme a commencé le 14 septembre 2026 [1]. Les sources ne précisent pas les frais.", "2026-2027"),
-    ("Le programme commence le 11 décembre 2026.", "Le programme commence aujourd’hui [1].", None),
-    ("Le programme commence le 14 septembre.", "Le programme débute le 14 septembre, sans année indiquée [1].", None),
+     "Le programme a commencé le 14 septembre 2026", "2026-2027"),
+    ("Le programme commence le 11 décembre 2026.", "Le programme commence aujourd’hui", None),
+    ("Le programme commence le 14 septembre.", "Le programme débute le 14 septembre, sans année indiquée", None),
 ])
 def test_answer_prompt_uses_campus_date_and_official_evidence(monkeypatch, dependencies, evidence, answer, academic_year):
     model, retrieve = dependencies
@@ -39,7 +49,7 @@ def test_answer_prompt_uses_campus_date_and_official_evidence(monkeypatch, depen
     clock.now.side_effect = datetime(2026, 12, 10, 23, 30, tzinfo=timezone.utc).astimezone
     monkeypatch.setattr(service, "datetime", clock)
     retrieve.return_value = [passage(1, evidence, academic_year=academic_year)]
-    model.generate_json.return_value = json.dumps({"status": "answered", "answer": answer})
+    model.generate_json.return_value = draft("supported", f"{answer} [1].")
     conn = Mock()
     result = service.answer_question(conn, "When does it start and what does it cost?", institution="IIT")
     retrieve.assert_called_once_with(conn, "When does it start and what does it cost?",
@@ -50,28 +60,29 @@ def test_answer_prompt_uses_campus_date_and_official_evidence(monkeypatch, depen
     assert prompt["passages"] == [{"reference": 1, "titre": "Programme 1",
                                    "annee_academique": academic_year, "texte": evidence}]
     assert service.LANGUAGE_INSTRUCTION in messages[0]["content"]
-    assert "dates complètes" in messages[0]["content"] and "ce qui manque" in messages[0]["content"]
-    assert schema["required"] == ["status", "answer"]
-    assert result.answer == answer and result.sources[0].document_id == 11 and result.sources[0].page_end == 3
+    assert "Compare complete dates against aujourd_hui" in messages[0]["content"]
+    assert "state what is missing in a separate sentence" in messages[0]["content"]
+    assert schema["required"] == ["evidence", "answer"]
+    assert result.answer == f"{answer} [1]."
+    assert result.sources[0].document_id == 11 and result.sources[0].page_end == 3
 
 
 def test_conflicting_evidence_returns_both_citations(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Frais : 800 DT."), passage(2, "Frais : 900 DT.")]
-    model.generate_json.return_value = json.dumps({
-        "status": "insufficient_evidence", "answer": "Les sources divergent : 800 DT [1] et 900 DT [2].",
-    })
+    model.generate_json.return_value = draft("conflicting", "Tarif de 800 DT [1]. Tarif de 900 DT [2].")
     result = service.answer_question(Mock(), "Quels sont les frais ?")
     assert result.status == "insufficient_evidence"
     assert [source.reference for source in result.sources] == [1, 2]
+    assert "800 DT [1]." in result.answer and "900 DT [2]." in result.answer
 
 
 def test_follow_up_searches_the_resolved_question(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Atlas : 800 DT.")]
     model.generate_json.side_effect = [
-        '{"clarification":false,"text":"Quels sont les frais du programme Atlas ?"}',
-        '{"status":"answered","answer":"Les frais sont de 800 DT [1]."}',
+        resolution(["Atlas"], query="Quels sont les frais du programme Atlas ?"),
+        draft("supported", "Les frais sont de 800 DT [1]."),
     ]
     result = service.answer_question(Mock(), "Et les frais ?", history=(
         {"role": "user", "content": "Je voudrais en savoir plus sur Atlas."},
@@ -79,8 +90,8 @@ def test_follow_up_searches_the_resolved_question(dependencies):
     ))
     assert retrieve.call_args.args[1] == "Quels sont les frais du programme Atlas ?"
     assert result.status == "answered"
-    resolution, generation = model.generate_json.call_args_list
-    assert service.LANGUAGE_INSTRUCTION in resolution.args[0][0]["content"]
+    resolver_call, generation = model.generate_json.call_args_list
+    assert service.LANGUAGE_INSTRUCTION in resolver_call.args[0][0]["content"]
     payload = json.loads(generation.args[0][-1]["content"])
     assert payload["question"] == "Et les frais ?"
     assert payload["question_reformulee"] == "Quels sont les frais du programme Atlas ?"
@@ -89,13 +100,95 @@ def test_follow_up_searches_the_resolved_question(dependencies):
 
 def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies):
     model, retrieve = dependencies
-    model.generate_json.return_value = '{"clarification":true,"text":"Parlez-vous du programme Atlas ou Boréal ?"}'
+    model.generate_json.return_value = resolution(
+        ["Atlas", "Boréal", "Céleste"], clarification="Parlez-vous d’Atlas, de Boréal ou de Céleste ?",
+    )
     result = service.answer_question(Mock(), "Et les frais ?", history=(
         {"role": "user", "content": "Je compare Atlas et Boréal."},
     ))
     assert result.status == "clarification_needed"
     assert result.answer == "Parlez-vous du programme Atlas ou Boréal ?" and not result.sources
     retrieve.assert_not_called()
+
+
+@pytest.mark.parametrize("question,search", [
+    ("Et ses frais ?", "Et ses frais ? (Solunexa 94faa17b)"),
+    ("Quand commence Solunexa 94faa17b et quelle est la couleur du badge ?",
+     "Quand commence Solunexa 94faa17b et quelle est la couleur du badge ?"),
+    ("Quelle est la couleur du badge de Solunexa 94faa17b ?",
+     "Quelle est la couleur du badge de Solunexa 94faa17b ?"),
+])
+def test_clarification_does_not_block_one_confirmed_program(dependencies, question, search):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution(
+        ["Solunexa 94faa17b", "SOLUNEXA 94FAA17B", "Autre programme"],
+        clarification="Parlez-vous de Solunexa 94faa17b ou d’un autre programme ?",
+    )
+    answer = service.answer_question(Mock(), question, history=(
+        {"role": "user", "content": "Quand commence Solunexa 94faa17b ?"},
+    ))
+    assert retrieve.call_args.args[1].casefold() == search.casefold()
+    assert answer.status == "insufficient_evidence"
+
+
+def test_explicit_program_takes_priority_over_older_alternatives(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution(
+        ["Atlas", "Boréal"], query="Quels sont les frais d’Atlas ?",
+        clarification="Parlez-vous du programme Atlas ou Boréal ?",
+    )
+    question = "Quels sont les frais du programme Boréal ?"
+    service.answer_question(Mock(), question, history=(
+        {"role": "user", "content": "Je compare Atlas et Boréal."},
+    ))
+    assert retrieve.call_args.args[1] == question
+
+
+def test_follow_up_can_ask_for_a_program_when_none_is_known(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution([], clarification="De quel programme parlez-vous ?")
+    answer = service.answer_question(Mock(), "Et ses frais ?", history=(
+        {"role": "user", "content": "Bonjour."},
+    ))
+    assert answer.status == "clarification_needed"
+    assert answer.answer == "De quel programme parlez-vous ?"
+    retrieve.assert_not_called()
+
+
+@pytest.mark.parametrize("reply", [
+    resolution([]),
+    resolution(["Atlas", "Boréal"], clarification="Atlas [1] ou Boréal ?"),
+    resolution([""], query="Frais Atlas"),
+])
+def test_invalid_resolution_stops_before_retrieval(dependencies, reply):
+    model, retrieve = dependencies
+    model.generate_json.return_value = reply
+    with pytest.raises(AppError) as error:
+        service.answer_question(Mock(), "Et les frais ?", history=(
+            {"role": "user", "content": "Je compare Atlas et Boréal."},
+        ))
+    assert error.value.code == "LLM_INVALID_RESPONSE"
+    retrieve.assert_not_called()
+
+
+def test_missing_evidence_omits_unrelated_claim_and_citation(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Atlas commence en septembre.")]
+    model.generate_json.return_value = draft("missing", "Atlas commence en septembre [1].")
+    result = service.answer_question(Mock(), "Quelle est la couleur du badge Atlas ?")
+    assert result.status == "insufficient_evidence"
+    assert result.answer == service.NO_EVIDENCE_ANSWER
+    assert not result.sources
+
+
+def test_partial_evidence_keeps_the_supported_detail(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Atlas commence en septembre.")]
+    model.generate_json.return_value = draft("partial", "Atlas commence en septembre [1]. Les frais ne sont pas indiqués.")
+    result = service.answer_question(Mock(), "Quand commence Atlas et quels sont les frais ?")
+    assert result.status == "answered"
+    assert result.answer == "Atlas commence en septembre [1]. Les frais ne sont pas indiqués."
+    assert [source.reference for source in result.sources] == [1]
 
 
 def test_zero_passages_returns_french_fallback_without_generation(dependencies):
@@ -108,9 +201,10 @@ def test_zero_passages_returns_french_fallback_without_generation(dependencies):
 
 
 @pytest.mark.parametrize("reply", [
-    '{"status":"answered","answer":"Date inconnue."}',
-    '{"status":"answered","answer":"Début en septembre [2]."}',
-    '{"status":"insufficient_evidence","answer":"Les documents sont incomplets [0]."}',
+    draft("supported", "Date inconnue."),
+    draft("supported", "Début en septembre [2]."),
+    draft("missing", "Les documents sont incomplets [0]."),
+    draft("conflicting", "Il y a un conflit [1] et [1]."),
     "incomplete json",
 ])
 def test_invalid_model_reply_is_a_service_error(dependencies, reply):

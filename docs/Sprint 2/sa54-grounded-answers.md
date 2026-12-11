@@ -2,6 +2,8 @@
 
 SA-54 gives SA-55 a backend function that turns the candidate's question and authorized conversation history into a French answer with sources from [SA-53](sa53-semantic-retrieval.md).
 
+The resolver and answer generator use English system instructions with French examples for search queries and user-facing text.
+
 ## Backend contract
 
 ```python
@@ -21,12 +23,34 @@ Each source carries its inline reference number, chunk ID, document ID and versi
 
 ## Answer rules
 
-- A clear reference in conversation history can resolve a follow-up such as *« Et les frais ? »*. If several programs are plausible, the service asks which one the candidate means. The official passages provide the evidence for academic claims.
-- The service retrieves up to three passages and uses the highest-ranked passages that fit the prompt budget. The answer cites verified details with inline references such as `[1]`. The backend resolves those references against the passages provided to Ollama and returns the cited source details.
-- A partial answer gives verified details and identifies missing information. If applicable sources disagree, the answer gives the conflicting values with citations and explains that the value cannot be confirmed.
+- The resolver proposes a query, any clarification, and the plausible program names. The backend checks those names against the question and the conversation turns provided to the resolver. An explicitly named program takes priority, and a single confirmed program can anchor a follow-up such as *« Et les frais ? »*. If a clarification has multiple confirmed candidates, the backend asks the user to choose among them. If the program is required and no candidate is known, the backend can still ask for it. The official passages provide the evidence for academic claims.
+- The service retrieves up to three passages and uses the highest-ranked passages that fit the prompt budget. Ollama runs the structured calls at temperature zero. The answer cites verified facts with inline references such as `[1]` and states missing details in a separate sentence. The backend validates the reference numbers and returns the cited source details.
+- The model classifies the evidence as supported, partial, conflicting, or missing. A partial answer gives verified details and identifies missing information. A conflict on a fact the user asked about returns `insufficient_evidence` and requires at least two distinct passage references. The answer gives the conflicting values and explains that the value cannot be confirmed. When evidence is missing, the backend returns the French fallback with no citations.
 - The backend supplies the current date in `Africa/Tunis`. The answer identifies a verified date as past or today when applicable. If a start date is given without an established year, the answer preserves that precision. A past start date alone cannot establish registration status.
 - An empty retrieval returns a French insufficient-evidence message directly. The [language instructions in the services README](../../backend/app/services/README.md#changing-the-answer-language) give the exact prompt replacement and fallback changes for future support of French, Tunisian dialect, and Arabizi based on the candidate's language.
 
 ## Verification
 
-The [unit tests](../../backend/tests/test_grounded_answers.py) cover question resolution, citation validation, handling of missing and conflicting evidence, date context, and provider errors. A read-only check using the isolated test database and real local Ollama returned **14 septembre** for the fictional Data Atlas program, cited the correct test document, and reported that its fee was unavailable.
+The [unit tests](../../backend/tests/test_grounded_answers.py) cover question resolution, citation validation, handling of missing and conflicting evidence, date context, and provider errors. The original SA-54 verification with the isolated test database and local Ollama returned **14 septembre** for the fictional Data Atlas program, cited the correct document, and identified the fee as unavailable.
+
+The [Ollama regression tests](../../backend/tests/test_grounded_answers_ollama.py) use real `qwen3.5:9b` and fixed synthetic retrieval results. They cover explicit questions after a comparison, clear and ambiguous follow-ups, partial answers, missing evidence, and conflicting dates with an unrelated passage. Run them from `backend/` in PowerShell with Ollama listening at `127.0.0.1:11434`.
+
+```powershell
+$env:RUN_SA54_OLLAMA = '1'
+uv run --locked python -m pytest -q tests/test_grounded_answers_ollama.py
+```
+
+On the SA-55 merge base `04b5e4c`, the original implementation failed the six initial
+live scenarios. With the revised French prompts and structured generation settings,
+all seven scenarios passed, including the additional ambiguity check with unfamiliar
+program names. After translating the system instructions into English, the same seven
+scenarios passed with unchanged French fixtures and model settings. The offline backend
+suite passed 243 tests and skipped 46 opt-in tests.
+The live regression suite isolates SA-54 by supplying synthetic passages in process.
+
+The first full-stack SA-55 run passed 14 of 17 checks. After the backend started confirming
+program candidates, the same 17 checks passed with local Ollama, the isolated PostgreSQL
+test database, and the React app in Edge. The candidate fee follow-up, partial answer,
+and missing-evidence response all reached retrieval and returned the expected status.
+The two-program follow-up still requested clarification. The offline backend suite
+passed 248 tests and skipped 46. Synthetic records and files were removed.
