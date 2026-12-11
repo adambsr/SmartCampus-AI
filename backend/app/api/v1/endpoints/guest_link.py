@@ -3,14 +3,18 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header
+from fastapi.security import HTTPAuthorizationCredentials
 from psycopg import Connection
+from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
-from app.api.v1.dependencies import require_candidate
-from app.core.openapi import ERROR_RESPONSES
-from app.db.session import get_db
-from app.schemas.conversation import ConversationResponse, MessageResponse, VisitorTextMessageCreate
-from app.services import guest_link
+from app.api.v1.dependencies import account_bearer, authenticate_account, ensure_candidate, require_candidate
+from app.core.config import Settings, get_settings
+from app.core.openapi import ERROR_RESPONSES, GROUNDED_MESSAGE_RESPONSES
+from app.db.session import get_db, get_pool
+from app.schemas.conversation import ConversationResponse, MessageExchange, VisitorTextMessageCreate
+from app.schemas.error import ErrorResponse
+from app.services import conversations, guest_link
 
 router = APIRouter(responses=ERROR_RESPONSES)
 
@@ -61,12 +65,27 @@ def get_conversation(
     return guest_link.get_candidate_conversation(db, user_id=account["id"], conversation_id=conversation_id)
 
 
-@router.post("/candidates/me/conversations/{conversation_id}/messages", response_model=MessageResponse, status_code=201)
+@router.post(
+    "/candidates/me/conversations/{conversation_id}/messages",
+    response_model=MessageExchange,
+    status_code=201,
+    summary="Continue an owned candidate conversation and receive a grounded reply",
+    responses={
+        **GROUNDED_MESSAGE_RESPONSES,
+        401: {"model": ErrorResponse, "description": "Account Bearer token required or invalid"},
+        403: {"model": ErrorResponse, "description": "Candidate role required"},
+    },
+)
 def add_message(
     conversation_id: UUID, body: VisitorTextMessageCreate,
-    account: dict = Depends(require_candidate), db: Connection = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials | None = Depends(account_bearer),
+    pool: ConnectionPool = Depends(get_pool),
+    settings: Settings = Depends(get_settings),
 ) -> dict:
-    return guest_link.add_candidate_message(
-        db, user_id=account["id"], conversation_id=conversation_id,
-        content=body.content, language=body.language,
+    def authenticate(db: Connection, lock: bool) -> int:
+        return ensure_candidate(authenticate_account(credentials, db, settings, lock=lock))["id"]
+
+    return conversations.send_message(
+        pool, authenticate=authenticate, conversation_id=conversation_id,
+        content=body.content, language=body.language, settings=settings,
     )

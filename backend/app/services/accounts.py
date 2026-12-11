@@ -153,16 +153,21 @@ def login(
 
 
 def authenticate_access(
-    conn: Connection, *, token: str, settings: Settings, at: datetime | None = None
+    conn: Connection, *, token: str, settings: Settings, at: datetime | None = None, lock: bool = False
 ) -> dict[str, Any]:
     user_id, session_id = decode_access_token(token, settings)
-    row = conn.execute(
-        f"""SELECT u.{USER_COLUMNS.replace(', ', ', u.')},
+    if lock:
+        # Access changes lock the user before revoking its sessions.
+        conn.execute("SELECT id FROM app_user WHERE id = %s FOR SHARE", (user_id,)).fetchone()
+    query = f"""SELECT u.{USER_COLUMNS.replace(', ', ', u.')},
                    s.revoked_at, s.expires_at
             FROM account_session s JOIN app_user u ON u.id = s.user_id
-            WHERE s.id = %s AND u.id = %s""",
-        (session_id, user_id),
-    ).fetchone()
+            WHERE s.id = %s AND u.id = %s"""
+    if lock:
+        query += " FOR SHARE OF s"
+    row = conn.execute(query, (session_id, user_id)).fetchone()
+    if lock:
+        decode_access_token(token, settings)
     if not row or not row["is_active"] or not row["password_hash"] or row["revoked_at"] is not None or row["expires_at"] <= (at or now_utc()):
         raise AppError(code="ACCOUNT_SESSION_INACTIVE", message="The account session is inactive.", status_code=401)
     return {**_public(row), "session_id": session_id}

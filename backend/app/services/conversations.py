@@ -1,12 +1,23 @@
-"""Visitor-owned conversations and text messages (SA-26)."""
+"""Owned conversations and atomic grounded text exchanges."""
 
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
+from threading import BoundedSemaphore
 from typing import Any
 from uuid import UUID, uuid4
 
 from psycopg import Connection
+from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 
+from app.core.config import Settings
 from app.core.errors import AppError
+from app.db.session import POOL_MAX_SIZE
+from app.schemas.grounded_answer import GroundedAnswer
+from app.services import conversation_sources, grounded_answers
+
+
+_generation_slots = BoundedSemaphore(POOL_MAX_SIZE - 1)
 
 
 def _now() -> datetime:
@@ -52,24 +63,53 @@ def get_conversation(
     if row is None:
         raise _not_found()
 
+    return {**row, "messages": list_messages(conn, conversation_id)}
+
+
+def list_messages(conn: Connection, conversation_id: UUID) -> list[dict[str, Any]]:
     messages = conn.execute(
-        """SELECT id, role, content, language, created_at
+        """SELECT id, role, content, language, created_at, grounding
            FROM conversation_message
            WHERE conversation_id = %s
            ORDER BY created_at ASC, id ASC""",
         (conversation_id,),
     ).fetchall()
-    return {**row, "messages": messages}
+    documents = conversation_sources.current_documents(conn, {
+        source["document_id"]
+        for message in messages
+        for source in (message.get("grounding") or {}).get("sources", ())
+        if source["source_url"]
+    })
+    return [_with_visible_source_urls(message, documents) for message in messages]
+
+
+def _with_visible_source_urls(message: dict, documents: dict) -> dict:
+    grounding = message.get("grounding")
+    if grounding is None:
+        return message
+    return {
+        **message,
+        "grounding": {
+            **grounding,
+            "sources": [
+                {**source, "source_url": conversation_sources.visible_source_url(source, documents)}
+                for source in grounding["sources"]
+            ],
+        },
+    }
 
 
 def ensure_active_conversation(
-    conn: Connection, *, conversation_id: UUID, visitor_session_id: UUID, lock: bool = False
+    conn: Connection, *, conversation_id: UUID, owner_id: UUID | int, lock: bool = False
 ) -> None:
-    query = """SELECT status FROM conversation
-               WHERE id = %s AND visitor_session_id = %s AND user_id IS NULL"""
+    query = "SELECT status FROM conversation WHERE id = %s"
+    if isinstance(owner_id, UUID):
+        query += " AND visitor_session_id = %s AND user_id IS NULL"
+    else:
+        query += " AND user_id = %s"
     if lock:
         query += " FOR UPDATE"
-    conversation = conn.execute(query, (conversation_id, visitor_session_id)).fetchone()
+    conversation = conn.execute(query, (conversation_id, owner_id)).fetchone()
     if conversation is None:
         raise _not_found()
     if conversation["status"] != "active":
@@ -99,13 +139,15 @@ def _insert_message(
     content: str,
     language: str | None,
     created_at: datetime,
+    grounding: dict | None = None,
 ) -> dict[str, Any]:
+    metadata = Jsonb(grounding) if grounding is not None else None
     return conn.execute(
         """INSERT INTO conversation_message
-           (id, conversation_id, role, content, language, created_at)
-           VALUES (%s, %s, %s, %s, %s, %s)
-           RETURNING id, role, content, language, created_at""",
-        (uuid4(), conversation_id, role, content, language, created_at),
+           (id, conversation_id, role, content, language, created_at, grounding)
+           VALUES (%s, %s, %s, %s, %s, %s, %s)
+           RETURNING id, role, content, language, created_at, grounding""",
+        (uuid4(), conversation_id, role, content, language, created_at, metadata),
     ).fetchone()
 
 
@@ -113,20 +155,28 @@ def save_exchange(
     conn: Connection,
     *,
     conversation_id: UUID,
-    visitor_session_id: UUID,
+    owner_id: UUID | int,
     content: str,
     language: str | None,
-    reply: str,
+    answer: GroundedAnswer,
     expected_latest_message: UUID | None,
 ) -> dict[str, Any]:
     ensure_active_conversation(
-        conn, conversation_id=conversation_id, visitor_session_id=visitor_session_id, lock=True
+        conn, conversation_id=conversation_id, owner_id=owner_id, lock=True
     )
     latest = next(iter(recent_messages(conn, conversation_id=conversation_id, limit=1)), None)
     if (latest["id"] if latest else None) != expected_latest_message:
         raise AppError(
             "CONVERSATION_CHANGED", "A new reply was saved while you waited. Send your message again.", 409
         )
+    documents = conversation_sources.lock_current_sources(conn, answer.sources)
+    grounding = {
+        "status": answer.status,
+        "sources": [
+            {**source.model_dump(), "source_url": conversation_sources.public_source_url(source.source_url)}
+            for source in answer.sources
+        ],
+    }
     created_at = _now()
     if latest:
         created_at = max(created_at, latest["created_at"] + timedelta(microseconds=1))
@@ -135,8 +185,48 @@ def save_exchange(
             conn, conversation_id=conversation_id, role="user", content=content,
             language=language, created_at=created_at,
         ),
-        "assistant_message": _insert_message(
-            conn, conversation_id=conversation_id, role="assistant", content=reply,
-            language=None, created_at=created_at + timedelta(microseconds=1),
+        "assistant_message": _with_visible_source_urls(
+            _insert_message(
+                conn, conversation_id=conversation_id, role="assistant", content=answer.answer,
+                language=None, created_at=created_at + timedelta(microseconds=1), grounding=grounding,
+            ),
+            documents,
         ),
     }
+
+
+def send_message(
+    pool: ConnectionPool,
+    *,
+    authenticate: Callable[[Connection, bool], UUID | int],
+    conversation_id: UUID,
+    content: str,
+    language: str | None,
+    settings: Settings,
+) -> dict[str, Any]:
+    with pool.connection() as conn, conn.transaction():
+        owner_id = authenticate(conn, False)
+        ensure_active_conversation(conn, conversation_id=conversation_id, owner_id=owner_id)
+        messages = recent_messages(conn, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2))
+    latest_id = messages[0]["id"] if messages else None
+    history = [
+        {"role": message["role"], "content": message["content"]}
+        for message in reversed(messages)
+        if message["role"] in ("user", "assistant")
+    ] if settings.llm_history_turns else []
+
+    if not _generation_slots.acquire(blocking=False):
+        raise AppError("GROUNDED_ANSWER_BUSY", "The assistant is busy. Try again shortly.", 503)
+    try:
+        # SA-54 needs a connection, but SA-46 opens its own transaction for the vector search.
+        with pool.connection() as conn:
+            answer = grounded_answers.answer_question(conn, content, history=history)
+    finally:
+        _generation_slots.release()
+
+    with pool.connection() as conn, conn.transaction():
+        owner_id = authenticate(conn, True)
+        return save_exchange(
+            conn, conversation_id=conversation_id, owner_id=owner_id, content=content,
+            language=language, answer=answer, expected_latest_message=latest_id,
+        )

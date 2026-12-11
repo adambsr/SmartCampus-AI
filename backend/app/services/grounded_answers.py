@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.schemas.grounded_answer import GroundedAnswer, GroundedSource
 from app.services.conversation_context import build_chat_messages
 from app.services.document_retrieval import retrieve_passages
 from app.services.ollama import OllamaChatModel
@@ -47,24 +48,6 @@ ANSWER_RULES = (
 CITATION = re.compile(r"\[([0-9]+)\]")
 
 
-class GroundedSource(BaseModel):
-    reference: int
-    chunk_id: int
-    document_id: int
-    document_version: int
-    title: str
-    heading_path: str | None
-    page_start: int | None
-    page_end: int | None
-    source_url: str | None
-
-
-class GroundedAnswer(BaseModel):
-    status: Literal["answered", "insufficient_evidence", "clarification_needed"]
-    answer: str
-    sources: list[GroundedSource] = Field(default_factory=list)
-
-
 class _ResolvedQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
     clarification: bool
@@ -98,25 +81,24 @@ def answer_question(
     search_question = question
     settings = get_settings()
     model = OllamaChatModel(settings)
-    if history and settings.llm_history_turns:
-        resolve_messages = build_chat_messages(
-            system_prompt=f"{RESOLVE_QUESTION}\n{LANGUAGE_INSTRUCTION}",
-            content=question,
-            history=history,
-            settings=settings,
-        )
-        if len(resolve_messages) > 2:
-            try:
-                resolved = _ResolvedQuestion.model_validate_json(
-                    model.generate_json(resolve_messages, _ResolvedQuestion.model_json_schema())
-                )
-            except ValidationError:
-                raise _invalid_response() from None
-            if resolved.clarification:
-                if CITATION.search(resolved.text):
-                    raise _invalid_response()
-                return GroundedAnswer(status="clarification_needed", answer=resolved.text)
-            search_question = resolved.text
+    resolve_messages = build_chat_messages(
+        system_prompt=f"{RESOLVE_QUESTION}\n{LANGUAGE_INSTRUCTION}",
+        content=question,
+        history=history,
+        settings=settings,
+    )
+    if len(resolve_messages) > 2:
+        try:
+            resolved = _ResolvedQuestion.model_validate_json(
+                model.generate_json(resolve_messages, _ResolvedQuestion.model_json_schema())
+            )
+        except ValidationError:
+            raise _invalid_response() from None
+        if resolved.clarification:
+            if CITATION.search(resolved.text):
+                raise _invalid_response()
+            return GroundedAnswer(status="clarification_needed", answer=resolved.text)
+        search_question = resolved.text
 
     passages = retrieve_passages(
         conn, search_question, institution=institution, program_code=program_code, document_types=document_types,

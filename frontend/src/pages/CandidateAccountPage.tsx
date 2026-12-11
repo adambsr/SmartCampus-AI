@@ -4,7 +4,9 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../components/shared/AuthContext'
 import { apiClient } from '../services/api/client'
 import { ApiError } from '../services/api/api-error'
-import { clearGuest, linkGuestSession, pendingGuest, validateGuestSession, type ChatConversation } from '../services/api/visitor'
+import { candidateApi } from '../services/api/candidate'
+import { ChatMessageContent } from '../components/shared/ChatMessageContent'
+import { clearGuest, conversationSendError, linkGuestSession, pendingGuest, validateGuestSession, type ChatConversation } from '../services/api/visitor'
 import './auth.css'
 
 type CandidateProfile = {
@@ -35,6 +37,7 @@ export default function CandidateAccountPage() {
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
   const [selected, setSelected] = useState<ChatConversation | null>(null)
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
   const [transferring, setTransferring] = useState(false)
 
   useEffect(() => {
@@ -99,13 +102,24 @@ export default function CandidateAccountPage() {
 
   async function sendMessage(event: React.FormEvent) {
     event.preventDefault()
-    if (!selected || !message.trim()) return
+    if (!selected || sending || selected.status !== 'active' || !message.trim()) return
+    const draft = message
+    setSending(true)
+    setError('')
     try {
-      const { data } = await apiClient.postAuthenticated<ChatConversation['messages'][number]>(
-        `/api/v1/candidates/me/conversations/${selected.id}/messages`, { content: message.trim(), content_type: 'text' },
-      )
-      setSelected({ ...selected, messages: [...selected.messages, data] }); setMessage(''); setError('')
-    } catch (caught) { setError(caught instanceof ApiError ? caught.message : 'Impossible d’enregistrer le message.') }
+      const { data } = await candidateApi.send(selected.id, draft.trim())
+      setSelected((current) => current?.id === selected.id
+        ? { ...current, messages: [...current.messages, data.user_message, data.assistant_message] }
+        : current)
+      setMessage((current) => current === draft ? '' : current)
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.code === 'CONVERSATION_CHANGED') {
+        await openConversation(selected.id)
+      }
+      setError(conversationSendError(caught))
+    } finally {
+      setSending(false)
+    }
   }
 
   return <main className="account-page">
@@ -118,7 +132,7 @@ export default function CandidateAccountPage() {
       {error && <p className="auth-error" role="alert">{error}</p>}
       {profile && <section className="account-panel"><h2>Mon profil</h2><dl><div><dt>Nom</dt><dd>{profile.full_name}</dd></div><div><dt>E-mail</dt><dd>{profile.email}</dd></div><div><dt>Niveau actuel</dt><dd>{profile.current_level || 'À compléter'}</dd></div><div><dt>Langue préférée</dt><dd>{profile.preferred_language}</dd></div><div><dt>Centres d’intérêt</dt><dd>{profile.interests?.join(', ') || 'À compléter'}</dd></div></dl></section>}
       {guest?.conversation_id && <section className="account-panel"><h2>Conserver votre conversation visiteur</h2><p>Si vous acceptez, toutes les conversations de cette session seront transférées définitivement à votre compte. L’accès visiteur prendra fin. Vous pourrez continuer ces conversations ici.</p><label className="consent-box"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> J’accepte le transfert de toute cette session.</label><button className="auth-submit" disabled={!consent || transferring} onClick={transfer}>{transferring ? 'Transfert…' : 'Associer à mon compte'}</button><button type="button" onClick={() => setGuest(null)}>Pas maintenant</button></section>}
-      {!busy && <section className="account-panel"><h2>Mes conversations</h2>{conversations.length ? <ul className="application-list">{conversations.map((item) => <li key={item.id}><button type="button" onClick={() => openConversation(item.id)}>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</button></li>)}</ul> : <p>Aucune conversation associée.</p>}{selected && <><h3>Historique</h3><div className="chat-transcript">{selected.messages.map((item) => <p key={item.id}><strong>{item.role === 'user' ? 'Vous' : 'Assistant'} :</strong> {item.content}</p>)}</div><form className="chat-form" onSubmit={sendMessage}><label htmlFor="candidate-message">Continuer la conversation</label><textarea id="candidate-message" value={message} onChange={(event) => setMessage(event.target.value)} required /><button className="auth-submit" disabled={selected.status !== 'active'}>Envoyer</button></form><p>Les réponses de l’assistant ne sont pas encore disponibles.</p></>}</section>}
+      {!busy && <section className="account-panel"><h2>Mes conversations</h2>{conversations.length ? <ul className="application-list">{conversations.map((item) => <li key={item.id}><button type="button" onClick={() => openConversation(item.id)}>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</button></li>)}</ul> : <p>Aucune conversation associée.</p>}{selected && <><h3>Historique</h3><div className="chat-transcript">{selected.messages.map((item) => <div key={item.id}><strong>{item.role === 'user' ? 'Vous' : 'Assistant'}</strong><ChatMessageContent message={item} /></div>)}</div><form className="chat-form" onSubmit={sendMessage}><label htmlFor="candidate-message">Continuer la conversation</label><textarea id="candidate-message" value={message} onChange={(event) => setMessage(event.target.value)} required /><button className="auth-submit" disabled={sending || selected.status !== 'active'}>{sending ? 'Envoi…' : 'Envoyer'}</button></form></>}</section>}
       {!busy && !error && <section className="account-panel"><h2>Mes candidatures</h2>{applications.length ? <ul className="application-list">{applications.map((item) => <li key={item.id}><strong>{item.program_name}</strong><span>{item.institution_code} · {item.status}</span></li>)}</ul> : <p>Aucune candidature enregistrée pour le moment.</p>}</section>}
     </div>
   </main>

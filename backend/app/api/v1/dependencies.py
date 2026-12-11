@@ -4,7 +4,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Connection
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.db.session import get_db
 from app.services import accounts
@@ -16,16 +16,33 @@ account_bearer = HTTPBearer(
 )
 
 
+def authenticate_account(
+    credentials: HTTPAuthorizationCredentials | None,
+    db: Connection,
+    settings: Settings | None = None,
+    *,
+    lock: bool = False,
+) -> dict[str, Any]:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise AppError(code="AUTHENTICATION_REQUIRED", message="An account Bearer token is required.", status_code=401)
+    settings = settings or get_settings()
+    if lock:
+        return accounts.authenticate_access(db, token=credentials.credentials, settings=settings, lock=True)
+    return accounts.authenticate_access(db, token=credentials.credentials, settings=settings)
+
+
 def get_current_account(
     credentials: HTTPAuthorizationCredentials | None = Depends(account_bearer),
     db: Connection = Depends(get_db),
 ) -> dict[str, Any]:
-    if credentials is None or credentials.scheme.lower() != "bearer":
-        raise AppError(code="AUTHENTICATION_REQUIRED", message="An account Bearer token is required.", status_code=401)
-    return accounts.authenticate_access(db, token=credentials.credentials, settings=get_settings())
+    return authenticate_account(credentials, db)
 
 
 def require_candidate(account: dict[str, Any] = Depends(get_current_account)) -> dict[str, Any]:
+    return ensure_candidate(account)
+
+
+def ensure_candidate(account: dict[str, Any]) -> dict[str, Any]:
     if account["role"] != "candidate":
         raise AppError(code="FORBIDDEN", message="Candidate access is required.", status_code=403)
     return account

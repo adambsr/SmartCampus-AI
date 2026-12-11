@@ -1,9 +1,34 @@
 import { API_BASE_URL, apiClient } from './client'
-import { toApiError } from './api-error'
+import { ApiError, toApiError } from './api-error'
 
 type GuestSession = { id: string; access_token: string; refresh_token: string; expires_at: string }
-export type ChatMessage = { id: string; role: string; content: string; language: string | null; created_at: string }
-type MessageExchange = { user_message: ChatMessage; assistant_message: ChatMessage }
+export type GroundedSource = {
+  reference: number
+  chunk_id: number
+  document_id: number
+  document_version: number
+  title: string
+  heading_path: string | null
+  page_start: number | null
+  page_end: number | null
+  source_url: string | null
+}
+type Grounding = {
+  status: 'answered' | 'insufficient_evidence' | 'clarification_needed'
+  sources: GroundedSource[]
+}
+export type ChatMessage = {
+  id: string
+  role: string
+  content: string
+  language: string | null
+  created_at: string
+  grounding: Grounding | null
+}
+export type MessageExchange = {
+  user_message: ChatMessage
+  assistant_message: ChatMessage & { role: 'assistant'; grounding: Grounding }
+}
 export type ChatConversation = { id: string; visitor_session_id: string; status: string; created_at: string; messages: ChatMessage[] }
 type StoredGuest = { id: string; refresh_token: string; conversation_id?: string }
 const KEY = 'smartcampus_guest_session'
@@ -68,6 +93,29 @@ export async function currentGuestConversation() {
 
 export async function sendGuestMessage(conversationId: string, content: string) {
   return guestRequest<MessageExchange>(`/api/v1/conversations/${conversationId}/messages`, 'POST', { content, content_type: 'text' })
+}
+
+export function conversationSendError(error: unknown): string {
+  const code = error instanceof ApiError ? error.code : ''
+  switch (code) {
+    case 'LLM_TIMEOUT':
+    case 'EMBEDDING_TIMEOUT':
+      return 'L’assistant met trop de temps à répondre. Réessayez dans un instant.'
+    case 'LLM_UNAVAILABLE':
+    case 'LLM_INVALID_RESPONSE':
+    case 'EMBEDDING_UNAVAILABLE':
+    case 'EMBEDDING_INVALID_RESPONSE':
+    case 'GROUNDED_ANSWER_BUSY':
+      return 'L’assistant est temporairement indisponible. Réessayez dans un instant.'
+    case 'LLM_INPUT_TOO_LONG':
+      return 'Votre message est trop long. Raccourcissez-le puis réessayez.'
+    case 'CONVERSATION_CHANGED':
+      return 'Un échange a été ajouté entre-temps. Vérifiez l’historique puis réessayez.'
+    case 'GROUNDED_SOURCES_CHANGED':
+      return 'Les sources ont changé pendant la réponse. Réessayez.'
+    default:
+      return error instanceof ApiError ? error.message : 'Impossible d’envoyer le message.'
+  }
 }
 
 export async function linkGuestSession() {

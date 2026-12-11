@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { ChatConversation } from './visitor'
+import type { ChatConversation, MessageExchange } from './visitor'
 import type { CandidateDossier } from './staff'
 
 export type Application = { id: number; program_id: number; program_name: string; institution_code: string; status: string; consent_at: string | null; submitted_at: string | null }
@@ -46,5 +46,5 @@ export const candidateApi = {
   submitApplication: (id: number) => apiClient.postAuthenticated<ApplicationDetail>(`${applicationPath}/${id}/submit`, { consent: true }),
   conversations: (signal?: AbortSignal) => apiClient.getAuthenticated<{ items: ConversationSummary[] }>('/api/v1/candidates/me/conversations', signal),
   conversation: (id: string) => apiClient.getAuthenticated<ChatConversation>(`/api/v1/candidates/me/conversations/${encodeURIComponent(id)}`),
-  send: (id: string, content: string) => apiClient.postAuthenticated<ChatConversation['messages'][number]>(`/api/v1/candidates/me/conversations/${encodeURIComponent(id)}/messages`, { content, content_type: 'text' }),
+  send: (id: string, content: string) => apiClient.postAuthenticated<MessageExchange>(`/api/v1/candidates/me/conversations/${encodeURIComponent(id)}/messages`, { content, content_type: 'text' }),
 }

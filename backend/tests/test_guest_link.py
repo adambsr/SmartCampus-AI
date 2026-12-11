@@ -14,7 +14,7 @@ from app.api.v1.dependencies import require_candidate
 from app.db.session import get_db, get_pool
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.services import conversations, guest_link, visitor_sessions
+from app.services import accounts, conversations, grounded_answers, guest_link, visitor_sessions
 
 
 class Cursor:
@@ -76,7 +76,7 @@ class MemoryDb:
             expected = (params[1] if "where id =" in q else None)
             allowed = self.conversation["id"] == params[0] and self.conversation["user_id"] == expected
             return Cursor(self.conversation.copy() if allowed else None)
-        if q.startswith("select id, role, content, language, created_at from conversation_message"):
+        if q.startswith("select id, role, content, language, created_at, grounding from conversation_message"):
             return Cursor(rows=list(self.messages))
         if q.startswith("select id, role, content, created_at from conversation_message"):
             return Cursor(rows=list(reversed(self.messages))[:params[1]])
@@ -87,8 +87,9 @@ class MemoryDb:
                 else self.conversation["visitor_session_id"] == owner and self.conversation["user_id"] is None)
             return Cursor({"status": self.conversation["status"]} if allowed else None)
         if q.startswith("insert into conversation_message"):
-            role, content, language, created_at = ("user", *params[2:]) if len(params) == 5 else params[2:]
-            row = dict(id=params[0], role=role, content=content, language=language, created_at=created_at)
+            role, content, language, created_at, grounding = params[2:]
+            row = dict(id=params[0], role=role, content=content, language=language, created_at=created_at,
+                       grounding=grounding.obj if grounding else None)
             self.messages.append(row)
             return Cursor(row)
         raise AssertionError(q)
@@ -116,13 +117,16 @@ def test_transfer_preserves_history_and_revokes_both_visitor_credentials(setup):
     assert db.messages[0]["id"] == old_message_id
     history = guest_link.get_candidate_conversation(db, user_id=7, conversation_id=db.conversation_id)
     assert history["messages"][0]["content"] == "Previous message"
-    guest_link.add_candidate_message(db, user_id=7, conversation_id=db.conversation_id, content="Continue", language="fr")
-    assert len(db.messages) == 2
+    answer = grounded_answers.GroundedAnswer(status="clarification_needed", answer="Quel programme ?")
+    conversations.save_exchange(db, owner_id=7, conversation_id=db.conversation_id, content="Continue",
+                                language="fr", answer=answer, expected_latest_message=old_message_id)
+    assert len(db.messages) == 3
     with pytest.raises(AppError) as other:
         guest_link.get_candidate_conversation(db, user_id=8, conversation_id=db.conversation_id)
     assert other.value.status_code == 404
     with pytest.raises(AppError) as other_write:
-        guest_link.add_candidate_message(db, user_id=8, conversation_id=db.conversation_id, content="No", language="fr")
+        conversations.save_exchange(db, owner_id=8, conversation_id=db.conversation_id, content="No",
+                                    language="fr", answer=answer, expected_latest_message=None)
     assert other_write.value.status_code == 404
     with pytest.raises(AppError) as old_access:
         visitor_sessions.get_visitor_session(db, session_id=db.session_id, token=token, now=now, settings=settings)
@@ -160,8 +164,9 @@ def test_guest_message_and_transfer_serialize_without_losing_message(setup):
             with db.transaction():
                 visitor_sessions.get_visitor_session(db, session_id=db.session_id, token=token, now=now, settings=settings)
                 conversations.save_exchange(db, conversation_id=db.conversation_id,
-                    visitor_session_id=db.session_id, content="Racing message", language="fr",
-                    reply="Assistant reply", expected_latest_message=db.messages[0]["id"])
+                    owner_id=db.session_id, content="Racing message", language="fr",
+                    answer=grounded_answers.GroundedAnswer(status="clarification_needed", answer="Quel programme ?"),
+                    expected_latest_message=db.messages[0]["id"])
             return True
         except AppError:
             return False
@@ -174,7 +179,7 @@ def test_guest_message_and_transfer_serialize_without_losing_message(setup):
     assert len(db.messages) == (3 if wrote else 1)
 
 
-def test_link_api_requires_explicit_consent_and_visitor_proof(setup):
+def test_link_api_requires_explicit_consent_and_visitor_proof(setup, monkeypatch):
     db, token, _, _, _ = setup
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_pool] = lambda: db
@@ -194,7 +199,13 @@ def test_link_api_requires_explicit_consent_and_visitor_proof(setup):
             assert len(client.get("/api/v1/candidates/me/conversations").json()["items"]) == 1
             candidate_path = f"/api/v1/candidates/me/conversations/{db.conversation_id}"
             assert client.get(candidate_path).json()["messages"][0]["content"] == "Previous message"
-            assert client.post(f"{candidate_path}/messages", json={"content": "New", "content_type": "text"}).status_code == 201
+            monkeypatch.setattr(accounts, "authenticate_access", lambda *args, **kwargs: {"id": 7, "role": "candidate"})
+            monkeypatch.setattr(grounded_answers, "answer_question", lambda *args, **kwargs:
+                grounded_answers.GroundedAnswer(status="clarification_needed", answer="Quel programme ?"))
+            response = client.post(f"{candidate_path}/messages", json={"content": "New", "content_type": "text"},
+                                   headers={"Authorization": "Bearer candidate-test"})
+            assert response.status_code == 201
+            assert response.json()["assistant_message"]["grounding"] == {"status": "clarification_needed", "sources": []}
             visitor_headers = {"Authorization": f"Bearer {token}"}
             assert client.post("/api/v1/conversations", json={"channel": "text"}, headers=visitor_headers).status_code == 410
             assert client.get(f"/api/v1/conversations/{db.conversation_id}", headers=visitor_headers).status_code == 410

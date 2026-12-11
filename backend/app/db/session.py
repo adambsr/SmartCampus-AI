@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 
 _pool: ConnectionPool | None = None
+POOL_MAX_SIZE = 5
 
 
 def get_pool() -> ConnectionPool:
@@ -29,7 +30,7 @@ def get_pool() -> ConnectionPool:
         _pool = ConnectionPool(
             url,
             min_size=1,
-            max_size=5,
+            max_size=POOL_MAX_SIZE,
             max_idle=120,
             check=ConnectionPool.check_connection,
             open=True,

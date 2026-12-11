@@ -619,8 +619,8 @@ paths:
       security: [{visitorBearer: []}]
       tags:
       - Conversations
-      summary: Send a visitor message and receive an assistant reply
-      description: Generates a reply using recent conversation history and stores both messages on success.
+      summary: Envoyer un message visiteur et recevoir une réponse sourcée
+      description: Utilise l'historique autorisé et les documents officiels. Enregistre les deux messages et leurs références en cas de succès, y compris en cas de clarification ou de preuves insuffisantes.
       parameters:
       - $ref: '#/components/parameters/ConversationId'
       requestBody:
@@ -638,10 +638,12 @@ paths:
                 $ref: '#/components/schemas/MessageExchange'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Conversation is closed or changed while the assistant was generating
+          description: Conversation fermée, échange concurrent ou sources modifiées pendant la génération
           content:
             application/json:
               schema:
@@ -655,17 +657,17 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
         '502':
-          description: Invalid assistant response
+          description: Réponse invalide du service d'embeddings ou de l'assistant
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
         '503':
-          description: Assistant unavailable
+          description: Assistant occupé ou service indisponible
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
         '504':
-          description: Assistant timed out
+          description: Délai dépassé pour les embeddings ou l'assistant
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -770,7 +772,8 @@ paths:
       x-implementation-status: implemented
       security: [{accountBearer: []}]
       tags: [Candidats]
-      summary: Continuer une conversation transférée par message texte
+      summary: Continuer une conversation transférée et recevoir une réponse sourcée
+      description: Enregistre le message du candidat et la réponse de l'assistant dans le même échange. Depuis SA-55 le succès renvoie MessageExchange.
       parameters:
       - $ref: '#/components/parameters/ConversationId'
       requestBody:
@@ -780,13 +783,34 @@ paths:
             schema: {$ref: '#/components/schemas/VisitorTextMessageCreate'}
       responses:
         '201':
-          description: Message conservé dans la conversation du candidat
+          description: Échange conservé, avec le statut de la réponse et les références disponibles
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Message'}
+              schema: {$ref: '#/components/schemas/MessageExchange'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: Conversation fermée, échange concurrent ou sources modifiées pendant la génération
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '502':
+          description: Réponse invalide du service d'embeddings ou de l'assistant
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: Assistant occupé ou service indisponible
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '504':
+          description: Délai dépassé pour les embeddings ou l'assistant
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /candidates/me/equivalence-requests:
     post:
       x-implementation-status: implemented
@@ -2196,11 +2220,12 @@ components:
           enum:
           - text
         language:
-          type: string
+          type: [string, 'null']
           enum:
           - fr
           - tn
           - arabizi
+          - null
     Message:
       type: object
       required:
@@ -2221,10 +2246,52 @@ components:
         content:
           type: string
         language:
-          type: string
+          type: [string, 'null']
+          enum: [fr, tn, arabizi, null]
         created_at:
           type: string
           format: date-time
+        grounding:
+          description: Provenance enregistrée dans les réponses SA-55. Les autres messages ont la valeur null.
+          anyOf:
+          - $ref: '#/components/schemas/GroundedMessageMetadata'
+          - type: 'null'
+    GroundedAssistantMessageResponse:
+      allOf:
+      - $ref: '#/components/schemas/Message'
+      - type: object
+        required: [grounding]
+        properties:
+          role: {const: assistant}
+          grounding:
+            $ref: '#/components/schemas/GroundedMessageMetadata'
+    GroundedMessageMetadata:
+      type: object
+      required: [status, sources]
+      properties:
+        status:
+          type: string
+          enum: [answered, insufficient_evidence, clarification_needed]
+          description: Une réponse partielle peut être answered. Une insuffisance de preuves peut citer des passages contradictoires.
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroundedSource'
+    GroundedSource:
+      type: object
+      required: [reference, chunk_id, document_id, document_version, title, heading_path, page_start, page_end, source_url]
+      properties:
+        reference: {type: integer, description: Numéro de la citation dans ce message}
+        chunk_id: {type: integer}
+        document_id: {type: integer}
+        document_version: {type: integer}
+        title: {type: string}
+        heading_path: {type: [string, 'null']}
+        page_start: {type: [integer, 'null']}
+        page_end: {type: [integer, 'null']}
+        source_url:
+          type: [string, 'null']
+          description: URL publique de la source lorsqu'elle est encore disponible pour cette version.
     MessageExchange:
       type: object
       required:
@@ -2234,7 +2301,7 @@ components:
         user_message:
           $ref: '#/components/schemas/Message'
         assistant_message:
-          $ref: '#/components/schemas/Message'
+          $ref: '#/components/schemas/GroundedAssistantMessageResponse'
     Document:
       type: object
       required:
