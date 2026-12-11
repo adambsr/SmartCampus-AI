@@ -108,6 +108,7 @@ def search_chunks(
     conn: Connection, query_embedding: Sequence[float], *, limit: int = 5,
     institution: str | None = None, program_code: str | None = None,
     document_types: Sequence[str] | None = None, min_similarity: float | None = None,
+    embedding_model: str | None = None,
 ) -> list[dict[str, Any]]:
     """Nearest passages by cosine similarity, from published current documents only."""
     try:
@@ -127,6 +128,9 @@ def search_chunks(
     if document_types:
         where.append("d.document_type::text = ANY(%s)")
         params.append(list(document_types))
+    if embedding_model is not None:
+        where.append("c.embedding_model = %s")
+        params.append(embedding_model)
     sql = (
         "SELECT c.id AS chunk_id, c.document_id, c.document_version, c.chunk_index, c.heading_path,"
         " c.content, c.token_count, c.metadata, d.external_id, d.title,"
