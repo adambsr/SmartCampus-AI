@@ -7,15 +7,20 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from app.core.config import Settings
+from app.api.v1 import dependencies
+from app.core.account_security import issue_access_token
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.db.session import get_db, get_pool
 from app.main import app
-from app.services import conversations, visitor_sessions
-from app.services.chat_model import get_chat_model, get_system_prompt
+from app.services import conversation_sources, conversations, grounded_answers, guest_link, visitor_sessions
+
+
+real_answer_question = grounded_answers.answer_question
 
 
 class Cursor:
@@ -37,14 +42,32 @@ class FakeConnection:
         self.rate_rows: list[tuple[str, datetime]] = []
         self.conversation_rows: dict[str, dict[str, Any]] = {}
         self.message_rows: list[dict[str, Any]] = []
+        self.account_rows = {}
+        self.documents = {}
+        self.chunks = {}
+        self.fail_assistant_insert = False
+        self.transaction_depth = 0
+        self.connection_depth = 0
 
     @contextmanager
     def transaction(self):
-        yield
+        previous_messages = list(self.message_rows)
+        self.transaction_depth += 1
+        try:
+            yield
+        except BaseException:
+            self.message_rows[:] = previous_messages
+            raise
+        finally:
+            self.transaction_depth -= 1
 
     @contextmanager
     def connection(self):
-        yield self
+        self.connection_depth += 1
+        try:
+            yield self
+        finally:
+            self.connection_depth -= 1
 
     def execute(self, sql: str, params: tuple = ()) -> Cursor:
         query = " ".join(sql.lower().split())
@@ -85,6 +108,12 @@ class FakeConnection:
             return Cursor()
         if query.startswith("select * from visitor_session"):
             return Cursor(self.sessions.get(str(params[0])))
+        if query.startswith("select status from visitor_session"):
+            return Cursor(self.sessions.get(str(params[0])))
+        if query.startswith("select id from app_user where id = %s for share"):
+            return Cursor({"id": params[0]})
+        if "from account_session s join app_user u" in query:
+            return Cursor(self.account_rows.get(params))
         if query.startswith("update visitor_session set status = 'expired'"):
             row = self.sessions.get(str(params[0]))
             if row is not None:
@@ -96,6 +125,21 @@ class FakeConnection:
             row["last_activity_at"] = now
             row["idle_expires_at"] = idle_expires_at
             return Cursor()
+        if query.startswith("update visitor_session set status = 'linked'"):
+            user_id, consented, linked, refresh_hash, session_id = params
+            row = self.sessions[str(session_id)]
+            row.update(status="linked", linked_user_id=user_id, link_consent_at=consented,
+                       linked_at=linked, refresh_token_hash=refresh_hash)
+            return Cursor({"id": session_id, "linked_at": linked})
+        if query.startswith("update conversation set user_id"):
+            user_id, session_id = params
+            rows = [
+                row for row in self.conversation_rows.values()
+                if row["visitor_session_id"] == session_id and row.get("user_id") is None
+            ]
+            for row in rows:
+                row["user_id"] = user_id
+            return Cursor(rows=rows)
         if query.startswith("insert into conversation ("):
             conversation_id, session_id, channel, language, created_at = params
             row = {
@@ -109,18 +153,20 @@ class FakeConnection:
             self.conversation_rows[str(conversation_id)] = row
             return Cursor(row)
         if query.startswith("select status from conversation"):
-            conversation_id, session_id = params
+            conversation_id, owner_id = params
             row = self.conversation_rows.get(str(conversation_id))
-            if row is None or row["visitor_session_id"] != session_id:
+            field = "visitor_session_id" if isinstance(owner_id, UUID) else "user_id"
+            if row is None or row.get(field) != owner_id or ("user_id is null" in query and row.get("user_id") is not None):
                 return Cursor()
             return Cursor({"status": row["status"]})
         if query.startswith("select id, visitor_session_id, channel, status, created_at from conversation"):
-            conversation_id, session_id = params
+            conversation_id, owner_id = params
             row = self.conversation_rows.get(str(conversation_id))
-            if row is None or row["visitor_session_id"] != session_id:
+            field = "visitor_session_id" if isinstance(owner_id, UUID) else "user_id"
+            if row is None or row.get(field) != owner_id or ("user_id is null" in query and row.get("user_id") is not None):
                 return Cursor()
             return Cursor(row)
-        if query.startswith("select id, role, content, language, created_at from conversation_message"):
+        if query.startswith("select id, role, content, language, created_at, grounding from conversation_message"):
             conversation_id = params[0]
             rows = [
                 row for row in self.message_rows if row["conversation_id"] == conversation_id
@@ -133,7 +179,9 @@ class FakeConnection:
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])), reverse=True)
             return Cursor(rows=rows[:limit])
         if query.startswith("insert into conversation_message"):
-            message_id, conversation_id, role, content, language, created_at = params
+            message_id, conversation_id, role, content, language, created_at, grounding = params
+            if role == "assistant" and self.fail_assistant_insert:
+                raise RuntimeError("private database detail")
             row = {
                 "id": message_id,
                 "role": role,
@@ -141,40 +189,57 @@ class FakeConnection:
                 "language": language,
                 "created_at": created_at,
                 "conversation_id": conversation_id,
+                "grounding": grounding.obj if grounding else None,
             }
             self.message_rows.append(row)
             return Cursor({key: value for key, value in row.items() if key != "conversation_id"})
+        if query.startswith("select id, version, source_url from source_document"):
+            return Cursor(rows=[
+                row for key, row in self.documents.items()
+                if key in params[0] and row["publication_status"] == "published" and row["status"] != "archived"
+            ])
+        if query.startswith("select id, document_id, document_version from document_chunk"):
+            return Cursor(rows=[row for key, row in self.chunks.items() if key in params[0]])
         raise AssertionError(f"Unexpected SQL in fake connection: {query}")
 
 
 @pytest.fixture
 def api(monkeypatch: pytest.MonkeyPatch):
-    now = [datetime(2026, 11, 23, 12, 0, tzinfo=timezone.utc)]
+    now = [datetime.now(timezone.utc)]
     database = FakeConnection(now[0])
     settings = Settings(
-        visitor_session_secret=SecretStr("unit-test-secret-value-0123456789abcdef")
+        _env_file=None,
+        visitor_session_secret=SecretStr("unit-test-secret-value-0123456789abcdef"),
+        account_jwt_secret=SecretStr("different-account-test-secret-0123456789"),
     )
     monkeypatch.setattr(visitor_sessions, "get_settings", lambda: settings)
     monkeypatch.setattr(visitor_sessions, "_now", lambda: now[0])
     monkeypatch.setattr(conversations, "_now", lambda: now[0])
+    monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
+    monkeypatch.setattr(grounded_answers, "get_settings", lambda: settings)
+    monkeypatch.setattr(grounded_answers, "answer_question", FakeGroundedAnswers())
+    app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_db] = lambda: database
     app.dependency_overrides[get_pool] = lambda: database
-    app.dependency_overrides[get_chat_model] = lambda: FakeChatModel()
-    with TestClient(app, client=("203.0.113.10", 12345)) as client:
+    with TestClient(app, client=("203.0.113.10", 12345), raise_server_exceptions=False) as client:
         yield client, database, now
     app.dependency_overrides.clear()
 
 
-class FakeChatModel:
+class FakeGroundedAnswers:
     def __init__(self) -> None:
         self.requests = []
         self.error: AppError | None = None
 
-    def generate(self, messages):
-        self.requests.append(messages)
+    def __call__(self, conn, question, *, history=()):
+        assert conn.transaction_depth == 0
+        assert conn.connection_depth == 1
+        self.requests.append((question, history))
         if self.error:
             raise self.error
-        return "Bonjour, comment puis-je vous orienter ?"
+        return grounded_answers.GroundedAnswer(
+            status="insufficient_evidence", answer=grounded_answers.NO_EVIDENCE_ANSWER,
+        )
 
 
 def _new_session(client: TestClient) -> dict[str, Any]:
@@ -195,6 +260,30 @@ def _new_conversation(client: TestClient, session: dict[str, Any]) -> dict[str, 
     )
     assert response.status_code == 201
     return response.json()
+
+
+def _account_token(db, user_id=7, *, role="candidate", issued_at=None):
+    at = datetime.now(timezone.utc)
+    session_id = uuid4()
+    db.account_rows[session_id, user_id] = dict(
+        id=user_id, email="candidate@example.test", full_name="Test User", role=role, institution_id=None,
+        is_active=True, password_hash="test", revoked_at=None, expires_at=at + timedelta(days=1),
+    )
+    return {"access_token": issue_access_token(user_id, session_id, app.dependency_overrides[get_settings](), issued_at or at)}
+
+
+def _post_message(client, path, session, content="Programme Atlas ?"):
+    return client.post(f"{path}/messages", headers=_headers(session), json={"content": content, "content_type": "text"})
+
+
+def _source(db, reference, *, url="https://iit.tn/programmes/atlas"):
+    doc_id, chunk_id = 10 + reference, 20 + reference
+    db.documents[doc_id] = dict(id=doc_id, version=2, source_url=url, publication_status="published", status="active")
+    db.chunks[chunk_id] = dict(id=chunk_id, document_id=doc_id, document_version=2)
+    return grounded_answers.GroundedSource(
+        reference=reference, chunk_id=chunk_id, document_id=doc_id, document_version=2, title=f"Catalogue {reference}",
+        heading_path="Admissions / Calendrier", page_start=2, page_end=3, source_url=url,
+    )
 
 
 def test_create_conversation_requires_valid_visitor_token_and_persists_language(api) -> None:
@@ -261,10 +350,10 @@ def test_conversation_creation_rejects_unsupported_channel_or_language(api, body
     assert response.status_code == 422
 
 
-def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> None:
+def test_owner_can_retrieve_history_and_other_session_gets_not_found(api, monkeypatch) -> None:
     client, _, now = api
-    model = FakeChatModel()
-    app.dependency_overrides[get_chat_model] = lambda: model
+    model = FakeGroundedAnswers()
+    monkeypatch.setattr(grounded_answers, "answer_question", model)
     owner = _new_session(client)
     other = _new_session(client)
     conversation = _new_conversation(client, owner)
@@ -305,20 +394,18 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api) -> Non
     assert hidden.json()["error"]["code"] == "CONVERSATION_NOT_FOUND"
     assert blocked_message.status_code == 404
     assert model.requests == [
-        [{"role": "system", "content": get_system_prompt()}, {"role": "user", "content": "first"}],
-        [
-            {"role": "system", "content": get_system_prompt()},
+        ("first", []),
+        ("second", [
             {"role": "user", "content": "first"},
             {"role": "assistant", "content": first.json()["assistant_message"]["content"]},
-            {"role": "user", "content": "second"},
-        ],
+        ]),
     ]
 
 
-def test_oversized_message_is_rejected_before_inference(api) -> None:
+def test_oversized_message_is_rejected_before_inference(api, monkeypatch) -> None:
     client, db, _ = api
-    model = FakeChatModel()
-    app.dependency_overrides[get_chat_model] = lambda: model
+    monkeypatch.setattr(grounded_answers, "answer_question", real_answer_question)
+    monkeypatch.setattr(grounded_answers, "retrieve_passages", lambda *args, **kwargs: pytest.fail("Unexpected retrieval"))
     session = _new_session(client)
     conversation = _new_conversation(client, session)
     response = client.post(
@@ -329,11 +416,10 @@ def test_oversized_message_is_rejected_before_inference(api) -> None:
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "LLM_INPUT_TOO_LONG"
-    assert not model.requests
     assert not db.message_rows
 
 
-def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api) -> None:
+def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api, monkeypatch) -> None:
     client, db, now = api
     session = _new_session(client)
     conversation = _new_conversation(client, session)
@@ -342,12 +428,11 @@ def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api) -> No
         "language": None, "created_at": now[0], "conversation_id": UUID(conversation["id"]),
     }
 
-    class ConcurrentChatModel:
-        def generate(self, messages):
-            db.message_rows.append(concurrent_message)
-            return "Réponse calculée avec un historique différent."
+    def concurrent_answer(conn, question, *, history=()):
+        db.message_rows.append(concurrent_message)
+        return FakeGroundedAnswers()(conn, question, history=history)
 
-    app.dependency_overrides[get_chat_model] = ConcurrentChatModel
+    monkeypatch.setattr(grounded_answers, "answer_question", concurrent_answer)
     response = client.post(
         f"/api/v1/conversations/{conversation['id']}/messages",
         json={"content": "Bonjour", "content_type": "text"},
@@ -361,13 +446,17 @@ def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api) -> No
 
 @pytest.mark.parametrize(
     ("code", "status"),
-    [("LLM_TIMEOUT", 504), ("LLM_UNAVAILABLE", 503), ("LLM_INVALID_RESPONSE", 502)],
+    [
+        ("LLM_TIMEOUT", 504), ("LLM_UNAVAILABLE", 503), ("LLM_INVALID_RESPONSE", 502),
+        ("EMBEDDING_TIMEOUT", 504), ("EMBEDDING_UNAVAILABLE", 503), ("EMBEDDING_INVALID_RESPONSE", 502),
+        ("INVALID_QUERY_EMBEDDING", 422),
+    ],
 )
-def test_model_failure_leaves_no_partial_exchange(api, code, status) -> None:
+def test_model_failure_leaves_no_partial_exchange(api, monkeypatch, code, status) -> None:
     client, db, _ = api
-    model = FakeChatModel()
+    model = FakeGroundedAnswers()
     model.error = AppError(code, "Generation failed.", status)
-    app.dependency_overrides[get_chat_model] = lambda: model
+    monkeypatch.setattr(grounded_answers, "answer_question", model)
     session = _new_session(client)
     conversation = _new_conversation(client, session)
     response = client.post(
@@ -452,6 +541,239 @@ def test_invalid_conversation_uuid_is_rejected(api) -> None:
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("candidate", [False, True], ids=["visitor", "candidate"])
+@pytest.mark.parametrize(("status", "answer", "references"), [
+    ("answered", "Le 14 septembre [3]. Les frais ne sont pas publiés.", (3,)),
+    ("insufficient_evidence", "Les dates divergent [3] [1].", (3, 1)),
+    ("insufficient_evidence", "Les documents ne permettent pas de répondre.", ()),
+    ("clarification_needed", "Quelle formation vous intéresse ?", ()),
+])
+def test_grounded_exchange_serializes_and_reloads(api, monkeypatch, candidate, status, answer, references):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    identity = _account_token(db) if candidate else visitor
+    if candidate:
+        db.conversation_rows[conversation["id"]]["user_id"] = 7
+    prefix = "/api/v1/candidates/me" if candidate else "/api/v1"
+    path = f"{prefix}/conversations/{conversation['id']}"
+    sources = [_source(db, reference, url=None if reference == 1 else "https://iit.tn/atlas") for reference in references]
+    result = grounded_answers.GroundedAnswer(status=status, answer=answer, sources=sources)
+
+    def grounded(conn, question, *, history=()):
+        assert conn.connection_depth == 1 and conn.transaction_depth == 0
+        assert question == "Programme Atlas ?" and not history
+        return result
+
+    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    response = _post_message(client, path, identity)
+    assert response.status_code == 201, response.json()
+    messages = response.json()
+    assert messages["user_message"]["grounding"] is None
+    assert messages["assistant_message"]["content"] == answer
+    assert messages["assistant_message"]["grounding"] == {
+        "status": status, "sources": [source.model_dump() for source in sources],
+    }
+    assert client.get(path, headers=_headers(identity)).json()["messages"] == list(messages.values())
+
+
+def test_source_snapshot_survives_transfer_and_reindexing(api, monkeypatch):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    candidate = _account_token(db)
+    source = _source(db, 3)
+    answer = grounded_answers.GroundedAnswer(status="answered", answer="Le 14 septembre [3].", sources=[source])
+    monkeypatch.setattr(grounded_answers, "answer_question", lambda *args, **kwargs: answer)
+    visitor_path = f"/api/v1/conversations/{conversation['id']}"
+    assert _post_message(client, visitor_path, visitor).status_code == 201
+    linked = client.post(
+        f"/api/v1/visitor-sessions/{visitor['id']}/link", json={"consent": True},
+        headers={**_headers(candidate), "X-Visitor-Session-Token": visitor["access_token"]},
+    )
+    assert linked.status_code == 200, linked.json()
+    assert _post_message(client, visitor_path, visitor).status_code == 410
+    candidate_path = f"/api/v1/candidates/me/conversations/{conversation['id']}"
+
+    def read_sources():
+        response = client.get(candidate_path, headers=_headers(candidate))
+        assert response.status_code == 200, response.json()
+        return response.json()["messages"][-1]["grounding"]["sources"]
+
+    db.chunks.clear()
+    assert read_sources() == [source.model_dump()]
+    db.documents[source.document_id]["publication_status"] = "withdrawn"
+    assert read_sources() == [{**source.model_dump(), "source_url": None}]
+    assert db.message_rows[-1]["grounding"]["sources"] == [source.model_dump()]
+
+
+def test_transfer_during_inference_revokes_visitor_write(api, monkeypatch):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+
+    def grounded(conn, question, *, history=()):
+        result = guest_link.link_session(
+            conn, session_id=UUID(visitor["id"]), visitor_token=visitor["access_token"], user_id=7,
+        )
+        assert result["conversation_count"] == 1
+        return FakeGroundedAnswers()(conn, question)
+
+    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    response = _post_message(client, f"/api/v1/conversations/{conversation['id']}", visitor)
+    assert response.status_code == 410
+    assert response.json()["error"]["code"] == "VISITOR_SESSION_EXPIRED"
+    assert not db.message_rows
+
+
+@pytest.mark.parametrize("change", ["withdrawn", "archived", "version", "chunk"])
+def test_ineligible_source_during_generation_prevents_save(api, monkeypatch, change):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    source = _source(db, 1)
+
+    def grounded(conn, question, *, history=()):
+        document = conn.documents[source.document_id]
+        if change == "chunk":
+            conn.chunks.clear()
+        elif change == "version":
+            document["version"] += 1
+        elif change == "archived":
+            document["status"] = "archived"
+        else:
+            document["publication_status"] = "withdrawn"
+        return grounded_answers.GroundedAnswer(status="answered", answer="Le 14 septembre [1].", sources=[source])
+
+    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    response = _post_message(client, f"/api/v1/conversations/{conversation['id']}", visitor)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "GROUNDED_SOURCES_CHANGED"
+    assert not db.message_rows
+
+
+@pytest.mark.parametrize("role", ["admin", "interviewer", "candidate"])
+def test_candidate_post_enforces_real_bearer_scope(api, role):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    db.conversation_rows[conversation["id"]]["user_id"] = 7
+    candidate_path = f"/api/v1/candidates/me/conversations/{conversation['id']}"
+    other = _account_token(db, user_id=8, role=role)
+    assert _post_message(client, candidate_path, other).status_code == (404 if role == "candidate" else 403)
+    assert _post_message(client, candidate_path, visitor).status_code == 401
+    assert _post_message(client, f"/api/v1/conversations/{conversation['id']}", other).status_code == 401
+    expired = _account_token(db, issued_at=datetime.now(timezone.utc) - timedelta(minutes=20))
+    assert _post_message(client, candidate_path, expired).status_code == 401
+    assert not db.message_rows
+
+
+@pytest.mark.parametrize(("change", "status", "code"), [
+    ("closed", 409, "CONVERSATION_CLOSED"),
+    ("revoked", 401, "ACCOUNT_SESSION_INACTIVE"),
+    ("message", 409, "CONVERSATION_CHANGED"),
+])
+def test_candidate_rechecks_state_after_inference(api, monkeypatch, change, status, code):
+    client, db, now = api
+    conversation = _new_conversation(client, _new_session(client))
+    candidate = _account_token(db)
+    row = db.conversation_rows[conversation["id"]]
+    row["user_id"] = 7
+
+    def grounded(conn, question, *, history=()):
+        assert conn.transaction_depth == 0
+        if change == "closed":
+            row["status"] = "closed"
+        elif change == "revoked":
+            next(iter(db.account_rows.values()))["revoked_at"] = now[0]
+        else:
+            db.message_rows.append(dict(
+                id=uuid4(), conversation_id=row["id"], role="user", content="Concurrent", created_at=now[0],
+            ))
+        return FakeGroundedAnswers()(conn, question)
+
+    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    response = _post_message(client, f"/api/v1/candidates/me/conversations/{conversation['id']}", candidate)
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == code
+    assert len(db.message_rows) == (1 if change == "message" else 0)
+
+
+@pytest.mark.parametrize("turns", [0, 1])
+def test_history_is_bounded_to_owned_chronological_messages(api, monkeypatch, turns):
+    client, db, now = api
+    visitor = _new_session(client)
+    own = _new_conversation(client, visitor)
+    other = _new_conversation(client, _new_session(client))
+    for index, (conversation, role) in enumerate([
+        (own, "user"), (own, "system"), (own, "user"), (other, "user"), (own, "assistant"),
+    ]):
+        db.message_rows.append(dict(
+            id=uuid4(), conversation_id=UUID(conversation["id"]), role=role, content=str(index),
+            created_at=now[0] + timedelta(seconds=index),
+        ))
+    settings = app.dependency_overrides[get_settings]()
+    monkeypatch.setattr(settings, "llm_history_turns", turns)
+    grounded = FakeGroundedAnswers()
+    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    assert _post_message(client, f"/api/v1/conversations/{own['id']}", visitor).status_code == 201
+    expected = [{"role": "user", "content": "2"}, {"role": "assistant", "content": "4"}] if turns else []
+    assert grounded.requests == [("Programme Atlas ?", expected)]
+
+
+def test_whitespace_rolls_back_and_rejects_client_history(api, monkeypatch):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    path = f"/api/v1/conversations/{conversation['id']}"
+    monkeypatch.setattr(grounded_answers, "answer_question", real_answer_question)
+    monkeypatch.setattr(grounded_answers, "retrieve_passages", lambda *args, **kwargs: pytest.fail("Unexpected retrieval"))
+    assert _post_message(client, path, visitor, " \n ").json()["error"]["code"] == "INVALID_QUESTION"
+    response = client.post(f"{path}/messages", headers=_headers(visitor),
+                           json={"content": "Salut", "content_type": "text", "history": []})
+    assert response.status_code == 422
+    assert not db.message_rows
+
+
+def test_insert_failure_rolls_back_and_hides_database_details(api):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    db.fail_assistant_insert = True
+    response = _post_message(client, f"/api/v1/conversations/{conversation['id']}", visitor)
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "INTERNAL_SERVER_ERROR"
+    assert "private database detail" not in response.text
+    assert not db.message_rows
+
+
+def test_saturation_releases_generation_capacity(api):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    path = f"/api/v1/conversations/{conversation['id']}"
+    for _ in range(4):
+        assert conversations._generation_slots.acquire(blocking=False)
+    try:
+        response = _post_message(client, path, visitor)
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "GROUNDED_ANSWER_BUSY"
+        assert not db.message_rows
+    finally:
+        for _ in range(4):
+            conversations._generation_slots.release()
+    assert _post_message(client, path, visitor).status_code == 201
+
+
+@pytest.mark.parametrize("url", [
+    "file:///private/catalogue.pdf", "/api/v1/admin/documents/8/file", "javascript:alert(1)",
+    "https://user:password@iit.tn/file", "https://localhost/file", "http://127.0.0.1/file",
+    "https:iit.tn/file", "https://iit.tn:8443/file", "https://files.internal/file",
+])
+def test_only_public_document_urls_are_exposed(url):
+    assert conversation_sources.public_source_url(url) is None
+
+
 def test_openapi_describes_text_only_message_response(api) -> None:
     client, _, _ = api
     schema = client.get("/openapi.json").json()
@@ -470,6 +792,31 @@ def test_openapi_describes_text_only_message_response(api) -> None:
     assert message["responses"]["201"]["content"]["application/json"]["schema"][
         "$ref"
     ].endswith("/MessageExchange")
+
+
+def test_openapi_agrees_with_documented_grounded_contract(api):
+    client, _, _ = api
+    generated = client.get("/openapi.json").json()
+    root = Path(__file__).resolve().parents[2]
+    documented = yaml.safe_load((root / "docs/Sprint 1/SA-5_OpenAPI.yaml").read_text(encoding="utf-8"))
+    for prefix, scheme in [("", "visitorBearer"), ("/candidates/me", "accountBearer")]:
+        path = prefix + "/conversations/{conversation_id}/messages"
+        generated_post = generated["paths"]["/api/v1" + path]["post"]
+        documented_post = documented["paths"][path]["post"]
+        assert generated_post["security"] == documented_post["security"] == [{scheme: []}]
+        for post in (generated_post, documented_post):
+            assert post["requestBody"]["content"]["application/json"]["schema"]["$ref"].endswith("/VisitorTextMessageCreate")
+            assert post["responses"]["201"]["content"]["application/json"]["schema"]["$ref"].endswith("/MessageExchange")
+            assert {"401", "403", "404", "409", "422", "502", "503", "504"} <= post["responses"].keys()
+            assert ("410" in post["responses"]) == (scheme == "visitorBearer")
+    for spec in (generated, documented):
+        schemas = spec["components"]["schemas"]
+        exchange = schemas["MessageExchange"]["properties"]
+        assert exchange["assistant_message"]["$ref"].endswith("/GroundedAssistantMessageResponse")
+        metadata = schemas["GroundedMessageMetadata"]["properties"]
+        assert set(metadata["status"]["enum"]) == {"answered", "insufficient_evidence", "clarification_needed"}
+        assert metadata["sources"]["items"]["$ref"].endswith("/GroundedSource")
+        assert set(schemas["GroundedSource"]["required"]) == set(grounded_answers.GroundedSource.model_fields)
 
 
 def test_conversation_schema_declares_owner_and_text_only_constraints() -> None:

@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.grounded_answer import GroundedAnswerStatus, GroundedSource
+
 
 VisitorLanguage = Literal["fr", "tn", "arabizi"]
 ConversationChannel = Literal["text"]
@@ -24,17 +26,28 @@ class VisitorTextMessageCreate(BaseModel):
     language: VisitorLanguage | None = None
 
 
+class GroundedMessageMetadata(BaseModel):
+    status: GroundedAnswerStatus
+    sources: list[GroundedSource]
+
+
 class MessageResponse(BaseModel):
     id: UUID
     role: MessageRole
     content: str
     language: VisitorLanguage | None = None
     created_at: datetime
+    grounding: GroundedMessageMetadata | None = None
+
+
+class GroundedAssistantMessageResponse(MessageResponse):
+    role: Literal["assistant"]
+    grounding: GroundedMessageMetadata
 
 
 class MessageExchange(BaseModel):
     user_message: MessageResponse
-    assistant_message: MessageResponse
+    assistant_message: GroundedAssistantMessageResponse
 
 
 class ConversationResponse(BaseModel):

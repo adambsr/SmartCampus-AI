@@ -2,12 +2,12 @@
 import hashlib
 import secrets
 from datetime import datetime, timezone
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from psycopg import Connection
 
 from app.core.errors import AppError
-from app.services import visitor_sessions
+from app.services import conversations, visitor_sessions
 
 
 def link_session(conn: Connection, *, session_id: UUID, visitor_token: str, user_id: int) -> dict:
@@ -56,29 +56,4 @@ def get_candidate_conversation(conn: Connection, *, user_id: int, conversation_i
     ).fetchone()
     if row is None:
         raise AppError(code="CONVERSATION_NOT_FOUND", message="The conversation was not found.", status_code=404)
-    messages = conn.execute(
-        """SELECT id, role, content, language, created_at FROM conversation_message
-           WHERE conversation_id = %s ORDER BY created_at ASC, id ASC""",
-        (conversation_id,),
-    ).fetchall()
-    return {**row, "messages": messages}
-
-
-def add_candidate_message(
-    conn: Connection, *, user_id: int, conversation_id: UUID, content: str, language: str | None,
-) -> dict:
-    with conn.transaction():
-        row = conn.execute(
-            """SELECT status FROM conversation WHERE id = %s AND user_id = %s FOR UPDATE""",
-            (conversation_id, user_id),
-        ).fetchone()
-        if row is None:
-            raise AppError(code="CONVERSATION_NOT_FOUND", message="The conversation was not found.", status_code=404)
-        if row["status"] != "active":
-            raise AppError(code="CONVERSATION_CLOSED", message="Messages cannot be added to a closed conversation.", status_code=409)
-        return conn.execute(
-            """INSERT INTO conversation_message (id, conversation_id, role, content, language, created_at)
-               VALUES (%s, %s, 'user', %s, %s, %s)
-               RETURNING id, role, content, language, created_at""",
-            (uuid4(), conversation_id, content, language, datetime.now(timezone.utc)),
-        ).fetchone()
+    return {**row, "messages": conversations.list_messages(conn, conversation_id)}
