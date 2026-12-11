@@ -28,6 +28,12 @@ class OllamaChatModel:
         self.settings = settings
 
     def generate(self, messages: Sequence["ChatMessage"]) -> str:
+        return self._generate(messages)
+
+    def generate_json(self, messages: Sequence["ChatMessage"], schema: dict) -> str:
+        return self._generate(messages, schema=schema)
+
+    def _generate(self, messages: Sequence["ChatMessage"], *, schema: dict | None = None) -> str:
         settings = self.settings
         payload = {
             "model": settings.llm_model,
@@ -40,6 +46,8 @@ class OllamaChatModel:
         }
         if settings.ollama_think is not None:
             payload["think"] = settings.ollama_think
+        if schema is not None:
+            payload["format"] = schema
         headers = {}
         if settings.ollama_api_key is not None:
             headers["Authorization"] = f"Bearer {settings.ollama_api_key.get_secret_value()}"

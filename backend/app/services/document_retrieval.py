@@ -26,6 +26,7 @@ class RetrievedPassage:
     page_start: int | None
     page_end: int | None
     source_url: str | None
+    academic_year: str | None = None
 
 
 def retrieve_passages(
@@ -67,6 +68,7 @@ def retrieve_passages(
             page_start=metadata.get("page_start"),
             page_end=metadata.get("page_end"),
             source_url=hit["source_url"],
+            academic_year=hit.get("academic_year"),
         ))
         if len(passages) == PASSAGE_LIMIT:
             break

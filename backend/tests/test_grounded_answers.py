@@ -1,0 +1,131 @@
+import json
+from datetime import datetime, timezone
+from unittest.mock import Mock
+
+import pytest
+
+from app.core.config import Settings
+from app.core.errors import AppError
+from app.services import grounded_answers as service
+from app.services.document_retrieval import RetrievedPassage
+
+
+def passage(number, content, *, academic_year=None):
+    return RetrievedPassage(number, content, 0.8, number + 10, 2, f"Programme {number}",
+                            "Calendrier", 2, 3, f"https://example.com/{number}", academic_year)
+
+
+@pytest.fixture
+def dependencies(monkeypatch):
+    model = Mock()
+    retrieve = Mock(return_value=[])
+    settings = Settings(_env_file=None, llm_context_tokens=4096, llm_max_output_tokens=512, llm_history_turns=4)
+    monkeypatch.setattr(service, "get_settings", lambda: settings)
+    monkeypatch.setattr(service, "OllamaChatModel", lambda settings: model)
+    monkeypatch.setattr(service, "retrieve_passages", retrieve)
+    return model, retrieve
+
+
+@pytest.mark.parametrize(("evidence", "answer", "academic_year"), [
+    ("Le programme commence le 14 septembre 2026.",
+     "Le programme a commencé le 14 septembre 2026 [1]. Les sources ne précisent pas les frais.", "2026-2027"),
+    ("Le programme commence le 11 décembre 2026.", "Le programme commence aujourd’hui [1].", None),
+    ("Le programme commence le 14 septembre.", "Le programme débute le 14 septembre, sans année indiquée [1].", None),
+])
+def test_answer_prompt_uses_campus_date_and_official_evidence(monkeypatch, dependencies, evidence, answer, academic_year):
+    model, retrieve = dependencies
+    clock = Mock()
+    # December 10 in UTC is already December 11 in Tunis.
+    clock.now.side_effect = datetime(2026, 12, 10, 23, 30, tzinfo=timezone.utc).astimezone
+    monkeypatch.setattr(service, "datetime", clock)
+    retrieve.return_value = [passage(1, evidence, academic_year=academic_year)]
+    model.generate_json.return_value = json.dumps({"status": "answered", "answer": answer})
+    conn = Mock()
+    result = service.answer_question(conn, "When does it start and what does it cost?", institution="IIT")
+    retrieve.assert_called_once_with(conn, "When does it start and what does it cost?",
+                                     institution="IIT", program_code=None, document_types=None)
+    messages, schema = model.generate_json.call_args.args
+    prompt = json.loads(messages[-1]["content"])
+    assert prompt["aujourd_hui"] == "2026-12-11"
+    assert prompt["passages"] == [{"reference": 1, "titre": "Programme 1",
+                                   "annee_academique": academic_year, "texte": evidence}]
+    assert service.LANGUAGE_INSTRUCTION in messages[0]["content"]
+    assert "dates complètes" in messages[0]["content"] and "ce qui manque" in messages[0]["content"]
+    assert schema["required"] == ["status", "answer"]
+    assert result.answer == answer and result.sources[0].document_id == 11 and result.sources[0].page_end == 3
+
+
+def test_conflicting_evidence_returns_both_citations(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Frais : 800 DT."), passage(2, "Frais : 900 DT.")]
+    model.generate_json.return_value = json.dumps({
+        "status": "insufficient_evidence", "answer": "Les sources divergent : 800 DT [1] et 900 DT [2].",
+    })
+    result = service.answer_question(Mock(), "Quels sont les frais ?")
+    assert result.status == "insufficient_evidence"
+    assert [source.reference for source in result.sources] == [1, 2]
+
+
+def test_follow_up_searches_the_resolved_question(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Atlas : 800 DT.")]
+    model.generate_json.side_effect = [
+        '{"clarification":false,"text":"Quels sont les frais du programme Atlas ?"}',
+        '{"status":"answered","answer":"Les frais sont de 800 DT [1]."}',
+    ]
+    result = service.answer_question(Mock(), "Et les frais ?", history=(
+        {"role": "user", "content": "Je voudrais en savoir plus sur Atlas."},
+        {"role": "assistant", "content": "Atlas commence en septembre."},
+    ))
+    assert retrieve.call_args.args[1] == "Quels sont les frais du programme Atlas ?"
+    assert result.status == "answered"
+    resolution, generation = model.generate_json.call_args_list
+    assert service.LANGUAGE_INSTRUCTION in resolution.args[0][0]["content"]
+    payload = json.loads(generation.args[0][-1]["content"])
+    assert payload["question"] == "Et les frais ?"
+    assert payload["question_reformulee"] == "Quels sont les frais du programme Atlas ?"
+    assert all("Atlas commence en septembre." not in message["content"] for message in generation.args[0])
+
+
+def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = '{"clarification":true,"text":"Parlez-vous du programme Atlas ou Boréal ?"}'
+    result = service.answer_question(Mock(), "Et les frais ?", history=(
+        {"role": "user", "content": "Je compare Atlas et Boréal."},
+    ))
+    assert result.status == "clarification_needed"
+    assert result.answer == "Parlez-vous du programme Atlas ou Boréal ?" and not result.sources
+    retrieve.assert_not_called()
+
+
+def test_zero_passages_returns_french_fallback_without_generation(dependencies):
+    model, _ = dependencies
+    result = service.answer_question(Mock(), "What are the fees?")
+    assert result.status == "insufficient_evidence"
+    assert result.answer == "Les documents consultés ne permettent pas de répondre à cette question."
+    assert not result.sources
+    model.generate_json.assert_not_called()
+
+
+@pytest.mark.parametrize("reply", [
+    '{"status":"answered","answer":"Date inconnue."}',
+    '{"status":"answered","answer":"Début en septembre [2]."}',
+    '{"status":"insufficient_evidence","answer":"Les documents sont incomplets [0]."}',
+    "incomplete json",
+])
+def test_invalid_model_reply_is_a_service_error(dependencies, reply):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Début en septembre.")]
+    model.generate_json.return_value = reply
+    with pytest.raises(AppError) as error:
+        service.answer_question(Mock(), "Quand commence la formation ?")
+    assert error.value.code == "LLM_INVALID_RESPONSE"
+
+
+def test_provider_failure_propagates(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Début en septembre.")]
+    model.generate_json.side_effect = AppError("LLM_TIMEOUT", "Timeout", 504)
+    with pytest.raises(AppError) as error:
+        service.answer_question(Mock(), "Quand commence la formation ?")
+    assert error.value.code == "LLM_TIMEOUT"

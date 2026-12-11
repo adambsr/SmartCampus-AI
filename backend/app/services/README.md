@@ -21,7 +21,37 @@ It keeps the highest-ranked copy of repeated text within a document version, ign
 differences, and keeps citations from different documents. Each result includes the passage text,
 similarity, chunk ID, document ID and version, title, heading, PDF page range, and source URL when
 available. An empty result is `[]`. Embedding and database errors propagate to the caller.
+See the [SA-53 retrieval contract](../../../docs/Sprint%202/sa53-semantic-retrieval.md).
 
 From `backend/`, set `RUN_SA53_E2E=1` and run `python -m pytest tests/test_document_retrieval_e2e.py`
 to exercise the document lifecycle with real Ollama and an isolated `TEST_DATABASE_URL`.
 The test needs an empty pending index queue and rolls back its database transaction.
+
+## SA-54 grounded answers
+
+SA-55 calls `grounded_answers.answer_question(conn, question, *, history=(), institution=None,
+program_code=None, document_types=None)`. Pass the authorized conversation history in
+chronological order with `role` and `content` fields. The result contains `status`, `answer`,
+and `sources`. Status is `answered`, `insufficient_evidence`, or `clarification_needed`.
+Sources correspond to the inline reference numbers in the answer. An unresolved conflict
+can return `insufficient_evidence` with both sources. Provider failures and invalid replies
+raise an `AppError`.
+See the [SA-54 answer contract and rules](../../../docs/Sprint%202/sa54-grounded-answers.md).
+
+### Changing the answer language
+
+In `backend/app/services/grounded_answers.py`, replace `LANGUAGE_INSTRUCTION`.
+The v1 text is:
+
+> Réponds en français, y compris pour les questions de clarification et les réponses signalant des informations manquantes.
+
+Use this replacement to match the candidate's latest question:
+
+> Réponds dans la langue utilisée par le candidat dans sa dernière question, y compris en français, en dialecte tunisien ou en arabizi. Conserve les noms officiels, les montants, les dates et les références des sources.
+
+Use the original candidate question to choose the response language. Both model calls
+receive it alongside any rewritten query used during answer generation. Localize the
+backend-generated `NO_EVIDENCE_ANSWER` for the zero-passage case using the same
+language choice. Update the language assertions in
+`backend/tests/test_grounded_answers.py` for direct answers, follow-ups,
+clarification questions, and the zero-passage fallback.
