@@ -50,11 +50,12 @@ Erreurs (`AppError`) :
 | `DOCUMENT_NOT_FOUND` | 404 | document inconnu |
 | `STALE_DOCUMENT_VERSION` | 409 | version différente de la version courante |
 
-### `search_chunks(conn, query_embedding, *, limit=5, institution=None, program_code=None, document_types=None, min_similarity=None)`
+### `search_chunks(conn, query_embedding, *, limit=5, institution=None, program_code=None, document_types=None, min_similarity=None, embedding_model=None)`
 
 - Ne renvoie que les passages de documents `published`, non archivés, version courante,
   avec embedding.
 - Filtres optionnels : établissement (`IIT`, `ISB`), code programme, types de document.
+- SA-53 filtre aussi par `embedding_model` pour comparer les vecteurs du même modèle.
 - Tri par distance cosinus ; `similarity = 1 - distance`.
 - `limit` entre 1 et 50 (`INVALID_SEARCH_LIMIT`), vecteur de requête invalide → `INVALID_QUERY_EMBEDDING`.
 - `hnsw.ef_search` est augmenté localement (au moins 40, `limit × 8`) pour garder

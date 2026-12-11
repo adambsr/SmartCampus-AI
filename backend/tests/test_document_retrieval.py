@@ -1,0 +1,88 @@
+from unittest.mock import Mock
+
+import psycopg
+import pytest
+
+from app.core.config import Settings
+from app.core.errors import AppError
+from app.services import document_retrieval, embeddings
+
+
+def hit(chunk_id, document_id, content, similarity, **extra):
+    return {
+        "chunk_id": chunk_id,
+        "document_id": document_id,
+        "document_version": 2,
+        "title": f"Document {document_id}",
+        "content": content,
+        "similarity": similarity,
+        "heading_path": None,
+        "metadata": {},
+        "source_url": None,
+        **extra,
+    }
+
+
+def test_retrieval_preserves_rank_and_provenance(monkeypatch):
+    settings = Settings(_env_file=None, embedding_model="test-embedding-model")
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: settings)
+    embed = Mock(return_value=[[1.0]])
+    search = Mock(return_value=[
+        hit(1, 10, "Document passage", 0.90, heading_path="Admissions > Dates",
+            metadata={"page_start": 4, "page_end": 5}, source_url="https://example.com/admissions"),
+        hit(2, 10, " Document\npassage ", 0.89),
+        hit(3, 20, "Document passage", 0.85),
+        hit(4, 10, "Different passage", 0.80),
+        hit(5, 30, "Lower ranked", 0.75),
+    ])
+    monkeypatch.setattr(document_retrieval, "embed", embed)
+    monkeypatch.setattr(document_retrieval, "search_chunks", search)
+    conn = Mock()
+
+    passages = document_retrieval.retrieve_passages(
+        conn, "  Quelle est la date ?  ", institution="IIT", program_code="GI",
+        document_types=["registration"],
+    )
+
+    embed.assert_called_once_with(["Quelle est la date ?"])
+    search.assert_called_once_with(
+        conn, [1.0], limit=document_retrieval.SEARCH_CANDIDATE_LIMIT, institution="IIT",
+        program_code="GI", document_types=["registration"], embedding_model="test-embedding-model",
+    )
+    assert [passage.chunk_id for passage in passages] == [1, 3, 4]
+    assert passages[0] == document_retrieval.RetrievedPassage(
+        chunk_id=1, content="Document passage", similarity=0.90, document_id=10,
+        document_version=2, title="Document 10", heading_path="Admissions > Dates",
+        page_start=4, page_end=5, source_url="https://example.com/admissions",
+    )
+    assert passages[1].page_start is None and passages[1].source_url is None
+
+
+def test_retrieval_returns_no_passages_when_search_is_empty(monkeypatch):
+    monkeypatch.setattr(document_retrieval, "embed", Mock(return_value=[[1.0]]))
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(document_retrieval, "search_chunks", Mock(return_value=[]))
+    assert document_retrieval.retrieve_passages(Mock(), "Question") == []
+
+
+def test_blank_question_is_rejected_before_search(monkeypatch):
+    search = Mock()
+    monkeypatch.setattr(document_retrieval, "embed", embeddings.embed)
+    monkeypatch.setattr(document_retrieval, "search_chunks", search)
+    with pytest.raises(AppError) as error:
+        document_retrieval.retrieve_passages(Mock(), " \n ")
+    assert error.value.code == "INVALID_EMBEDDING_INPUT"
+    search.assert_not_called()
+
+
+@pytest.mark.parametrize(("stage", "failure"), [
+    ("embed", AppError("EMBEDDING_UNAVAILABLE", "Unavailable", 503)),
+    ("search_chunks", psycopg.OperationalError("database unavailable")),
+])
+def test_retrieval_propagates_service_errors(monkeypatch, stage, failure):
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(document_retrieval, "embed", Mock(return_value=[[1.0]]))
+    monkeypatch.setattr(document_retrieval, stage, Mock(side_effect=failure))
+    with pytest.raises(type(failure)) as error:
+        document_retrieval.retrieve_passages(Mock(), "Question")
+    assert error.value is failure
