@@ -7,7 +7,7 @@ Agreed between Adam (SA-70, SA-72) and Afra (SA-71) on 9 Dec 2026. The shared Py
 | Piece | Owner | Storage |
 |---|---|---|
 | Candidate request, uploaded transcripts and syllabi, extracted and corrected subjects | Adam · SA-70 | SA-70 tables (migration **0012**) |
-| Official cycle ingénieur study plans (target subjects) | Afra · SA-71 | `program_subject` (Afra's migration, number announced before creation) |
+| Official cycle ingénieur study plans (target subjects) | Afra · SA-71 | `program_study_plan` + `program_subject` (migration **0017**, see [SA-71](sa71-correspondance-matieres.md)) |
 | Matching algorithm | Afra · SA-71 | No table; returns a result object |
 | Report, review states « à examiner / validé / refusé », final decision | Adam · SA-72 | SA-72 report table |
 
@@ -17,6 +17,8 @@ Interface: a Python service call, not an HTTP route.
 from app.services.equivalence_matching import compare
 result: EquivalenceResult = compare(conn, request: EquivalenceInput, thresholds: MatchingThresholds | None = None)
 ```
+
+Optional keyword arguments added by SA-71 (defaults keep the call above unchanged): `target_year=1` (year of the plan the candidate must cover) and `track=None` (e.g. `"GLID"`; without it only subjects common to all tracks are required). `TargetSubject.code` is the official code when the plan prints one (Génie Civil), otherwise a stable key such as `IIT-ING-GI-S1-008`.
 
 - One target program per request. A second program means a second request.
 - Only an `admin` account can set « validé » or « refusé » (actor decision of 27 Nov 2026). The model, the candidate and the `interviewer` role cannot.
