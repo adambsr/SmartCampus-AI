@@ -2,10 +2,18 @@
  "format": "smartcampus-study-plan/1",
  "program_code": "IIT-ING-GC",
  "title": "Plan d'étude – Génie Civil",
- "status": "verified",
- "review_note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Ni crédits ni volume horaire dans le PDF. Codes officiels conservés.",
- "academic_year": "2025-2026",
- "academic_year_note": "Année 2025-2026 indiquée dans le nom du fichier officiel. Ni crédits ni volumes horaires dans le PDF.",
+ "verification": {
+  "status": "verified",
+  "checked_against_source_on": "2026-12-12",
+  "note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Ni crédits ni volume horaire dans le PDF. Codes officiels conservés."
+ },
+ "source_academic_year": "2025-2026",
+ "source_academic_year_note": "Année 2025-2026 indiquée dans le nom du fichier officiel. Ni crédits ni volumes horaires dans le PDF.",
+ "applicability": {
+  "confirmed_academic_year": null,
+  "confirmed_on": null,
+  "note": "Application à l'année universitaire en cours non confirmée : l'administration ne fournit pas les plans d'études."
+ },
  "credit_system": null,
  "credit_system_note": "Système de crédits non précisé dans le PDF (« Nombre de crédits »).",
  "source": {

@@ -2,10 +2,18 @@
  "format": "smartcampus-study-plan/1",
  "program_code": "IIT-ING-GM",
  "title": "Plan d'études – Génie mécanique",
- "status": "verified",
- "review_note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Crédits ECTS imprimés : S3 = 28, S4 = 33 (dont deux matières alternatives de 1 crédit), S5 = 25 + option (4, 5 ou 6 selon l'option). Totaux conservés tels qu'imprimés. Pas de volume horaire.",
- "academic_year": null,
- "academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié en 01/2026). Crédits ECTS, pas de volumes horaires.",
+ "verification": {
+  "status": "verified",
+  "checked_against_source_on": "2026-12-12",
+  "note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Crédits ECTS imprimés : S3 = 28, S4 = 33 (dont deux matières alternatives de 1 crédit), S5 = 25 + option (4, 5 ou 6 selon l'option). Totaux conservés tels qu'imprimés. Pas de volume horaire."
+ },
+ "source_academic_year": null,
+ "source_academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié en 01/2026). Crédits ECTS, pas de volumes horaires.",
+ "applicability": {
+  "confirmed_academic_year": null,
+  "confirmed_on": null,
+  "note": "Application à l'année universitaire en cours non confirmée : l'administration ne fournit pas les plans d'études."
+ },
  "credit_system": "ects",
  "credit_system_note": null,
  "source": {
@@ -820,13 +828,13 @@
    "year": 2,
    "semester": 4,
    "track": null,
-   "option_group": null,
+   "option_group": "Matière au choix S4 : Marketing (nouveau programme) ou Accompagnement à la création de start-up (ancien programme)",
    "module": "GM2-6 Préparation à l’insertion professionnelle",
    "name": "Marketing (nouveau programme)",
    "credits": 1.0,
    "hours": null,
    "page": 4,
-   "note": "Matières alternatives imprimées : « Marketing (nouveau programme) » ou « Accompagnement à la création de start-up (ancien programme) »."
+   "note": "Matières alternatives imprimées (une seule des deux est suivie) : non obligatoires dans la comparaison."
   },
   {
    "key": "IIT-ING-GM-S4-059",
@@ -834,13 +842,13 @@
    "year": 2,
    "semester": 4,
    "track": null,
-   "option_group": null,
+   "option_group": "Matière au choix S4 : Marketing (nouveau programme) ou Accompagnement à la création de start-up (ancien programme)",
    "module": "GM2-6 Préparation à l’insertion professionnelle",
    "name": "Accompagnement à la création de start-up (ancien programme)",
    "credits": 1.0,
    "hours": null,
    "page": 4,
-   "note": "Matières alternatives imprimées : « Marketing (nouveau programme) » ou « Accompagnement à la création de start-up (ancien programme) »."
+   "note": "Matières alternatives imprimées (une seule des deux est suivie) : non obligatoires dans la comparaison."
   },
   {
    "key": "IIT-ING-GM-S4-060",

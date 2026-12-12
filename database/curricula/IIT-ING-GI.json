@@ -2,10 +2,18 @@
  "format": "smartcampus-study-plan/1",
  "program_code": "IIT-ING-GI",
  "title": "Plan d'études – Génie Informatique",
- "status": "verified",
- "review_note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Total des crédits = 30 par semestre (S5 : 24 + 6 crédits d'option). Heures présentes sauf S6 (stages).",
- "academic_year": null,
- "academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié sur iit.tn en 02/2026, nom « Corrigé »).",
+ "verification": {
+  "status": "verified",
+  "checked_against_source_on": "2026-12-12",
+  "note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Total des crédits = 30 par semestre (S5 : 24 + 6 crédits d'option). Heures présentes sauf S6 (stages)."
+ },
+ "source_academic_year": null,
+ "source_academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié sur iit.tn en 02/2026, nom « Corrigé »).",
+ "applicability": {
+  "confirmed_academic_year": null,
+  "confirmed_on": null,
+  "note": "Application à l'année universitaire en cours non confirmée : l'administration ne fournit pas les plans d'études."
+ },
  "credit_system": null,
  "credit_system_note": "Système de crédits non précisé dans le PDF (« Nombre de crédits »).",
  "source": {

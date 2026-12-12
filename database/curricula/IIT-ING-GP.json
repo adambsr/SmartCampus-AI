@@ -2,10 +2,18 @@
  "format": "smartcampus-study-plan/1",
  "program_code": "IIT-ING-GP",
  "title": "Plan d'études – Génie des Procédés",
- "status": "verified",
- "review_note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Crédits imprimés : S1 = 31, S2 = 29, S3 = 29, S4 = 31, S5 = 17 + 13 d'option, S6 = 30. Totaux conservés tels qu'imprimés. Pas de volume horaire.",
- "academic_year": null,
- "academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié en 01/2026). Pas de volumes horaires.",
+ "verification": {
+  "status": "verified",
+  "checked_against_source_on": "2026-12-12",
+  "note": "Extrait automatiquement du PDF officiel puis contrôlé (totaux par semestre, options, pages). Crédits imprimés : S1 = 31, S2 = 29, S3 = 29, S4 = 31, S5 = 17 + 13 d'option, S6 = 30. Totaux conservés tels qu'imprimés. Pas de volume horaire."
+ },
+ "source_academic_year": null,
+ "source_academic_year_note": "Année universitaire non indiquée dans le PDF (fichier publié en 01/2026). Pas de volumes horaires.",
+ "applicability": {
+  "confirmed_academic_year": null,
+  "confirmed_on": null,
+  "note": "Application à l'année universitaire en cours non confirmée : l'administration ne fournit pas les plans d'études."
+ },
  "credit_system": null,
  "credit_system_note": "Système de crédits non précisé dans le PDF (« Nombre de crédits »).",
  "source": {
