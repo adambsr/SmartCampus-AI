@@ -7,7 +7,7 @@ Agreed between Adam (SA-70, SA-72) and Afra (SA-71) on 9 Dec 2026. The shared Py
 | Piece | Owner | Storage |
 |---|---|---|
 | Candidate request, uploaded transcripts and syllabi, extracted and corrected subjects | Adam · SA-70 | SA-70 tables (migration **0012**) |
-| Official cycle ingénieur study plans (target subjects) | Afra · SA-71 | `program_subject` (Afra's migration, number announced before creation) |
+| Official cycle ingénieur study plans (target subjects) | Afra · SA-71 | `program_study_plan` + `program_subject` (migration **0017**, see [SA-71](sa71-correspondance-matieres.md)) |
 | Matching algorithm | Afra · SA-71 | No table; returns a result object |
 | Report, review states « à examiner / validé / refusé », final decision | Adam · SA-72 | SA-72 report table |
 
@@ -17,6 +17,12 @@ Interface: a Python service call, not an HTTP route.
 from app.services.equivalence_matching import compare
 result: EquivalenceResult = compare(conn, request: EquivalenceInput, thresholds: MatchingThresholds | None = None)
 ```
+
+**SA-71 extension (Agreed 12 Dec 2026 between Adam and Afra, backward compatible):**
+
+- `EquivalenceInput.target_year` (default `1`) and `EquivalenceInput.target_track` (default `null`) choose the part of the official plan to cover. When that year has tracks (e.g. GI years 2–3: `GLID`, `ARSI`), a valid track is required: a missing or unknown track gives `insufficient_evidence`, never a rate silently computed on common subjects only.
+- `EquivalenceResult.scope` (`ComparisonScope`) records what was compared: `target_year`, `track`, `study_plan_id`, title, source file, URL and SHA-256, `source_verified_at` (data checked against the original PDF), `source_academic_year` (printed in the PDF, if any), `confirmed_academic_year` (null until someone confirms the plan applies to that year), `required_subjects` and `excluded_optional_subjects`.
+- `TargetSubject.code` is the official code when the plan prints one (Génie Civil), otherwise a stable key such as `IIT-ING-GI-S1-008`.
 
 - One target program per request. A second program means a second request.
 - Only an `admin` account can set « validé » or « refusé » (actor decision of 27 Nov 2026). The model, the candidate and the `interviewer` role cannot.

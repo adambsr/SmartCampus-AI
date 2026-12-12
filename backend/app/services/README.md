@@ -55,3 +55,13 @@ backend-generated `NO_EVIDENCE_ANSWER` and `CONFLICT_ANSWER_PREFIX` using the sa
 language choice. Update the language assertions in
 `backend/tests/test_grounded_answers.py` for direct answers, follow-ups,
 clarification questions, and the zero-passage fallback.
+
+## SA-71 subject matching
+
+SA-72 calls `equivalence_matching.compare(conn, request, thresholds=None)` with the SA-70
+`EquivalenceInput` (optional `target_year`, `target_track`) and stores the returned `EquivalenceResult`,
+whose `scope` records the year, track and exact study plan source used. Target subjects come
+only from the programme's verified official plan (`study_plans`, loaded from `database/curricula/`
+with `scripts.load_study_plans`). Without a verified plan the result is `insufficient_evidence`.
+See the [SA-71 method and data](../../../docs/Sprint%202/sa71-correspondance-matieres.md).
+

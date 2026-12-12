@@ -103,6 +103,10 @@ class EquivalenceInput(_Contract):
     request_id: int = Field(gt=0)
     request_version: int = Field(ge=1, description="Increases at each candidate correction.")
     target_program_code: str = Field(min_length=2, max_length=40, examples=["IIT-ING-GI"])
+    target_year: int = Field(default=1, ge=1, le=6, description="Year of the official plan to cover (SA-71).")
+    target_track: str | None = Field(
+        default=None, min_length=1, max_length=80, examples=["GLID"],
+        description="Track of the official plan; required when that year has tracks (SA-71).")
     candidate_background: CandidateBackground = Field(default_factory=CandidateBackground)
     subjects: list[CandidateSubject] = Field(default_factory=list, max_length=300)
 
@@ -171,6 +175,27 @@ class Coverage(_Contract):
     required_credits: float | None = Field(default=None, ge=0)
 
 
+class ComparisonScope(_Contract):
+    """What exactly was compared, so SA-72 reports stay traceable (SA-71 extension)."""
+
+    target_year: int = Field(ge=1, le=6)
+    track: str | None = None
+    study_plan_id: int | None = Field(default=None, gt=0, description="null when no verified plan exists.")
+    study_plan_title: str | None = None
+    source_file: str | None = None
+    source_url: str | None = None
+    source_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    source_verified_at: datetime | None = Field(
+        default=None, description="When the plan data was checked against the original PDF.")
+    source_academic_year: str | None = Field(
+        default=None, pattern=_ACADEMIC_YEAR, description="Academic year printed in the source, if any.")
+    confirmed_academic_year: str | None = Field(
+        default=None, pattern=_ACADEMIC_YEAR,
+        description="Academic year the plan is confirmed to apply to; null when not confirmed.")
+    required_subjects: int = Field(default=0, ge=0)
+    excluded_optional_subjects: int = Field(default=0, ge=0)
+
+
 class EquivalenceResult(_Contract):
     """Indicative pre-analysis. SA-72 always starts its report as « à examiner »."""
 
@@ -184,6 +209,7 @@ class EquivalenceResult(_Contract):
     confidence: Confidence | None = None
     thresholds: MatchingThresholds = Field(default_factory=MatchingThresholds)
     coverage: Coverage = Field(default_factory=Coverage)
+    scope: ComparisonScope | None = Field(default=None, description="Filled by SA-71 (extension agreed 12 Dec 2026).")
     matches: list[SubjectMatch] = Field(default_factory=list)
     missing_subjects: list[TargetSubject] = Field(default_factory=list)
     unmatched_candidate_subject_ids: list[int] = Field(default_factory=list)
