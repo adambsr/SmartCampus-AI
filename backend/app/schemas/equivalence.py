@@ -209,7 +209,7 @@ class EquivalenceResult(_Contract):
     confidence: Confidence | None = None
     thresholds: MatchingThresholds = Field(default_factory=MatchingThresholds)
     coverage: Coverage = Field(default_factory=Coverage)
-    scope: ComparisonScope | None = Field(default=None, description="Filled by SA-71 (proposed extension).")
+    scope: ComparisonScope | None = Field(default=None, description="Filled by SA-71 (extension agreed 12 Dec 2026).")
     matches: list[SubjectMatch] = Field(default_factory=list)
     missing_subjects: list[TargetSubject] = Field(default_factory=list)
     unmatched_candidate_subject_ids: list[int] = Field(default_factory=list)

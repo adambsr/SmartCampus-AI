@@ -16,8 +16,8 @@ result = compare(conn, request, MatchingThresholds(equivalent=0.8, partial=0.55)
 
 `result.scope` indique ce qui a été comparé : année, parcours, identifiant du plan, fichier
 source, URL, SHA-256, date de vérification sur le PDF, année imprimée et année confirmée.
-Ces champs (`target_year`, `target_track`, `scope`) sont une **proposition d'extension du
-contrat** à valider avec Adam ; leurs valeurs par défaut gardent les entrées SA-70 valides.
+Ces champs (`target_year`, `target_track`, `scope`) sont une **extension du contrat
+validée avec Adam le 12 décembre 2026** ; leurs valeurs par défaut gardent les entrées SA-70 valides.
 
 ## Données officielles
 

@@ -18,7 +18,7 @@ from app.services.equivalence_matching import compare
 result: EquivalenceResult = compare(conn, request: EquivalenceInput, thresholds: MatchingThresholds | None = None)
 ```
 
-**Proposed SA-71 extension (to agree between Adam and Afra, backward compatible):**
+**SA-71 extension (Agreed 12 Dec 2026 between Adam and Afra, backward compatible):**
 
 - `EquivalenceInput.target_year` (default `1`) and `EquivalenceInput.target_track` (default `null`) choose the part of the official plan to cover. When that year has tracks (e.g. GI years 2–3: `GLID`, `ARSI`), a valid track is required: a missing or unknown track gives `insufficient_evidence`, never a rate silently computed on common subjects only.
 - `EquivalenceResult.scope` (`ComparisonScope`) records what was compared: `target_year`, `track`, `study_plan_id`, title, source file, URL and SHA-256, `source_verified_at` (data checked against the original PDF), `source_academic_year` (printed in the PDF, if any), `confirmed_academic_year` (null until someone confirms the plan applies to that year), `required_subjects` and `excluded_optional_subjects`.
