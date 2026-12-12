@@ -1,0 +1,700 @@
+{
+  "date_recherche": "2026-12-12",
+  "statut": "recherche documentaire, hors index jusqu’à revue",
+  "records": [
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-PREPA",
+      "programme": "Cycle préparatoire",
+      "source_url": "https://iit.tn/prepa/",
+      "description_fr": "Préparation scientifique aux études d’ingénieur.",
+      "modules_indicatifs": [
+        "Analyse",
+        "algèbre",
+        "physique",
+        "chimie",
+        "informatique",
+        "langues"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "admission": "Bac mathématiques, sciences expérimentales, informatique ou technique",
+      "duration_years": 2,
+      "notes": "Durée issue du catalogue Neon; la page montre MP1 et MP2. Ne pas reprendre son tarif indicatif."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-ING-GI",
+      "programme": "Génie informatique",
+      "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+      "description_fr": "Formation à la conception de systèmes logiciels, aux infrastructures numériques et à l’exploitation des données.",
+      "modules_indicatifs": [
+        "Génie logiciel",
+        "architecture applicative",
+        "bases de données",
+        "réseaux",
+        "cybersécurité",
+        "intelligence artificielle"
+      ],
+      "debouches_indicatifs": [
+        "Développement logiciel",
+        "architecture logicielle",
+        "analyse de données",
+        "DevOps",
+        "cybersécurité"
+      ],
+      "academic_year": null,
+      "specializations": [
+        "GLID – Génie Logiciel et Informatique Décisionnelle",
+        "ARSI – Administration Réseau et Sécurité Informatique",
+        "SDIA – Science des Données et Intelligence Artificielle"
+      ],
+      "notes": "Résultat indexé récent : trois parcours; version ouverte plus ancienne : deux. Confirmer la cohorte et le plan corrigé avant publication."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-ING-GC",
+      "programme": "Génie civil",
+      "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
+      "description_fr": "Conception, réalisation, entretien et gestion des infrastructures, avec une orientation vers la durabilité.",
+      "modules_indicatifs": [
+        "Structures",
+        "hydraulique",
+        "BIM",
+        "SIG",
+        "matériaux",
+        "géotechnique"
+      ],
+      "debouches_indicatifs": [
+        "Gestion de chantier",
+        "ingénierie structurelle",
+        "génie environnemental"
+      ],
+      "academic_year": null,
+      "notes": "Plan publié 2025-2026; ne pas attribuer automatiquement à 2026-2027."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-ING-GIND",
+      "programme": "Génie industriel",
+      "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel/",
+      "description_fr": "Organisation et optimisation de la production, de la maintenance et des flux logistiques.",
+      "modules_indicatifs": [
+        "Gestion de production",
+        "maintenance",
+        "logistique"
+      ],
+      "debouches_indicatifs": [
+        "Industrie",
+        "conseil",
+        "transport",
+        "recherche et développement"
+      ],
+      "academic_year": null,
+      "notes": "Voir plan officiel distinct pour les matières et crédits."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-ING-GM",
+      "programme": "Génie mécanique",
+      "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique/",
+      "description_fr": "Conception et optimisation des systèmes mécaniques durant le cycle de vie des produits.",
+      "modules_indicatifs": [
+        "Modélisation",
+        "fabrication",
+        "matériaux",
+        "mécatronique"
+      ],
+      "debouches_indicatifs": [
+        "Maintenance",
+        "production",
+        "bureau d’études",
+        "R&D",
+        "construction métallique",
+        "énergétique"
+      ],
+      "academic_year": null
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-ING-GP",
+      "programme": "Génie des procédés",
+      "source_url": "https://iit.tn/genie-des-procedes/",
+      "description_fr": "Ingénierie des transformations de matière et d’énergie, intégrant calcul et simulation.",
+      "modules_indicatifs": [
+        "Phénomènes de transfert",
+        "opérations unitaires",
+        "simulation"
+      ],
+      "debouches_indicatifs": [
+        "Fabrication",
+        "méthodes",
+        "QHSE",
+        "gestion de projets",
+        "R&D"
+      ],
+      "academic_year": null,
+      "notes": "Domaines et métiers complétés par la page historique https://iit.tn/filieres-ingenieur/genie-des-procedes/."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-GLSI",
+      "programme": "Génie logiciel et systèmes intelligents",
+      "source_url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+      "description_fr": "Développement et déploiement de logiciels modernes.",
+      "modules_indicatifs": [
+        "POO",
+        "développement web/mobile",
+        "tests",
+        "bases de données",
+        "cloud",
+        "DevOps",
+        "BI"
+      ],
+      "debouches_indicatifs": [
+        "Développement full-stack",
+        "développement mobile",
+        "DevOps",
+        "analyse fonctionnelle",
+        "gestion de projets"
+      ],
+      "academic_year": null,
+      "notes": "La page présente quatre parcours de licence informatique en français ou anglais; tarifs par parcours/langue à confirmer."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-RC",
+      "programme": "Réseaux et cybersécurité",
+      "source_url": "https://iit.tn/reseaux-et-cybersecurite/",
+      "description_fr": "Conception, administration et protection des infrastructures informatiques.",
+      "modules_indicatifs": [
+        "Réseaux",
+        "systèmes",
+        "audit de sécurité",
+        "cloud",
+        "DevSecOps",
+        "sécurité IoT"
+      ],
+      "debouches_indicatifs": [
+        "Administration systèmes et réseaux",
+        "analyse de cybersécurité",
+        "audit",
+        "sécurité cloud"
+      ],
+      "academic_year": null
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-IOT",
+      "programme": "Systèmes embarqués et IoT",
+      "source_url": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
+      "description_fr": "Conception de dispositifs connectés et de systèmes embarqués.",
+      "modules_indicatifs": [
+        "Électronique",
+        "traitement du signal",
+        "RTOS",
+        "réseaux industriels",
+        "SoC",
+        "sécurité IoT",
+        "IA embarquée"
+      ],
+      "debouches_indicatifs": [
+        "Développement firmware",
+        "ingénierie IoT",
+        "automatisation",
+        "Edge AI"
+      ],
+      "academic_year": null
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-BD",
+      "programme": "Big Data et analyse de données",
+      "source_url": "https://iit.tn/big-data-et-analyse-de-donnees/",
+      "description_fr": "La page décrit un parcours Big Data et IA consacré à la valorisation des données.",
+      "modules_indicatifs": [
+        "Python",
+        "data engineering",
+        "apprentissage automatique",
+        "deep learning",
+        "vision",
+        "BI",
+        "MLOps"
+      ],
+      "debouches_indicatifs": [
+        "Data analyst",
+        "data scientist",
+        "data engineer",
+        "ingénierie IA"
+      ],
+      "academic_year": null,
+      "notes": "Intitulé de la description différent de celui du catalogue; ne pas renommer sans validation."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-SEER",
+      "programme": "Systèmes électriques intelligents et énergies renouvelables",
+      "source_url": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
+      "description_fr": "Conception des réseaux électriques intelligents et intégration des énergies renouvelables.",
+      "modules_indicatifs": [
+        "Smart grids",
+        "photovoltaïque",
+        "éolien",
+        "stockage",
+        "automates",
+        "SCADA",
+        "IoT",
+        "IA appliquée à l’énergie"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "notes": "La page mentionne des travaux pratiques, stage et PFE."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-MECA",
+      "programme": "Mécatronique et systèmes intelligents",
+      "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
+      "description_fr": "Association de mécanique, électronique, informatique industrielle et IA pour les systèmes intelligents.",
+      "modules_indicatifs": [
+        "Mécanique",
+        "électronique",
+        "programmation industrielle",
+        "IA"
+      ],
+      "debouches_indicatifs": [
+        "Robotique",
+        "industrie automobile",
+        "aéronautique",
+        "énergie"
+      ],
+      "academic_year": null,
+      "notes": "Résumé indexé accessible, ouverture directe échouée; fiche à revérifier."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-LIC-MSI",
+      "programme": "Management des systèmes industriels",
+      "source_url": "https://iit.tn/licences/licence-en-management-des-systemes-industriels/",
+      "description_fr": "Gestion et amélioration des systèmes industriels.",
+      "modules_indicatifs": [
+        "Lean manufacturing",
+        "management de projet",
+        "qualité et sécurité",
+        "chaîne logistique",
+        "maintenance"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "notes": "La page indique un stage industriel d’un mois à la fin de chaque année."
+    },
+    {
+      "institution": "IIT",
+      "existing_program_code": "IIT-MAST",
+      "programme": "Mastère Industries 4.0",
+      "source_url": "https://iit.tn/mastere/",
+      "description_fr": "Formation aux technologies numériques de l’usine du futur.",
+      "modules_indicatifs": [
+        "IoT",
+        "systèmes cyber-physiques",
+        "réalité augmentée/virtuelle",
+        "cloud",
+        "Big Data"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "admission": "Licence",
+      "notes": "Titre réellement présent, mais texte de démonstration sur la même page; existence de la page confirmée, ouverture de la formation non confirmée.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-LBA",
+      "programme": "License in Business Administration",
+      "source_url": "https://isb.tn/program-lba/",
+      "description_fr": "Formation anglophone généraliste en gestion, finance et stratégie.",
+      "modules_indicatifs": [
+        "Comptabilité",
+        "finance",
+        "marketing",
+        "systèmes d’information",
+        "gestion de projet",
+        "entrepreneuriat"
+      ],
+      "debouches_indicatifs": [
+        "Gestion",
+        "conseil",
+        "opérations",
+        "entrepreneuriat"
+      ],
+      "academic_year": null,
+      "duration_years": 3,
+      "credits": 180,
+      "language": "en",
+      "start_month": 9,
+      "deadline_display": "15 septembre (année non précisée)",
+      "admission": "Bac, bons résultats en anglais et mathématiques, commission",
+      "notes": "51 cours annoncés; GPA annuel minimal 2/4 pour obtenir le diplôme, non seuil d’admission."
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Licence en Business Intelligence",
+      "source_url": "https://isb.tn/business-intelligence/",
+      "description_fr": "Formation associant gestion et systèmes d’information.",
+      "modules_indicatifs": [
+        "Algorithmique",
+        "Python",
+        "réseaux",
+        "UML",
+        "IA",
+        "entrepôts de données",
+        "BI",
+        "cloud",
+        "sécurité"
+      ],
+      "debouches_indicatifs": [
+        "Développement",
+        "administration de bases de données",
+        "analyse fonctionnelle",
+        "analyse de données"
+      ],
+      "academic_year": null,
+      "duration_years": 3,
+      "credits": 180,
+      "language": "bilingue",
+      "start_month": 9,
+      "deadline_display": "15 septembre (année non précisée)",
+      "admission": "Bac, bons résultats anglais et mathématiques, commission",
+      "notes": "Absent du catalogue Neon; confirmer le code et le détail des langues.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Licence nationale en gestion – tronc commun",
+      "source_url": "https://isb.tn/lng/",
+      "description_fr": "Deux premières années généralistes, puis spécialisation en troisième année.",
+      "modules_indicatifs": [
+        "Gestion",
+        "comptabilité",
+        "économie",
+        "marketing",
+        "fiscalité",
+        "RH",
+        "recherche opérationnelle"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "credits": 180,
+      "language": "fr",
+      "deadline_display": "15 septembre (année non précisée)",
+      "admission": "Bac; bons résultats anglais et mathématiques; commission selon page LNG",
+      "specializations": [
+        "Management",
+        "Comptabilité",
+        "Finance",
+        "Logistique et production",
+        "Marketing",
+        "Ressources humaines"
+      ],
+      "notes": "Les six parcours figurent sur https://isb.tn/licences-program/. Clarifier niveau parent/parcours dans le modèle de données.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-LN-BE",
+      "programme": "Business Economics",
+      "source_url": "https://isb.tn/business-economics-2/",
+      "description_fr": "Analyse économique et stratégie de l’entreprise.",
+      "modules_indicatifs": [
+        "Micro/macroéconomie",
+        "statistiques",
+        "économétrie",
+        "économie internationale",
+        "stratégie"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "credits": 180,
+      "language": "fr",
+      "deadline_display": "15 septembre (année non précisée)",
+      "admission": "Bac économie-gestion, mathématiques ou sciences expérimentales"
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-LN-DROIT",
+      "programme": "Droit privé",
+      "source_url": "https://isb.tn/droit-prive-2/",
+      "description_fr": "Analyse et pratique des règles civiles, pénales et sociales.",
+      "modules_indicatifs": [
+        "Droit civil",
+        "droit pénal",
+        "droit du travail",
+        "procédures judiciaires",
+        "droit comparé"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "credits": 180,
+      "language": "fr",
+      "deadline_display": "15 septembre (année non précisée)",
+      "admission": "Bac sciences expérimentales, mathématiques, technique, économie-gestion, lettres ou informatique",
+      "notes": "Correspondance avec le code Droit générique à confirmer."
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-LN-DA",
+      "programme": "Droit des affaires",
+      "source_url": "https://isb.tn/droit-des-affaires-2/",
+      "description_fr": "Formation juridique centrée sur les besoins des entreprises.",
+      "modules_indicatifs": [
+        "Droit commercial",
+        "fiscalité",
+        "droit des sociétés",
+        "droit bancaire"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "credits": 180,
+      "language": "fr",
+      "deadline_display": "15 septembre (année non précisée)"
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Logistique et production",
+      "source_url": "https://isb.tn/logistique-et-production/",
+      "description_fr": "Gestion des approvisionnements, de la production et de la chaîne logistique.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [
+        "Responsable logistique",
+        "ordonnancement",
+        "approvisionnement",
+        "gestion de production"
+      ],
+      "academic_year": null,
+      "notes": "Parcours gestion, distinct de l’intitulé économie transport/logistique; code à valider.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Management",
+      "source_url": "https://isb.tn/management/",
+      "description_fr": "Gestion des organisations, cas pratiques, simulation et expérience professionnelle.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "notes": "Parcours de gestion absent comme entrée distincte de Neon.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Marketing",
+      "source_url": "https://isb.tn/marketing/",
+      "description_fr": "Préparation aux fonctions commerciales et au marketing opérationnel.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "notes": "Parcours de gestion absent comme entrée distincte de Neon.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MBA",
+      "programme": "MBA",
+      "source_url": "https://isb.tn/program-mba/",
+      "description_fr": "Formation de management axée sur la stratégie, la prise de décision et l’usage professionnel de l’IA.",
+      "modules_indicatifs": [
+        "Finance",
+        "supply chain",
+        "systèmes d’information",
+        "stratégie",
+        "gestion de projet",
+        "leadership",
+        "BI",
+        "stage"
+      ],
+      "debouches_indicatifs": [
+        "Direction",
+        "gestion financière",
+        "RH",
+        "systèmes d’information"
+      ],
+      "academic_year": null,
+      "duration_years": 2,
+      "credits": 120,
+      "language": "en",
+      "start_month": 10,
+      "deadline_display": "1 octobre (année non précisée)",
+      "admission": "Licence ou maîtrise en gestion/ingénierie, ou équivalent; français et anglais; entretien et comité",
+      "required_documents": [
+        "CV détaillé",
+        "Relevé de notes",
+        "Diplômes",
+        "Expériences, références et stages, autres pièces utiles"
+      ]
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MP-DM",
+      "programme": "Master Marketing Digital FR",
+      "source_url": "https://isb.tn/mmd/",
+      "description_fr": "Formation aux outils et stratégies du marketing numérique.",
+      "modules_indicatifs": [
+        "CRM",
+        "référencement",
+        "web analytics",
+        "marketing automation",
+        "UX/UI",
+        "e-commerce",
+        "data mining"
+      ],
+      "debouches_indicatifs": [
+        "Stratégie digitale",
+        "CRM",
+        "SEO/SEA",
+        "e-commerce",
+        "social media"
+      ],
+      "academic_year": null,
+      "duration_years": 2,
+      "credits": 120,
+      "language": "fr",
+      "start_month": 10,
+      "deadline_display": "1 octobre (année non précisée)",
+      "admission": "Licence ou maîtrise en gestion/ingénierie ou équivalent; français et anglais; entretien et comité",
+      "required_documents": [
+        "CV détaillé",
+        "Relevé de notes",
+        "Diplômes",
+        "Expériences, références et stages, autres pièces utiles"
+      ]
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Mastère professionnel en comptabilité",
+      "source_url": "https://isb.tn/program-mpc/",
+      "description_fr": "Préparation à l’audit, à l’expertise comptable et aux fonctions financières.",
+      "modules_indicatifs": [
+        "Normes comptables internationales",
+        "fiscalité",
+        "audit",
+        "contrôle de gestion",
+        "finance"
+      ],
+      "debouches_indicatifs": [
+        "Audit interne",
+        "contrôle de gestion",
+        "conseil comptable"
+      ],
+      "academic_year": null,
+      "duration_years": 2,
+      "credits": 120,
+      "language": "fr",
+      "start_month": 10,
+      "deadline_display": "16 septembre (année non précisée)",
+      "admission": "Licence en comptabilité; dossier et entretien",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MP-FEIF",
+      "programme": "Finance d’entreprise et ingénierie financière – option finance digitale",
+      "source_url": "https://isb.tn/program-minf/",
+      "description_fr": "Finance d’entreprise, évaluation et ingénierie financière.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "credits": 120,
+      "language": "fr",
+      "deadline_display": "16 septembre (année non précisée)",
+      "admission": "Licence ou maîtrise en gestion, finance, comptabilité ou équivalent (résultat indexé officiel)"
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "Master Marketing Digital EN",
+      "source_url": "https://isb.tn/mmd-en/",
+      "description_fr": "Version anglophone du programme de marketing digital.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "duration_years": 2,
+      "credits": 120,
+      "language": "en",
+      "start_month": 10,
+      "deadline_display": "1 octobre (année non précisée)",
+      "notes": "Menu : MSc Digital Marketing; page : Master Marketing Digital. Confirmer titre officiel et code.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": null,
+      "programme": "MSc Finance – finance digitale",
+      "source_url": "https://isb.tn/program-msf/",
+      "description_fr": "Gestion financière et fiscale, évaluation des entreprises et ingénierie financière.",
+      "modules_indicatifs": [],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "duration_years": 2,
+      "deadline_display": "1 octobre (année non précisée)",
+      "admission": "Licence ou maîtrise gestion, finance, comptabilité ou équivalent; dossier et entretien",
+      "notes": "Menu annonce ENG; métadonnées complètes à contrôler.",
+      "review_required": true
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MP-FI",
+      "programme": "Finance islamique",
+      "source_url": "https://isb.tn/finance-islamique/",
+      "description_fr": "Techniques financières conformes aux principes de finance islamique.",
+      "modules_indicatifs": [
+        "Gouvernance",
+        "normes comptables islamiques",
+        "contrats",
+        "audit",
+        "gestion des risques"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "notes": "Page détaillée disponible; confirmer cohorte et ouverture."
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MP-MDRC",
+      "programme": "Marketing, distribution et relation client",
+      "source_url": "https://isb.tn/marketing-distribution-et-relation-client/",
+      "description_fr": "Gestion des canaux de distribution et de la relation commerciale.",
+      "modules_indicatifs": [
+        "Merchandising",
+        "marketing stratégique",
+        "CRM",
+        "négociation",
+        "marketing multicanal"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null
+    },
+    {
+      "institution": "ISB",
+      "existing_program_code": "ISB-MP-MMPA",
+      "programme": "Management et marketing des produits agroalimentaires",
+      "source_url": "https://isb.tn/management-et-marketing-des-produits-agroalimentaires/",
+      "description_fr": "Gestion et commercialisation des produits alimentaires, intégrant transformation numérique et export.",
+      "modules_indicatifs": [
+        "Marketing agroalimentaire",
+        "ERP/CRM",
+        "études de marché",
+        "emballage",
+        "étiquetage",
+        "gestion de projet"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null
+    }
+  ]
+}
