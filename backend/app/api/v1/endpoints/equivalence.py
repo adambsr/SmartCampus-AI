@@ -7,25 +7,23 @@ from fastapi import APIRouter, Depends, File, Form, Path, Query, Response, Uploa
 from fastapi.responses import FileResponse
 from psycopg import Connection
 
-from app.api.v1.dependencies import require_candidate
+from app.api.v1.dependencies import private_response, require_candidate
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.schemas.equivalence_dossier import (
-    ConfirmReview, DocumentDetail, DocumentKind, DossierCreate, DossierDetail, DossierList,
+    ConfirmReview, DocumentDetail, DocumentKind, DossierCreate, DossierDetail, DossierList, ProgramCode,
     DossierUpdate, SubjectCreate, SubjectUpdate,
 )
+from app.schemas.equivalence_report import ReportDetail, ReportList, TargetOptions
 from app.schemas.error import ErrorResponse
 from app.services.document_storage import ALLOWED_TYPES
 from app.services import equivalence_dossiers as service
-
-
-def _private(response: Response) -> None:
-    response.headers["Cache-Control"] = "private, no-store"
+from app.services import equivalence_reports as reports
 
 
 router = APIRouter(
     prefix="/candidates/me/equivalence-requests",
-    dependencies=[Depends(_private)],
+    dependencies=[Depends(private_response)],
     max_body_size=service.MAX_UPLOAD_BODY,
     responses={
         401: {"model": ErrorResponse, "description": "Account authentication required"},
@@ -60,6 +58,11 @@ def create_dossier(body: DossierCreate, actor: Actor, db: Database):
 @router.get("", response_model=DossierList)
 def list_dossiers(actor: Actor, db: Database, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
     return service.list_dossiers(db, actor["id"], limit, offset)
+
+
+@router.get("/target-options", response_model=TargetOptions)
+def target_options(program_code: Annotated[ProgramCode, Query(pattern=r"^[^\x00]+$")], actor: Actor, db: Database):
+    return reports.target_options(db, program_code)
 
 
 @router.get("/{request_id}", response_model=DossierDetail)
@@ -138,3 +141,29 @@ def delete_subject(request_id: ResourceId, subject_id: ResourceId, expected_vers
 @router.post("/{request_id}/confirm", response_model=DossierDetail, responses=_WRITE, max_body_size=_JSON_LIMIT)
 def confirm_review(request_id: ResourceId, expected_version: Version, body: ConfirmReview, actor: Actor, db: Database):
     return _saved(db, service.confirm_review(db, actor["id"], request_id, expected_version))
+
+
+_REPORTS = "/{request_id}/reports"
+_REPORT_CONFLICT = {409: {"model": ErrorResponse, "description": "Dossier changed or requires confirmation"}}
+
+
+@router.get(_REPORTS, response_model=ReportList)
+def list_reports(request_id: ResourceId, actor: Actor, db: Database,
+                 limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=2**31 - 1)):
+    return reports.list_candidate(db, actor["id"], request_id, limit, offset)
+
+
+@router.post(_REPORTS, response_model=ReportDetail, status_code=201, max_body_size=_JSON_LIMIT,
+             responses={**_REPORT_CONFLICT, 200: {"model": ReportDetail, "description": "Existing report"}})
+def generate_report(request_id: ResourceId, expected_version: Version, response: Response, actor: Actor, db: Database):
+    report, created = reports.generate(db, actor["id"], request_id, expected_version)
+    detail = ReportDetail.model_validate(report)
+    db.commit()
+    if not created:
+        response.status_code = 200
+    return detail
+
+
+@router.get(_REPORTS + "/{report_id}", response_model=ReportDetail)
+def report_detail(request_id: ResourceId, report_id: ResourceId, actor: Actor, db: Database):
+    return reports.get_report(db, report_id, request_id=request_id, candidate_id=actor["id"])

@@ -125,7 +125,10 @@ def load_study_plans(conn: Connection, plans: list[StudyPlanFile]) -> list[dict[
     if len(codes) != len(set(codes)):
         raise AppError("DUPLICATE_STUDY_PLAN", "Un programme apparaît deux fois dans l'import.", 422)
     with conn.transaction():
-        return [load_study_plan(conn, plan) for plan in plans]
+        # Concurrent imports acquire program locks in the same order.
+        results = {plan.program_code: load_study_plan(conn, plan)
+                   for plan in sorted(plans, key=lambda item: item.program_code)}
+        return [results[code] for code in codes]
 
 
 def load_study_plan(conn: Connection, plan: StudyPlanFile) -> dict[str, Any]:
@@ -137,8 +140,10 @@ def load_study_plan(conn: Connection, plan: StudyPlanFile) -> dict[str, Any]:
     """
     content = plan.content_sha256()
     with conn.transaction():
-        program = _row(conn.execute("SELECT id FROM program WHERE code = %s", (plan.program_code,)).fetchone(),
-                       ("id",))
+        # SA-72 takes a shared lock on this row, including for programs without a plan.
+        program = _row(conn.execute(
+            "SELECT id FROM program WHERE code = %s FOR NO KEY UPDATE", (plan.program_code,),
+        ).fetchone(), ("id",))
         if program is None:
             raise AppError("PROGRAM_NOT_FOUND", f"Programme inconnu : {plan.program_code}", 404)
         existing = _row(conn.execute(
@@ -187,7 +192,7 @@ def load_study_plan(conn: Connection, plan: StudyPlanFile) -> dict[str, Any]:
                  review_note = EXCLUDED.review_note, source_file = EXCLUDED.source_file,
                  source_url = EXCLUDED.source_url, source_pages = EXCLUDED.source_pages,
                  collected_from = EXCLUDED.collected_from, source_verified_at = EXCLUDED.source_verified_at,
-                 content_sha256 = EXCLUDED.content_sha256, updated_at = now()
+                 content_sha256 = EXCLUDED.content_sha256, updated_at = clock_timestamp()
                RETURNING id""", params).fetchone(), ("id",))
         plan_id = row["id"]
         _sync_subjects(conn, plan_id, plan)
@@ -223,7 +228,8 @@ def _sync_subjects(conn: Connection, plan_id: int, plan: StudyPlanFile) -> None:
 def get_verified_plan(conn: Connection, program_code: str) -> dict[str, Any] | None:
     """The programme's verified plan with its subjects in printed order, or None."""
     columns = ("id", "title", "source_academic_year", "confirmed_academic_year", "credit_system",
-               "source_file", "source_url", "source_sha256", "source_verified_at")
+               "source_file", "source_url", "source_sha256", "source_verified_at",
+               "applicability_confirmed_at", "content_sha256", "updated_at")
     plan = _row(conn.execute(
         f"""SELECT {", ".join("sp." + c for c in columns)}
             FROM program_study_plan sp JOIN program p ON p.id = sp.program_id
@@ -245,6 +251,15 @@ def get_verified_plan(conn: Connection, program_code: str) -> dict[str, Any] | N
         subjects.append(subject)
     plan["subjects"] = subjects
     return plan
+
+
+def years_and_tracks(plan: dict[str, Any]) -> dict[int, set[str]]:
+    years: dict[int, set[str]] = {}
+    for subject in plan["subjects"]:
+        tracks = years.setdefault(subject["year_level"], set())
+        if subject["track"]:
+            tracks.add(subject["track"])
+    return years
 
 
 def _row(row: Any, columns: tuple[str, ...]) -> dict[str, Any] | None:

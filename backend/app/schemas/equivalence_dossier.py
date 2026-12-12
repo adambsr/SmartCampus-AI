@@ -11,6 +11,8 @@ DocumentKind = Literal["transcript", "syllabus"]
 ParseStatus = Literal["complete", "partial", "needs_ocr", "unreadable"]
 AcademicStatus = Literal["pending", "extracted", "partial", "no_data", "failed", "skipped"]
 ProgramCode = Annotated[str, StringConstraints(min_length=2, max_length=40, strip_whitespace=True)]
+TargetYear = Annotated[int, Field(strict=True, ge=1, le=6)]
+TargetTrack = Annotated[str, StringConstraints(min_length=1, max_length=80, strip_whitespace=True, pattern=r"^[^\x00]+$")]
 
 
 class DossierBody(BaseModel):
@@ -20,11 +22,15 @@ class DossierBody(BaseModel):
 class DossierCreate(DossierBody):
     target_program_code: ProgramCode
     candidate_background: CandidateBackground = Field(default_factory=CandidateBackground)
+    target_year: TargetYear = 1
+    target_track: TargetTrack | None = None
 
 
 class DossierUpdate(DossierBody):
     target_program_code: ProgramCode = Field(default_factory=lambda: None)
     candidate_background: CandidateBackground = Field(default_factory=lambda: None)
+    target_year: TargetYear = Field(default_factory=lambda: None)
+    target_track: TargetTrack | None = None
 
 
 class ConfirmReview(DossierBody):
@@ -90,6 +96,8 @@ class DossierSummary(BaseModel):
     target_program_code: str
     target_program_name: str
     target_institution: str
+    target_year: int
+    target_track: str | None
     request_version: int
     confirmed_at: datetime | None
     created_at: datetime
@@ -100,6 +108,7 @@ class DossierDetail(DossierSummary):
     candidate_background: CandidateBackground
     documents: list[DocumentDetail]
     subjects: list[SubjectDetail]
+    has_reports: bool
 
 
 class DossierList(BaseModel):

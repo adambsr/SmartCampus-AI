@@ -27,7 +27,7 @@ MAX_FILES = 20
 _processing = BoundedSemaphore(1)
 _logger = logging.getLogger(__name__)
 _SUMMARY = """r.id, r.program_id, p.code AS target_program_code, p.name AS target_program_name,
-              i.code AS target_institution, r.request_version, r.confirmed_at,
+              i.code AS target_institution, r.target_year, r.target_track, r.request_version, r.confirmed_at,
               r.confirmed_version, r.created_at, r.updated_at"""
 _FROM = """FROM equivalence_request r JOIN program p ON p.id = r.program_id
            JOIN institution i ON i.id = p.institution_id"""
@@ -62,7 +62,7 @@ def _validate_text(values: list[str], field: str) -> None:
         raise _invalid("EQUIVALENCE_INVALID_TEXT", "Le texte contient un caractère invalide.", field)
 
 
-def _owned(db: Connection, candidate_id: int, request_id: int, *, expected: int | None = None,
+def get_owned_dossier(db: Connection, candidate_id: int, request_id: int, *, expected: int | None = None,
            share: bool = False) -> dict:
     lock = " FOR UPDATE OF r" if expected is not None else " FOR SHARE OF r" if share else ""
     row = db.execute(
@@ -145,7 +145,8 @@ def _subject_rows(db: Connection, request_id: int) -> list[dict]:
 
 
 def get_detail(db: Connection, candidate_id: int, request_id: int) -> dict:
-    request = _owned(db, candidate_id, request_id, share=True)
+    request = get_owned_dossier(db, candidate_id, request_id, share=True)
+    request["has_reports"] = _has_reports(db, request_id)
     request["documents"] = db.execute(
         f"SELECT {_DOCUMENT_COLUMNS} FROM equivalence_document WHERE request_id = %s ORDER BY id",
         (request_id,),
@@ -154,27 +155,47 @@ def get_detail(db: Connection, candidate_id: int, request_id: int) -> dict:
     return request
 
 
+def _has_reports(db: Connection, request_id: int) -> bool:
+    return db.execute(
+        "SELECT 1 FROM equivalence_report WHERE request_id = %s LIMIT 1", (request_id,),
+    ).fetchone() is not None
+
+
 def create_dossier(db: Connection, candidate_id: int, body: DossierCreate) -> dict:
     program_id = _program_id(db, body.target_program_code)
     background = body.candidate_background.model_dump()
     _validate_text([value for value in background.values() if isinstance(value, str)], "candidate_background")
     request_id = db.execute(
-        "INSERT INTO equivalence_request (candidate_id, program_id, background) VALUES (%s, %s, %s) RETURNING id",
-        (candidate_id, program_id, Jsonb(background)),
+        """INSERT INTO equivalence_request (candidate_id, program_id, background, target_year, target_track)
+           VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+        (candidate_id, program_id, Jsonb(background), body.target_year, body.target_track),
     ).fetchone()["id"]
     return get_detail(db, candidate_id, request_id)
 
 
 def update_dossier(db: Connection, candidate_id: int, request_id: int, expected: int, body: DossierUpdate) -> dict:
-    row = _owned(db, candidate_id, request_id, expected=expected)
+    row = get_owned_dossier(db, candidate_id, request_id, expected=expected)
     program_id = row["program_id"]
     if body.target_program_code and body.target_program_code.upper() != row["target_program_code"]:
+        if _has_reports(db, request_id):
+            raise AppError("EQUIVALENCE_PROGRAM_LOCKED",
+                           "Créez une nouvelle demande pour une autre formation.", 409)
         program_id = _program_id(db, body.target_program_code)
+    program_changed = program_id != row["program_id"]
+    year = body.target_year if body.target_year is not None else (1 if program_changed else row["target_year"])
+    track = row["target_track"]
+    if "target_track" in body.model_fields_set:
+        track = body.target_track
+    elif program_changed or year != row["target_year"]:
+        track = None
     background = body.candidate_background.model_dump() if body.candidate_background else row["candidate_background"]
-    if program_id != row["program_id"] or background != row["candidate_background"]:
+    if program_changed or (year, track) != (row["target_year"], row["target_track"]) or background != row["candidate_background"]:
         _validate_text([value for value in background.values() if isinstance(value, str)], "candidate_background")
-        db.execute("UPDATE equivalence_request SET program_id = %s, background = %s WHERE id = %s",
-                   (program_id, Jsonb(background), request_id))
+        db.execute(
+            """UPDATE equivalence_request SET program_id = %s, background = %s, target_year = %s, target_track = %s
+               WHERE id = %s""",
+            (program_id, Jsonb(background), year, track, request_id),
+        )
         _advance(db, request_id)
     return get_detail(db, candidate_id, request_id)
 
@@ -193,7 +214,7 @@ def storage_for(settings: Settings) -> LocalDocumentStorage:
 
 
 def get_document(db: Connection, candidate_id: int, request_id: int, document_id: int) -> dict:
-    _owned(db, candidate_id, request_id)
+    get_owned_dossier(db, candidate_id, request_id)
     return _document(db, request_id, document_id)
 
 
@@ -217,7 +238,7 @@ def upload_document(
     db: Connection, settings: Settings, candidate_id: int, request_id: int, expected: int,
     stream: BinaryIO, filename: str | None, *, kind: str | None = None, replace_id: int | None = None,
 ) -> dict:
-    row = _owned(db, candidate_id, request_id)
+    row = get_owned_dossier(db, candidate_id, request_id)
     if row["request_version"] != expected:
         raise _conflict()
     if replace_id is not None:
@@ -239,7 +260,7 @@ def upload_document(
         except ParseError as error:
             raise AppError("INVALID_DOCUMENT_FILE", "Le document est invalide ou dépasse les limites de lecture.",
                            422, [{"field": "file", "reason": str(error)}]) from None
-        _owned(db, candidate_id, request_id, expected=expected)
+        get_owned_dossier(db, candidate_id, request_id, expected=expected)
         if replace_id is not None:
             old = _document(db, request_id, replace_id)
             if old["superseded_at"] is not None:
@@ -362,7 +383,7 @@ def _add_subject(db: Connection, request_id: int, data: dict, origin: str, evide
 
 def modify_subject(db: Connection, candidate_id: int, request_id: int, expected: int,
                    *, changes: dict | None, subject_id: int | None = None) -> dict:
-    _owned(db, candidate_id, request_id, expected=expected)
+    get_owned_dossier(db, candidate_id, request_id, expected=expected)
     subjects = _subject_rows(db, request_id)
     if subject_id is None:
         if len(subjects) >= MAX_SUBJECTS:
@@ -397,12 +418,13 @@ def _matching_input(request: dict, subjects: list[dict]) -> EquivalenceInput:
     return EquivalenceInput(
         request_id=request["id"], request_version=request["request_version"],
         target_program_code=request["target_program_code"], candidate_background=request["candidate_background"],
+        target_year=request["target_year"], target_track=request["target_track"],
         subjects=[_public_subject(subject) for subject in subjects],
     )
 
 
 def confirm_review(db: Connection, candidate_id: int, request_id: int, expected: int) -> dict:
-    request = _owned(db, candidate_id, request_id, expected=expected)
+    request = get_owned_dossier(db, candidate_id, request_id, expected=expected)
     if request["confirmed_version"] != expected:
         _program_id(db, request["target_program_code"])
         subjects = _subject_rows(db, request_id)
@@ -423,7 +445,7 @@ def confirm_review(db: Connection, candidate_id: int, request_id: int, expected:
 
 
 def get_confirmed_equivalence_input(db: Connection, *, candidate_id: int, request_id: int) -> EquivalenceInput:
-    request = _owned(db, candidate_id, request_id, share=True)
+    request = get_owned_dossier(db, candidate_id, request_id, share=True)
     if request["confirmed_version"] != request["request_version"]:
         raise AppError("EQUIVALENCE_REVIEW_REQUIRED", "Confirmez les données relues avant de continuer.", 409)
     return _matching_input(request, _subject_rows(db, request_id))
@@ -431,7 +453,7 @@ def get_confirmed_equivalence_input(db: Connection, *, candidate_id: int, reques
 
 def extract_document(db: Connection, settings: Settings, candidate_id: int,
                      request_id: int, document_id: int, expected: int) -> dict:
-    request = _owned(db, candidate_id, request_id)
+    request = get_owned_dossier(db, candidate_id, request_id)
     document = _document(db, request_id, document_id)
     if request["request_version"] != expected or document["superseded_at"] is not None:
         raise _conflict()
@@ -442,7 +464,7 @@ def extract_document(db: Connection, settings: Settings, candidate_id: int,
     with _processing_slot():
         model = OllamaChatModel(settings) if settings.equivalence_ollama_url else None
         result = extract_academics(path, document["document_type"], model)
-    current = _owned(db, candidate_id, request_id, expected=expected)
+    current = get_owned_dossier(db, candidate_id, request_id, expected=expected)
     latest = _document(db, request_id, document_id)
     if (latest["extracted_at"] != document["extracted_at"] or latest["superseded_at"] is not None
             or current["confirmed_at"] != request["confirmed_at"]):

@@ -21,6 +21,7 @@ tags:
 - name: Documents
 - name: Documents officiels
 - name: Équivalence candidat
+- name: Revue des équivalences
 security:
 - accountBearer: []
 paths:
@@ -877,7 +878,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {description: Dossier version or document conflict, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-      description: Le parcours est remplacé en entier s’il est fourni. Une modification effective invalide la confirmation et incrémente la version.
+      description: Le parcours académique est remplacé en entier s’il est fourni. Une modification effective invalide la confirmation et incrémente la version. Le changement de formation exige un nouveau dossier après le premier rapport.
   /candidates/me/equivalence-requests/{request_id}/documents:
     post:
       x-implementation-status: implemented
@@ -1057,6 +1058,135 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {description: Dossier version or document conflict, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
       description: Au moins une matière valide et une confirmation explicite sont requises. La saisie manuelle seule est acceptée.
+  /candidates/me/equivalence-requests/target-options:
+    get:
+      x-implementation-status: "implemented"
+      tags: ["Équivalence candidat"]
+      summary: "Lister les périmètres du plan officiel"
+      description: "Le plan vérifié fournit ses années et parcours. Sans plan vérifié, la liste est vide. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "program_code", "in": "query", "required": true, "schema": {"type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[^\\x00]+$", "title": "Program Code"}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TargetOptions"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+  /candidates/me/equivalence-requests/{request_id}/reports:
+    get:
+      x-implementation-status: "implemented"
+      tags: ["Équivalence candidat"]
+      summary: "Lister les rapports du dossier"
+      description: "Historique paginé du propriétaire, du plus récent au plus ancien. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "request_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Request Id"}}
+      - {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "maximum": 100, "minimum": 1, "default": 20, "title": "Limit"}}
+      - {"name": "offset", "in": "query", "required": false, "schema": {"type": "integer", "maximum": 2147483647, "minimum": 0, "default": 0, "title": "Offset"}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportList"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+    post:
+      x-implementation-status: "implemented"
+      tags: ["Équivalence candidat"]
+      summary: "Générer un rapport d’équivalence"
+      description: "Le dossier doit être confirmé à la version attendue. Un rapport de même base est réutilisé. Les preuves insuffisantes sont enregistrées sans taux. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "request_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Request Id"}}
+      - {"name": "expected_version", "in": "query", "required": true, "schema": {"type": "integer", "maximum": 2147483647, "minimum": 1, "description": "Current candidate dossier version", "title": "Expected Version"}, "description": "Current candidate dossier version"}
+      responses:
+        '201': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportDetail"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+        '409': {"description": "Dossier changed or requires confirmation", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '200': {"description": "Existing report", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportDetail"}}}}
+  /candidates/me/equivalence-requests/{request_id}/reports/{report_id}:
+    get:
+      x-implementation-status: "implemented"
+      tags: ["Équivalence candidat"]
+      summary: "Consulter son rapport d’équivalence"
+      description: "Rapport privé du propriétaire. Une décision enregistrée inclut son motif. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "request_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Request Id"}}
+      - {"name": "report_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Report Id"}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportDetail"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+  /admin/equivalence-reports:
+    get:
+      x-implementation-status: "implemented"
+      tags: ["Revue des équivalences"]
+      summary: "Lister les rapports pour la revue administrative"
+      description: "Réservé aux administrateurs. Par défaut, rapports courants à examiner, du plus ancien au plus récent. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "review_status", "in": "query", "required": false, "schema": {"enum": ["pending_review", "approved", "rejected"], "type": "string", "default": "pending_review", "title": "Review Status"}}
+      - {"name": "include_stale", "in": "query", "required": false, "schema": {"type": "boolean", "default": false, "title": "Include Stale"}}
+      - {"name": "limit", "in": "query", "required": false, "schema": {"type": "integer", "maximum": 100, "minimum": 1, "default": 20, "title": "Limit"}}
+      - {"name": "offset", "in": "query", "required": false, "schema": {"type": "integer", "maximum": 2147483647, "minimum": 0, "default": 0, "title": "Offset"}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminReportList"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+  /admin/equivalence-reports/{report_id}:
+    get:
+      x-implementation-status: "implemented"
+      tags: ["Revue des équivalences"]
+      summary: "Consulter un rapport pour la revue administrative"
+      description: "Réservé aux administrateurs. Les références des pièces sont fournies par le rapport. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "report_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Report Id"}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminReportDetail"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+  /admin/equivalence-reports/{report_id}/decision:
+    post:
+      x-implementation-status: "implemented"
+      tags: ["Revue des équivalences"]
+      summary: "Enregistrer la décision humaine"
+      description: "Réservé aux administrateurs actifs. La justification est visible au candidat. Un seul verdict est enregistré pour un rapport courant. Les réponses de rapport sont privées et sans mise en cache."
+      security: [{"accountBearer": []}]
+      parameters:
+      - {"name": "report_id", "in": "path", "required": true, "schema": {"type": "integer", "maximum": 9223372036854775807, "minimum": 1, "title": "Report Id"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReportDecisionCreate"}}}}
+      responses:
+        '200': {"description": "Successful Response", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminReportDetail"}}}}
+        '400': {"$ref": "#/components/responses/BadRequest"}
+        '404': {"$ref": "#/components/responses/NotFound"}
+        '422': {"$ref": "#/components/responses/ValidationError"}
+        '500': {"description": "Unexpected server error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
+        '401': {"$ref": "#/components/responses/Unauthorized"}
+        '403': {"$ref": "#/components/responses/Forbidden"}
+        '409': {"description": "Report already decided or stale", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}
   /documents:
     get:
       x-implementation-status: future
@@ -1621,6 +1751,8 @@ components:
       properties:
         target_program_code: {type: string, maxLength: 40, minLength: 2, title: Target Program Code}
         candidate_background: {$ref: '#/components/schemas/CandidateBackground'}
+        target_year: {"type": "integer", "maximum": 6.0, "minimum": 1.0, "title": "Target Year", "default": 1}
+        target_track: {"anyOf": [{"type": "string", "maxLength": 80, "minLength": 1, "pattern": "^[^\\x00]+$"}, {"type": "null"}], "title": "Target Track"}
       additionalProperties: false
       type: object
       required: [target_program_code]
@@ -1646,8 +1778,11 @@ components:
         candidate_background: {$ref: '#/components/schemas/CandidateBackground'}
         documents: {items: {$ref: '#/components/schemas/app__schemas__equivalence_dossier__DocumentDetail'}, type: array, title: Documents}
         subjects: {items: {$ref: '#/components/schemas/SubjectDetail'}, type: array, title: Subjects}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
+        has_reports: {"type": "boolean", "title": "Has Reports"}
       type: object
-      required: [id, target_program_code, target_program_name, target_institution, request_version, confirmed_at, created_at, updated_at, candidate_background, documents, subjects]
+      required: [id, target_program_code, target_program_name, target_institution, request_version, confirmed_at, created_at, updated_at, candidate_background, documents, subjects, target_year, target_track, has_reports]
     app__schemas__equivalence_dossier__DocumentDetail:
       properties:
         id: {type: integer, title: Id}
@@ -1737,12 +1872,16 @@ components:
         confirmed_at: {anyOf: [{type: string, format: date-time}, {type: 'null'}], title: Confirmed At}
         created_at: {type: string, format: date-time, title: Created At}
         updated_at: {type: string, format: date-time, title: Updated At}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
       type: object
-      required: [id, target_program_code, target_program_name, target_institution, request_version, confirmed_at, created_at, updated_at]
+      required: [id, target_program_code, target_program_name, target_institution, request_version, confirmed_at, created_at, updated_at, target_year, target_track]
     DossierUpdate:
       properties:
         target_program_code: {type: string, maxLength: 40, minLength: 2, title: Target Program Code}
         candidate_background: {$ref: '#/components/schemas/CandidateBackground'}
+        target_year: {"type": "integer", "maximum": 6.0, "minimum": 1.0, "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string", "maxLength": 80, "minLength": 1, "pattern": "^[^\\x00]+$"}, {"type": "null"}], "title": "Target Track"}
       additionalProperties: false
       type: object
     Body_upload_document_api_v1_candidates_me_equivalence_requests__request_id__documents_post:
@@ -2470,6 +2609,271 @@ components:
                     type: string
             request_id:
               type: string
+    AdminReportDecision:
+      properties:
+        outcome: {"type": "string", "enum": ["approved", "rejected"], "title": "Outcome"}
+        justification: {"type": "string", "title": "Justification"}
+        decided_at: {"type": "string", "format": "date-time", "title": "Decided At"}
+        reviewer_id: {"type": "integer", "title": "Reviewer Id"}
+      type: "object"
+      required: ["outcome", "justification", "decided_at", "reviewer_id"]
+      title: "AdminReportDecision"
+    AdminReportDetail:
+      properties:
+        id: {"type": "integer", "title": "Id"}
+        request_id: {"type": "integer", "title": "Request Id"}
+        request_version: {"type": "integer", "title": "Request Version"}
+        target_program_code: {"type": "string", "title": "Target Program Code"}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
+        created_at: {"type": "string", "format": "date-time", "title": "Created At"}
+        review_status: {"type": "string", "enum": ["pending_review", "approved", "rejected"], "title": "Review Status"}
+        stale_reason: {"anyOf": [{"type": "string", "enum": ["dossier_changed", "curriculum_changed", "comparison_changed", "newer_report"]}, {"type": "null"}], "title": "Stale Reason"}
+        comparison_status: {"type": "string", "enum": ["computed", "insufficient_evidence"], "title": "Comparison Status"}
+        candidate_id: {"type": "integer", "title": "Candidate Id"}
+        candidate_name: {"type": "string", "title": "Candidate Name"}
+        input: {"$ref": "#/components/schemas/EquivalenceInput"}
+        comparison: {"$ref": "#/components/schemas/EquivalenceResult"}
+        document_references: {"items": {"$ref": "#/components/schemas/DocumentReference"}, "type": "array", "title": "Document References"}
+        decision: {"anyOf": [{"$ref": "#/components/schemas/AdminReportDecision"}, {"type": "null"}]}
+      type: "object"
+      required: ["id", "request_id", "request_version", "target_program_code", "target_year", "target_track", "created_at", "review_status", "stale_reason", "comparison_status", "candidate_id", "candidate_name", "input", "comparison", "document_references", "decision"]
+      title: "AdminReportDetail"
+    AdminReportList:
+      properties:
+        items: {"items": {"$ref": "#/components/schemas/AdminReportSummary"}, "type": "array", "title": "Items"}
+        total: {"type": "integer", "title": "Total"}
+      type: "object"
+      required: ["items", "total"]
+      title: "AdminReportList"
+    AdminReportSummary:
+      properties:
+        id: {"type": "integer", "title": "Id"}
+        request_id: {"type": "integer", "title": "Request Id"}
+        request_version: {"type": "integer", "title": "Request Version"}
+        target_program_code: {"type": "string", "title": "Target Program Code"}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
+        created_at: {"type": "string", "format": "date-time", "title": "Created At"}
+        review_status: {"type": "string", "enum": ["pending_review", "approved", "rejected"], "title": "Review Status"}
+        stale_reason: {"anyOf": [{"type": "string", "enum": ["dossier_changed", "curriculum_changed", "comparison_changed", "newer_report"]}, {"type": "null"}], "title": "Stale Reason"}
+        comparison_status: {"type": "string", "enum": ["computed", "insufficient_evidence"], "title": "Comparison Status"}
+        candidate_id: {"type": "integer", "title": "Candidate Id"}
+        candidate_name: {"type": "string", "title": "Candidate Name"}
+      type: "object"
+      required: ["id", "request_id", "request_version", "target_program_code", "target_year", "target_track", "created_at", "review_status", "stale_reason", "comparison_status", "candidate_id", "candidate_name"]
+      title: "AdminReportSummary"
+    CandidateSubject:
+      properties:
+        subject_id: {"type": "integer", "exclusiveMinimum": 0.0, "title": "Subject Id", "description": "SA-70 row id, so the report can point back to it."}
+        name: {"type": "string", "maxLength": 300, "minLength": 1, "title": "Name", "description": "Exactly as on the transcript."}
+        language: {"anyOf": [{"type": "string", "maxLength": 10}, {"type": "null"}], "title": "Language"}
+        level: {"anyOf": [{"type": "string", "maxLength": 20}, {"type": "null"}], "title": "Level", "examples": ["L2"]}
+        semester: {"anyOf": [{"type": "integer", "maximum": 12.0, "minimum": 1.0}, {"type": "null"}], "title": "Semester"}
+        academic_year: {"anyOf": [{"type": "string", "pattern": "^\\d{4}-\\d{4}$"}, {"type": "null"}], "title": "Academic Year"}
+        hours: {"anyOf": [{"$ref": "#/components/schemas/SubjectHours"}, {"type": "null"}]}
+        credits: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Credits"}
+        credit_system: {"anyOf": [{"type": "string", "enum": ["ects", "tn_lmd", "us_credit_hours", "other"]}, {"type": "null"}], "title": "Credit System"}
+        coefficient: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Coefficient"}
+        grade: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Grade"}
+        grade_scale: {"anyOf": [{"type": "number", "exclusiveMinimum": 0.0}, {"type": "null"}], "title": "Grade Scale", "examples": [20]}
+        passed: {"anyOf": [{"type": "boolean"}, {"type": "null"}], "title": "Passed", "description": "null when the transcript does not say."}
+        description: {"anyOf": [{"type": "string", "maxLength": 20000}, {"type": "null"}], "title": "Description", "description": "Syllabus content."}
+        keywords: {"items": {"type": "string"}, "type": "array", "maxItems": 100, "title": "Keywords"}
+        origin: {"type": "string", "enum": ["extracted", "corrected", "manual"], "title": "Origin", "default": "extracted"}
+        extraction_confidence: {"anyOf": [{"type": "number", "maximum": 1.0, "minimum": 0.0}, {"type": "null"}], "title": "Extraction Confidence", "description": "null when it cannot be measured reliably."}
+        sources: {"items": {"$ref": "#/components/schemas/SubjectSource"}, "type": "array", "maxItems": 20, "title": "Sources"}
+      additionalProperties: false
+      type: "object"
+      required: ["subject_id", "name"]
+      title: "CandidateSubject"
+    ComparisonScope:
+      properties:
+        target_year: {"type": "integer", "maximum": 6.0, "minimum": 1.0, "title": "Target Year"}
+        track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Track"}
+        study_plan_id: {"anyOf": [{"type": "integer", "exclusiveMinimum": 0.0}, {"type": "null"}], "title": "Study Plan Id", "description": "null when no verified plan exists."}
+        study_plan_title: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Study Plan Title"}
+        source_file: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Source File"}
+        source_url: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Source Url"}
+        source_sha256: {"anyOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}], "title": "Source Sha256"}
+        source_verified_at: {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}], "title": "Source Verified At", "description": "When the plan data was checked against the original PDF."}
+        source_academic_year: {"anyOf": [{"type": "string", "pattern": "^\\d{4}-\\d{4}$"}, {"type": "null"}], "title": "Source Academic Year", "description": "Academic year printed in the source, if any."}
+        confirmed_academic_year: {"anyOf": [{"type": "string", "pattern": "^\\d{4}-\\d{4}$"}, {"type": "null"}], "title": "Confirmed Academic Year", "description": "Academic year the plan is confirmed to apply to; null when not confirmed."}
+        required_subjects: {"type": "integer", "minimum": 0.0, "title": "Required Subjects", "default": 0}
+        excluded_optional_subjects: {"type": "integer", "minimum": 0.0, "title": "Excluded Optional Subjects", "default": 0}
+      additionalProperties: false
+      type: "object"
+      required: ["target_year"]
+      title: "ComparisonScope"
+      description: "What exactly was compared, so SA-72 reports stay traceable (SA-71 extension)."
+    Coverage:
+      properties:
+        matched_hours: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Matched Hours"}
+        required_hours: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Required Hours"}
+        matched_credits: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Matched Credits"}
+        required_credits: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Required Credits"}
+      additionalProperties: false
+      type: "object"
+      title: "Coverage"
+      description: "Each candidate subject's hours and credits are counted once, even if it supports several targets."
+    DocumentReference:
+      properties:
+        document_id: {"type": "integer", "title": "Document Id"}
+        document_type: {"type": "string", "enum": ["transcript", "syllabus"], "title": "Document Type"}
+        sha256: {"type": "string", "title": "Sha256"}
+      type: "object"
+      required: ["document_id", "document_type", "sha256"]
+      title: "DocumentReference"
+    EquivalenceInput:
+      properties:
+        request_id: {"type": "integer", "exclusiveMinimum": 0.0, "title": "Request Id"}
+        request_version: {"type": "integer", "minimum": 1.0, "title": "Request Version", "description": "Increases at each candidate correction."}
+        target_program_code: {"type": "string", "maxLength": 40, "minLength": 2, "title": "Target Program Code", "examples": ["IIT-ING-GI"]}
+        target_year: {"type": "integer", "maximum": 6.0, "minimum": 1.0, "title": "Target Year", "description": "Year of the official plan to cover (SA-71).", "default": 1}
+        target_track: {"anyOf": [{"type": "string", "maxLength": 80, "minLength": 1}, {"type": "null"}], "title": "Target Track", "description": "Track of the official plan; required when that year has tracks (SA-71).", "examples": ["GLID"]}
+        candidate_background: {"$ref": "#/components/schemas/CandidateBackground"}
+        subjects: {"items": {"$ref": "#/components/schemas/CandidateSubject"}, "type": "array", "maxItems": 300, "title": "Subjects"}
+      additionalProperties: false
+      type: "object"
+      required: ["request_id", "request_version", "target_program_code"]
+      title: "EquivalenceInput"
+      description: "Reviewed dossier data that SA-70 hands to SA-71. One target program per request."
+    EquivalenceResult:
+      properties:
+        request_id: {"type": "integer", "exclusiveMinimum": 0.0, "title": "Request Id"}
+        request_version: {"type": "integer", "minimum": 1.0, "title": "Request Version", "description": "Copied from the input; SA-72 flags outdated reports."}
+        target_program_code: {"type": "string", "title": "Target Program Code"}
+        method: {"type": "string", "title": "Method", "examples": ["sa71-v1"]}
+        computed_at: {"type": "string", "format": "date-time", "title": "Computed At"}
+        status: {"type": "string", "enum": ["computed", "insufficient_evidence"], "title": "Status"}
+        overall_rate: {"anyOf": [{"type": "number", "maximum": 100.0, "minimum": 0.0}, {"type": "null"}], "title": "Overall Rate", "description": "Indicative only."}
+        confidence: {"anyOf": [{"type": "string", "enum": ["low", "medium", "high"]}, {"type": "null"}], "title": "Confidence"}
+        thresholds: {"$ref": "#/components/schemas/MatchingThresholds"}
+        coverage: {"$ref": "#/components/schemas/Coverage"}
+        scope: {"anyOf": [{"$ref": "#/components/schemas/ComparisonScope"}, {"type": "null"}], "description": "Filled by SA-71 (extension agreed 12 Dec 2026)."}
+        matches: {"items": {"$ref": "#/components/schemas/SubjectMatch"}, "type": "array", "title": "Matches"}
+        missing_subjects: {"items": {"$ref": "#/components/schemas/TargetSubject"}, "type": "array", "title": "Missing Subjects"}
+        unmatched_candidate_subject_ids: {"items": {"type": "integer"}, "type": "array", "title": "Unmatched Candidate Subject Ids"}
+        warnings: {"items": {"type": "string"}, "type": "array", "title": "Warnings"}
+      additionalProperties: false
+      type: "object"
+      required: ["request_id", "request_version", "target_program_code", "method", "computed_at", "status"]
+      title: "EquivalenceResult"
+      description: "Indicative pre-analysis. SA-72 always starts its report as « à examiner »."
+    MatchEvidence:
+      properties:
+        content_similarity: {"anyOf": [{"type": "number", "maximum": 1.0, "minimum": 0.0}, {"type": "null"}], "title": "Content Similarity"}
+        hours_ratio: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Hours Ratio"}
+        credits_ratio: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Credits Ratio"}
+        passed: {"anyOf": [{"type": "boolean"}, {"type": "null"}], "title": "Passed"}
+      additionalProperties: false
+      type: "object"
+      title: "MatchEvidence"
+    MatchingThresholds:
+      properties:
+        equivalent: {"type": "number", "maximum": 1.0, "exclusiveMinimum": 0.0, "title": "Equivalent", "default": 0.75}
+        partial: {"type": "number", "maximum": 1.0, "exclusiveMinimum": 0.0, "title": "Partial", "default": 0.5}
+      additionalProperties: false
+      type: "object"
+      title: "MatchingThresholds"
+      description: "Configurable score limits. Stored with each result so old reports stay explainable."
+    ReportDecision:
+      properties:
+        outcome: {"type": "string", "enum": ["approved", "rejected"], "title": "Outcome"}
+        justification: {"type": "string", "title": "Justification"}
+        decided_at: {"type": "string", "format": "date-time", "title": "Decided At"}
+      type: "object"
+      required: ["outcome", "justification", "decided_at"]
+      title: "ReportDecision"
+    ReportDecisionCreate:
+      properties:
+        outcome: {"type": "string", "enum": ["approved", "rejected"], "title": "Outcome"}
+        justification: {"type": "string", "maxLength": 2000, "minLength": 1, "title": "Justification"}
+      additionalProperties: false
+      type: "object"
+      required: ["outcome", "justification"]
+      title: "ReportDecisionCreate"
+    ReportDetail:
+      properties:
+        id: {"type": "integer", "title": "Id"}
+        request_id: {"type": "integer", "title": "Request Id"}
+        request_version: {"type": "integer", "title": "Request Version"}
+        target_program_code: {"type": "string", "title": "Target Program Code"}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
+        created_at: {"type": "string", "format": "date-time", "title": "Created At"}
+        review_status: {"type": "string", "enum": ["pending_review", "approved", "rejected"], "title": "Review Status"}
+        stale_reason: {"anyOf": [{"type": "string", "enum": ["dossier_changed", "curriculum_changed", "comparison_changed", "newer_report"]}, {"type": "null"}], "title": "Stale Reason"}
+        comparison_status: {"type": "string", "enum": ["computed", "insufficient_evidence"], "title": "Comparison Status"}
+        input: {"$ref": "#/components/schemas/EquivalenceInput"}
+        comparison: {"$ref": "#/components/schemas/EquivalenceResult"}
+        document_references: {"items": {"$ref": "#/components/schemas/DocumentReference"}, "type": "array", "title": "Document References"}
+        decision: {"anyOf": [{"$ref": "#/components/schemas/ReportDecision"}, {"type": "null"}]}
+      type: "object"
+      required: ["id", "request_id", "request_version", "target_program_code", "target_year", "target_track", "created_at", "review_status", "stale_reason", "comparison_status", "input", "comparison", "document_references", "decision"]
+      title: "ReportDetail"
+    ReportList:
+      properties:
+        items: {"items": {"$ref": "#/components/schemas/ReportSummary"}, "type": "array", "title": "Items"}
+        total: {"type": "integer", "title": "Total"}
+      type: "object"
+      required: ["items", "total"]
+      title: "ReportList"
+    ReportSummary:
+      properties:
+        id: {"type": "integer", "title": "Id"}
+        request_id: {"type": "integer", "title": "Request Id"}
+        request_version: {"type": "integer", "title": "Request Version"}
+        target_program_code: {"type": "string", "title": "Target Program Code"}
+        target_year: {"type": "integer", "title": "Target Year"}
+        target_track: {"anyOf": [{"type": "string"}, {"type": "null"}], "title": "Target Track"}
+        created_at: {"type": "string", "format": "date-time", "title": "Created At"}
+        review_status: {"type": "string", "enum": ["pending_review", "approved", "rejected"], "title": "Review Status"}
+        stale_reason: {"anyOf": [{"type": "string", "enum": ["dossier_changed", "curriculum_changed", "comparison_changed", "newer_report"]}, {"type": "null"}], "title": "Stale Reason"}
+        comparison_status: {"type": "string", "enum": ["computed", "insufficient_evidence"], "title": "Comparison Status"}
+      type: "object"
+      required: ["id", "request_id", "request_version", "target_program_code", "target_year", "target_track", "created_at", "review_status", "stale_reason", "comparison_status"]
+      title: "ReportSummary"
+    SubjectMatch:
+      properties:
+        target_subject: {"$ref": "#/components/schemas/TargetSubject"}
+        candidate_subject_ids: {"items": {"type": "integer"}, "type": "array", "minItems": 1, "title": "Candidate Subject Ids"}
+        status: {"type": "string", "enum": ["equivalent", "partial", "insufficient_evidence"], "title": "Status"}
+        score: {"anyOf": [{"type": "number", "maximum": 1.0, "minimum": 0.0}, {"type": "null"}], "title": "Score", "description": "null when evidence is insufficient."}
+        evidence: {"$ref": "#/components/schemas/MatchEvidence"}
+        reasons: {"items": {"type": "string"}, "type": "array", "title": "Reasons", "description": "Short French sentences for the report."}
+      additionalProperties: false
+      type: "object"
+      required: ["target_subject", "candidate_subject_ids", "status"]
+      title: "SubjectMatch"
+    TargetOptions:
+      properties:
+        program_code: {"type": "string", "title": "Program Code"}
+        has_verified_plan: {"type": "boolean", "title": "Has Verified Plan"}
+        years: {"items": {"$ref": "#/components/schemas/TargetYearOptions"}, "type": "array", "title": "Years"}
+      type: "object"
+      required: ["program_code", "has_verified_plan"]
+      title: "TargetOptions"
+    TargetSubject:
+      properties:
+        code: {"type": "string", "title": "Code"}
+        name: {"type": "string", "title": "Name"}
+        semester: {"anyOf": [{"type": "integer", "maximum": 12.0, "minimum": 1.0}, {"type": "null"}], "title": "Semester"}
+        hours: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Hours"}
+        credits: {"anyOf": [{"type": "number", "minimum": 0.0}, {"type": "null"}], "title": "Credits"}
+        credit_system: {"anyOf": [{"type": "string", "enum": ["ects", "tn_lmd", "us_credit_hours", "other"]}, {"type": "null"}], "title": "Credit System"}
+      additionalProperties: false
+      type: "object"
+      required: ["code", "name"]
+      title: "TargetSubject"
+      description: "One subject of the official cycle ingénieur study plan (verified data only)."
+    TargetYearOptions:
+      properties:
+        target_year: {"type": "integer", "title": "Target Year"}
+        tracks: {"items": {"type": "string"}, "type": "array", "title": "Tracks"}
+      type: "object"
+      required: ["target_year", "tracks"]
+      title: "TargetYearOptions"
   responses:
     Conflict:
       description: Conflit avec l’état de la ressource ou avec une valeur déjà enregistrée

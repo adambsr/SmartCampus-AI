@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
+import { CandidateEquivalenceReports } from '../components/shared/CandidateEquivalenceReports'
 import { EquivalenceSubjectForm } from '../components/shared/EquivalenceSubjectForm'
+import { EquivalenceTargetFields } from '../components/shared/EquivalenceTargetFields'
 import { optionalNumber, optionalText } from '../components/shared/equivalence-form-values'
 import { LoadState } from '../components/shared/LoadState'
 import { ApiError } from '../services/api/api-error'
 import { catalogApi, type ProgramSummary } from '../services/api/catalog'
-import { equivalenceApi, type AcademicDocument, type Background, type EquivalenceDossier, type Subject } from '../services/api/equivalence'
+import { equivalenceApi, type AcademicDocument, type Background, type EquivalenceDossier, type Subject, type TargetSelection } from '../services/api/equivalence'
 
 const kinds = { transcript: 'Relevé de notes', syllabus: 'Descriptif de matière' }
 const parseStatus = {
@@ -56,15 +58,12 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : 'L’opération a échoué.'
 }
 
-function ProgramPicker({ programs, selected }: { programs: ProgramSummary[]; selected?: { code: string; name: string } }) {
-  return <label>Formation cible
-    <select name="program" required defaultValue={selected?.code ?? ''}>
-      <option value="">Choisir une formation</option>
-      {selected && !programs.some((item) => item.code === selected.code) &&
-        <option value={selected.code}>{selected.name}</option>}
-      {programs.map((item) => <option key={item.code} value={item.code}>{item.name} · {item.institution}</option>)}
-    </select>
-  </label>
+function readTarget(fields: FormData): TargetSelection {
+  return {
+    target_program_code: String(fields.get('program') || ''),
+    target_year: Number(fields.get('target_year')),
+    target_track: optionalText(fields, 'target_track'),
+  }
 }
 
 function NewDossier({ programs }: { programs: ProgramSummary[] }) {
@@ -74,12 +73,12 @@ function NewDossier({ programs }: { programs: ProgramSummary[] }) {
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const program = optionalText(new FormData(event.currentTarget), 'program')
-    if (!program) return
+    const target = readTarget(new FormData(event.currentTarget))
+    if (!target.target_program_code) return
     setBusy(true)
     setError('')
     try {
-      const { data } = await equivalenceApi.create(program)
+      const { data } = await equivalenceApi.create(target)
       navigate('/candidate/equivalences/' + data.id, { replace: true })
     } catch (error) {
       setError(message(error))
@@ -90,7 +89,7 @@ function NewDossier({ programs }: { programs: ProgramSummary[] }) {
 
   return <section className="sc-panel">
     <form className="sc-form" onSubmit={create}>
-      <ProgramPicker programs={programs} />
+      <EquivalenceTargetFields programs={programs} />
       {error && <p className="sc-error" role="alert">{error}</p>}
       <div className="sc-actions"><button className="sc-button" disabled={busy || !programs.length}>Créer le dossier</button></div>
     </form>
@@ -99,14 +98,14 @@ function NewDossier({ programs }: { programs: ProgramSummary[] }) {
 
 function DossierForm({ dossier, programs, busy, save }: {
   dossier: EquivalenceDossier; programs: ProgramSummary[]; busy: boolean;
-  save: (code: string, background: Background) => Promise<void>;
+  save: (target: TargetSelection, background: Background) => Promise<void>;
 }) {
   const background = dossier.candidate_background
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
-    const code = optionalText(fields, 'program')
-    if (code) await save(code, {
+    const target = readTarget(fields)
+    if (target.target_program_code) await save(target, {
       diploma: optionalText(fields, 'diploma'),
       specialty: optionalText(fields, 'specialty'),
       institution_name: optionalText(fields, 'institution_name'),
@@ -117,7 +116,7 @@ function DossierForm({ dossier, programs, busy, save }: {
   return <section className="sc-panel">
     <h2>Formation et parcours</h2>
     <form className="sc-form" onSubmit={submit}>
-      <ProgramPicker programs={programs} selected={{ code: dossier.target_program_code, name: dossier.target_program_name }} />
+      <EquivalenceTargetFields programs={programs} dossier={dossier} />
       <div className="sc-equivalence-fields">
         <label>Diplôme<input name="diploma" maxLength={120} defaultValue={background.diploma ?? ''} /></label>
         <label>Spécialité<input name="specialty" maxLength={200} defaultValue={background.specialty ?? ''} /></label>
@@ -264,9 +263,9 @@ function DossierEditor({ initial, programs }: { initial: EquivalenceDossier; pro
       {error && <button className="sc-button secondary" type="button" disabled={blocked}
         onClick={() => { void change('Actualisation…', () => equivalenceApi.detail(id), 'Dossier actualisé.') }}>Actualiser le dossier</button>}
     </div>
-    <DossierForm key={dossier.target_program_code + JSON.stringify(dossier.candidate_background)}
+    <DossierForm key={JSON.stringify([dossier.target_program_code, dossier.target_year, dossier.target_track, dossier.candidate_background, dossier.has_reports])}
       dossier={dossier} programs={programs} busy={blocked || editing !== null}
-      save={async (code, background) => { await change('Enregistrement…', () => equivalenceApi.update(id, version, code, background), 'Parcours enregistré.') }} />
+      save={async (target, background) => { await change('Enregistrement…', () => equivalenceApi.update(id, version, target, background), 'Parcours enregistré.') }} />
     <section className="sc-panel">
       <h2>Dépôt des relevés et descriptifs</h2>
       <p className="sc-hint">PDF ou DOCX, 10 Mio par pièce. Vous pouvez également saisir les matières à la main.</p>
@@ -334,6 +333,8 @@ function DossierEditor({ initial, programs }: { initial: EquivalenceDossier; pro
         disabled={blocked || editing !== null || staleSources || !dossier.subjects.length || reviewedVersion !== version}
         onClick={() => { void change('Confirmation…', () => equivalenceApi.confirm(id, version), 'Données relues et confirmées.') }}>Confirmer les données relues</button></div>
     </section>}
+    <CandidateEquivalenceReports dossier={dossier} busy={blocked || editing !== null}
+      onGenerated={() => setDossier((current) => ({ ...current, has_reports: true }))} />
   </>
 }
 

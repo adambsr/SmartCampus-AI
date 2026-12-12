@@ -101,7 +101,7 @@ def local_api(monkeypatch):
                 db.execute("INSERT INTO institution (code, name) VALUES ('IIT', 'IIT'), ('ISB', 'ISB')")
                 db.execute("""INSERT INTO program (institution_id, code, name, level)
                               SELECT id, code, name, 'licence'::program_level FROM institution""")
-                yield SimpleNamespace(app=app, client=client, db=db, settings=settings)
+                yield SimpleNamespace(app=app, client=client, db=db, settings=settings, connect=connection)
         finally:
             engine.dispose()
             control.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

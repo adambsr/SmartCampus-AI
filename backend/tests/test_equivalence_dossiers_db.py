@@ -14,9 +14,9 @@ def test_equivalence_lifecycle(local_api, tmp_path):
     from alembic.config import Config
 
     root = Path(__file__).resolve().parents[2]
-    command.upgrade(Config(str(root / "database/alembic.ini")), "0012_equivalence_dossier")
+    command.upgrade(Config(str(root / "database/alembic.ini")), "0018_equivalence_report")
     db, client = local_api.db, local_api.client
-    assert db.execute("SELECT version_num FROM alembic_version").fetchone()["version_num"] == "0012_equivalence_dossier"
+    assert db.execute("SELECT version_num FROM alembic_version").fetchone()["version_num"] == "0018_equivalence_report"
     db.execute("""INSERT INTO program (institution_id, code, name, level)
                   SELECT id, 'SA70-ENG', 'Génie Test', 'ingenieur' FROM institution WHERE code = 'IIT'""")
     local_api.app.dependency_overrides[get_settings] = lambda: local_api.settings.model_copy(update={

@@ -96,6 +96,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sc-equivalence-fieldset{min-width:0;border:1px solid var(--sc-border);border-radius:9px;padding:12px}
 .sc-equivalence-sources li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
 .sc-equivalence-excerpt{white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-equivalence-report>h3{margin:16px 0 4px}
+.sc-equivalence-report>details{border-top:1px solid #e1e3ef;margin-top:10px;padding-top:10px}
+.sc-equivalence-report summary{cursor:pointer}
 @media(max-width:600px){
   .sc-equivalence-fields{grid-template-columns:1fr}
   .sc-equivalence-page .sc-panel{padding:16px}

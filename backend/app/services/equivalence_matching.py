@@ -40,7 +40,7 @@ from app.schemas.equivalence import (
     SubjectMatch,
     TargetSubject,
 )
-from app.services.study_plans import get_verified_plan
+from app.services.study_plans import get_verified_plan, years_and_tracks
 
 METHOD = "sa71-v1"
 # A candidate supports a target when their similarity reaches SUPPORT_MIN; it may support
@@ -171,18 +171,9 @@ class _Target:
     match: SubjectMatch | None = None
 
 
-def _years_and_tracks(plan: dict[str, Any]) -> dict[int, set[str]]:
-    years: dict[int, set[str]] = {}
-    for s in plan["subjects"]:
-        years.setdefault(s["year_level"], set())
-        if s["track"]:
-            years[s["year_level"]].add(s["track"])
-    return years
-
-
 def _scope_problem(plan: dict[str, Any], year: int, track: str | None) -> str | None:
     """Reason why the requested scope cannot be compared, or None when it is valid."""
-    years = _years_and_tracks(plan)
+    years = years_and_tracks(plan)
     if year not in years:
         return f"Le plan officiel n'a pas d'année {year} : comparaison impossible."
     tracks = sorted(years[year])
