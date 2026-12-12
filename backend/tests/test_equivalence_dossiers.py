@@ -165,7 +165,7 @@ def api(monkeypatch, tmp_path):
 
     sessions = {}
 
-    def fake_account(_db, *, token, settings):
+    def fake_account(_db, *, token, settings, lock=False):
         user_id, session_id = decode_access_token(token, settings)
         return {"id": user_id, "role": sessions[session_id]}
 
@@ -253,9 +253,9 @@ def test_foreign_sources_and_docx_page_references_are_rejected():
 
 def test_handoff_requires_confirmed_current_version(monkeypatch):
     row = {"id": 2, "request_version": 3, "confirmed_version": None, "target_program_code": "IIT-ING-GI",
-           "candidate_background": {"country": "TN"}}
+           "candidate_background": {"country": "TN"}, "target_year": 3, "target_track": "GLID"}
     subject = {"subject_id": 7, "name": "Algèbre", "origin": "manual", "evidence": []}
-    monkeypatch.setattr(service, "_owned", lambda _db, candidate_id, request_id, **_: row)
+    monkeypatch.setattr(service, "get_owned_dossier", lambda _db, candidate_id, request_id, **_: row)
     monkeypatch.setattr(service, "_subject_rows", lambda _db, request_id: [subject])
     with pytest.raises(AppError, match="Confirmez"):
         service.get_confirmed_equivalence_input(None, candidate_id=1, request_id=2)
@@ -263,6 +263,7 @@ def test_handoff_requires_confirmed_current_version(monkeypatch):
     input_data = service.get_confirmed_equivalence_input(None, candidate_id=1, request_id=2)
     assert isinstance(input_data, EquivalenceInput)
     assert input_data.request_version == 3 and input_data.subjects[0].subject_id == 7
+    assert (input_data.target_year, input_data.target_track) == (3, "GLID")
     assert input_data.subjects[0].sources == []
 
 
@@ -270,10 +271,29 @@ def test_generated_and_documented_openapi_equivalence_routes_agree():
     root = Path(__file__).resolve().parents[2]
     documented = yaml.safe_load((root / "docs/Sprint 1/SA-5_OpenAPI.yaml").read_text(encoding="utf-8"))
     live = create_app().openapi()
-    private_paths = {path: methods for path, methods in live["paths"].items() if path.startswith(URL)}
-    assert len(private_paths) == 10
+    private_paths = {path: methods for path, methods in live["paths"].items()
+                     if path.startswith((URL, "/api/v1/admin/equivalence-reports"))}
+    assert len(private_paths) == 16
+    verified_refs = set()
+
+    def verify_refs(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "$ref" and item not in verified_refs:
+                    verified_refs.add(item)
+                    resolved = documented
+                    for part in item.removeprefix("#/").split("/"):
+                        resolved = resolved[part]
+                    verify_refs(resolved)
+                elif key != "$ref":
+                    verify_refs(item)
+        elif isinstance(value, list):
+            for item in value:
+                verify_refs(item)
+
     for path, methods in private_paths.items():
         entry = documented["paths"][path.removeprefix("/api/v1")]
+        verify_refs(entry)
         assert entry.keys() == methods.keys()
         for method, operation in methods.items():
             public = entry[method]
@@ -281,3 +301,34 @@ def test_generated_and_documented_openapi_equivalence_routes_agree():
             assert public["responses"].keys() == operation["responses"].keys()
             assert public.get("parameters") == operation.get("parameters")
             assert public.get("requestBody") == operation.get("requestBody")
+
+
+def test_report_roles_owner_scope_and_private_response(api, monkeypatch):
+    from app.services import equivalence_reports
+
+    client, bearer, _ = api
+    owner = bearer(1, "candidate")
+    other = bearer(2, "candidate")
+    admin = bearer(3, "admin")
+    interviewer = bearer(4, "interviewer")
+    base = URL + "/10/reports"
+    review = "/api/v1/admin/equivalence-reports/5/decision"
+    data = {"outcome": "approved", "justification": "Les éléments ont été vérifiés."}
+
+    assert client.post(base + "?expected_version=1").status_code == 401
+    assert client.post(base + "?expected_version=1", headers=interviewer).status_code == 403
+    assert client.post(base + "?expected_version=1", headers=other).status_code == 404
+    assert client.get(base, headers=other).status_code == 404
+    for denied in (owner, interviewer):
+        assert client.post(review, headers=denied, json=data).status_code == 403
+    assert client.post(review, headers=admin, json={**data, "justification": " \t "}).status_code == 422
+    assert client.post(review, headers=admin, json={**data, "outcome": "pending_review"}).status_code == 422
+    assert client.post(review, headers=admin, json={**data, "reviewer_id": 123}).status_code == 422
+
+    monkeypatch.setattr(equivalence_reports, "target_options", lambda db, code: {
+        "program_code": code, "has_verified_plan": False, "years": [],
+    })
+    response = client.get(URL + "/target-options?program_code=IIT-ING-GI", headers=owner)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.json()["years"] == []

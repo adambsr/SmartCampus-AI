@@ -10,6 +10,7 @@ import GuestChatPage from './pages/GuestChatPage'
 import StaffDashboardPage from './pages/StaffDashboardPage'
 import StaffDossierPage from './pages/StaffDossierPage'
 import AdminUsersPage from './pages/AdminUsersPage'
+import AdminEquivalenceReportsPage from './pages/AdminEquivalenceReportsPage'
 import { AuthProvider } from './components/shared/AuthProvider'
 import { useAuth } from './components/shared/AuthContext'
 
@@ -44,6 +45,8 @@ function App() {
           <Route path="/staff/dossiers" element={<ProtectedRoute role="dossier"><StaffDossierPage /></ProtectedRoute>} />
           <Route path="/staff/dossiers/:id" element={<ProtectedRoute role="dossier"><StaffDossierPage /></ProtectedRoute>} />
           <Route path="/staff/users" element={<ProtectedRoute role="admin"><AdminUsersPage /></ProtectedRoute>} />
+          <Route path="/staff/equivalences" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
+          <Route path="/staff/equivalences/:reportId" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

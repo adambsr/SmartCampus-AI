@@ -1,6 +1,6 @@
 from typing import Any
 
-from fastapi import Depends
+from fastapi import Depends, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Connection
 
@@ -14,6 +14,10 @@ account_bearer = HTTPBearer(
     scheme_name="accountBearer",
     description="A 15-minute account access JWT; visitor JWTs are not accepted.",
 )
+
+
+def private_response(response: Response) -> None:
+    response.headers["Cache-Control"] = "private, no-store"
 
 
 def authenticate_account(
