@@ -77,19 +77,54 @@ def local_catalogue(monkeypatch):
 
 def test_real_import_idempotence_and_foreign_keys(local_catalogue):
     conn, loaded, _, _ = local_catalogue
+    schema = conn.execute("SELECT current_schema() AS name").fetchone()["name"]
     before = enrich.read_snapshot(conn)
-    dry = enrich.run_database(conn, loaded, dry_run=True, target_sha256=TARGET)
+    settings_checked = []
+
+    def check_transaction_settings(report):
+        if report["outcome"] == "review_ready":
+            settings = conn.execute("""SELECT current_schema() AS name,
+                current_setting('transaction_read_only') AS read_only""").fetchone()
+            assert settings == {"name": schema, "read_only": "on" if report["mode"] == "dry_run" else "off"}
+            settings_checked.append(report["mode"])
+
+    def set_session_schema(name):
+        conn.execute("SELECT set_config('search_path', %s, false)", (name,))
+
+    # No startup-option dependency: the importer must override this wrong schema
+    # within its transaction and restore the caller's session after it finishes.
+    set_session_schema("pg_catalog")
+    dry = enrich.run_database(conn, loaded, dry_run=True, target_sha256=TARGET, emit=check_transaction_settings)
+    assert conn.execute("SHOW search_path").fetchone()["search_path"] == "pg_catalog"
+    set_session_schema(schema)
     assert dry["outcome"] == "dry_run" and enrich.read_snapshot(conn) == before
-    result = enrich.run_database(conn, loaded, dry_run=False, target_sha256=TARGET, approval=approval(loaded, before))
+    set_session_schema("pg_catalog")
+    result = enrich.run_database(conn, loaded, dry_run=False, target_sha256=TARGET,
+                                 approval=approval(loaded, before), emit=check_transaction_settings)
+    assert conn.execute("SHOW search_path").fetchone()["search_path"] == "pg_catalog"
+    set_session_schema(schema)
     assert result["outcome"] == "committed" and result["updated_programmes"] == 22, result
     after = enrich.read_snapshot(conn)
+    descriptive_changes = 0
+    changed_timestamps = 0
+    for old, new in zip(before["programs"], after["programs"], strict=True):
+        assert {k: v for k, v in old.items() if k not in enrich.FIELDS | {"updated_at"}} == {
+            k: v for k, v in new.items() if k not in enrich.FIELDS | {"updated_at"}}
+        descriptive_changes += sum(old[field] != new[field] for field in enrich.FIELDS)
+        changed_timestamps += old["updated_at"] != new["updated_at"]
+    assert descriptive_changes == 64 and changed_timestamps == 22
     for key in enrich.TABLES:
         if key != "programs":
             assert after[key] == before[key]
     assert {r["program_id"] for r in conn.execute("SELECT program_id FROM preserved_business_reference")} == {2}
-    again = enrich.run_database(conn, loaded, dry_run=False, target_sha256=TARGET, approval=approval(loaded, after))
+    set_session_schema("pg_catalog")
+    again = enrich.run_database(conn, loaded, dry_run=False, target_sha256=TARGET,
+                                approval=approval(loaded, after), emit=check_transaction_settings)
+    assert conn.execute("SHOW search_path").fetchone()["search_path"] == "pg_catalog"
+    set_session_schema(schema)
     assert again["outcome"] == "committed" and again["updated_programmes"] == 0
     assert enrich.read_snapshot(conn) == after
+    assert settings_checked == ["dry_run", "apply", "apply"]
 
 
 def test_real_middle_failure_rolls_back(local_catalogue):

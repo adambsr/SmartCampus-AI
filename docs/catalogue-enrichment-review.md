@@ -1,6 +1,8 @@
 # Catalogue enrichment field review
 
-This is the exact reviewed descriptive patch against the supplied Neon export. All changes remain unapplied. Generated from the portable manifest; the importer verifies literal source values and fingerprints.
+This is the exact reviewed descriptive patch against the supplied pre-import Neon export. The **22-programme, 64-field descriptive patch was applied and verified on 12 December 2026 at 22:07:12 WAT (21:07:12 UTC)**. The before/after values below remain the original approved comparison; the portable manifest and its baseline are unchanged. See the [deployment and verification record](catalogue-enrichment-deployment.md).
+
+The nine excluded programmes and all admission, academic-year, programme-reconciliation and tariff proposals below remain unchanged or review-only. Successful deployment of descriptive information does not confirm those held academic claims.
 
 Dataset SHA-256: `2a02c4203a955c4372353a9064043680c1ed50b40b4b70ba081c73ac38562074`
 
@@ -8,7 +10,7 @@ Baseline export: `2026-12-12T18:53:21.794987+00:00`; revision `0016_grounded_mes
 
 ## Inventory and field comparison
 
-| Field | Export | Proposed |
+| Field | Pre-import export | Applied outcome |
 |---|---|---|
 | description | 31 NULL | 22 descriptions with an undated-source caveat |
 | key_modules | 31 NULL | 21 nonempty indicative arrays |
@@ -19,7 +21,7 @@ Baseline export: `2026-12-12T18:53:21.794987+00:00`; revision `0016_grounded_mes
 | language / labels / names / levels / active flags / IDs | historical values | unchanged |
 | admissions / backgrounds / specializations / fees / pathways / campaigns | snapshot values | unchanged |
 
-## Exact proposed changes
+## Exact applied descriptive changes
 
 ### IIT-PREPA (ID 1)
 
