@@ -1,0 +1,44 @@
+[
+  {
+    "reason": "IIT-MAST : page avec texte de démonstration ; ne pas publier comme formation ouverte",
+    "record": {
+      "institution": "IIT",
+      "existing_program_code": "IIT-MAST",
+      "programme": "Mastère Industries 4.0",
+      "source_url": "https://iit.tn/mastere/",
+      "description_fr": "Formation aux technologies numériques de l’usine du futur.",
+      "modules_indicatifs": [
+        "IoT",
+        "systèmes cyber-physiques",
+        "réalité augmentée/virtuelle",
+        "cloud",
+        "Big Data"
+      ],
+      "debouches_indicatifs": [],
+      "academic_year": null,
+      "admission": "Licence",
+      "notes": "Titre réellement présent, mais texte de démonstration sur la même page; existence de la page confirmée, ouverture de la formation non confirmée.",
+      "review_required": true
+    }
+  },
+  {
+    "programme": "Télécommunications IIT",
+    "source_url": "https://iit.tn/filieres-ingenieur/",
+    "reason": "Intitulé dans liste générale ; pas de fiche/barème validé"
+  },
+  {
+    "programme": "Master Business Law EN",
+    "source_url": "https://isb.tn/master-in-business-law-english/",
+    "reason": "Page inaccessible"
+  },
+  {
+    "programme": "Audit interne ISB",
+    "source_url": "https://isb.tn/program/",
+    "reason": "Intitulé de menu seulement"
+  },
+  {
+    "programme": "Marketing des produits et services de santé ISB",
+    "source_url": "https://isb.tn/program/",
+    "reason": "Intitulé de menu seulement"
+  }
+]
