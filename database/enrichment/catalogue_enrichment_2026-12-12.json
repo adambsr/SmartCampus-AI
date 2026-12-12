@@ -1,0 +1,1926 @@
+{
+  "format_version": 1,
+  "sources": {
+    "neon": {
+      "path": "sources/catalogue_neon_2026-12-12.json",
+      "sha256": "d451d9d32fbff09abbf956a19c235d1a23131a80276a32cf4d1672755b8224bb",
+      "size_bytes": 71193
+    },
+    "discoveries": {
+      "path": "sources/decouvertes_a_valider.json",
+      "sha256": "5253f14a2dee89e88e49a0ac22d9a424a795ffdbd87dc7928fb813286093a24f",
+      "size_bytes": 1496
+    },
+    "fees": {
+      "path": "sources/frais_IIT_2026-2027.json",
+      "sha256": "b65f574e0cb936d7176aec47895ca1cfe4277d4f30df44c1a5c9ac426e984676",
+      "size_bytes": 131500
+    },
+    "passages": {
+      "path": "sources/passages_prepares.jsonl",
+      "sha256": "4ddfaf12df8054459c4242d80a76d50cb1d96d280d4fe7afcb381f6bb9f69f8d",
+      "size_bytes": 150220
+    },
+    "web": {
+      "path": "sources/programme_enrichissements_web.json",
+      "sha256": "50ed5eee5ee670969c1ec4792bd56306a6c90536659883ed189375c611ec2c47",
+      "size_bytes": 24678
+    }
+  },
+  "baseline_source": "neon",
+  "web_source": "web",
+  "caveat": "Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+  "changes": [
+    {
+      "program_code": "IIT-PREPA",
+      "expected_id": 1,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Préparation scientifique aux études d’ingénieur. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-PREPA",
+            "source_url": "https://iit.tn/prepa/",
+            "passage_ids": [
+              "SC-V3-001"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Analyse",
+            "algèbre",
+            "physique",
+            "chimie",
+            "informatique",
+            "langues"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-PREPA",
+            "source_url": "https://iit.tn/prepa/",
+            "passage_ids": [
+              "SC-V3-001"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://iit.tn/filieres-ingenieur/cycle-preparatoire/",
+          "after": "https://iit.tn/prepa/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-PREPA",
+            "source_url": "https://iit.tn/prepa/",
+            "passage_ids": [
+              "SC-V3-001"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-ING-GI",
+      "expected_id": 2,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Formation à la conception de systèmes logiciels, aux infrastructures numériques et à l’exploitation des données. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GI",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+            "passage_ids": [
+              "SC-V3-002"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Génie logiciel",
+            "architecture applicative",
+            "bases de données",
+            "réseaux",
+            "cybersécurité",
+            "intelligence artificielle"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GI",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+            "passage_ids": [
+              "SC-V3-002"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Développement logiciel",
+            "architecture logicielle",
+            "analyse de données",
+            "DevOps",
+            "cybersécurité"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GI",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+            "passage_ids": [
+              "SC-V3-002"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://iit.tn/filieres-ingenieur/genie-informatique/",
+          "after": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GI",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+            "passage_ids": [
+              "SC-V3-002"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-ING-GC",
+      "expected_id": 3,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Conception, réalisation, entretien et gestion des infrastructures, avec une orientation vers la durabilité. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GC",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
+            "passage_ids": [
+              "SC-V3-003"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Structures",
+            "hydraulique",
+            "BIM",
+            "SIG",
+            "matériaux",
+            "géotechnique"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GC",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
+            "passage_ids": [
+              "SC-V3-003"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Gestion de chantier",
+            "ingénierie structurelle",
+            "génie environnemental"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GC",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
+            "passage_ids": [
+              "SC-V3-003"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-ING-GIND",
+      "expected_id": 4,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Organisation et optimisation de la production, de la maintenance et des flux logistiques. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GIND",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel/",
+            "passage_ids": [
+              "SC-V3-004"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Gestion de production",
+            "maintenance",
+            "logistique"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GIND",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel/",
+            "passage_ids": [
+              "SC-V3-004"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Industrie",
+            "conseil",
+            "transport",
+            "recherche et développement"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GIND",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel/",
+            "passage_ids": [
+              "SC-V3-004"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-ING-GM",
+      "expected_id": 5,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Conception et optimisation des systèmes mécaniques durant le cycle de vie des produits. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GM",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique/",
+            "passage_ids": [
+              "SC-V3-005"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Modélisation",
+            "fabrication",
+            "matériaux",
+            "mécatronique"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GM",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique/",
+            "passage_ids": [
+              "SC-V3-005"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Maintenance",
+            "production",
+            "bureau d’études",
+            "R&D",
+            "construction métallique",
+            "énergétique"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GM",
+            "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique/",
+            "passage_ids": [
+              "SC-V3-005"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-ING-GP",
+      "expected_id": 6,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Ingénierie des transformations de matière et d’énergie, intégrant calcul et simulation. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GP",
+            "source_url": "https://iit.tn/genie-des-procedes/",
+            "passage_ids": [
+              "SC-V3-006"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Phénomènes de transfert",
+            "opérations unitaires",
+            "simulation"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GP",
+            "source_url": "https://iit.tn/genie-des-procedes/",
+            "passage_ids": [
+              "SC-V3-006"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Fabrication",
+            "méthodes",
+            "QHSE",
+            "gestion de projets",
+            "R&D"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GP",
+            "source_url": "https://iit.tn/genie-des-procedes/",
+            "passage_ids": [
+              "SC-V3-006"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://iit.tn/filieres-ingenieur/genie-des-procedes/",
+          "after": "https://iit.tn/genie-des-procedes/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-ING-GP",
+            "source_url": "https://iit.tn/genie-des-procedes/",
+            "passage_ids": [
+              "SC-V3-006"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-GLSI",
+      "expected_id": 7,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Développement et déploiement de logiciels modernes. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-GLSI",
+            "source_url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-007"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "POO",
+            "développement web/mobile",
+            "tests",
+            "bases de données",
+            "cloud",
+            "DevOps",
+            "BI"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-GLSI",
+            "source_url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-007"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Développement full-stack",
+            "développement mobile",
+            "DevOps",
+            "analyse fonctionnelle",
+            "gestion de projets"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-GLSI",
+            "source_url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-007"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-RC",
+      "expected_id": 8,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Conception, administration et protection des infrastructures informatiques. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-RC",
+            "source_url": "https://iit.tn/reseaux-et-cybersecurite/",
+            "passage_ids": [
+              "SC-V3-008"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Réseaux",
+            "systèmes",
+            "audit de sécurité",
+            "cloud",
+            "DevSecOps",
+            "sécurité IoT"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-RC",
+            "source_url": "https://iit.tn/reseaux-et-cybersecurite/",
+            "passage_ids": [
+              "SC-V3-008"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Administration systèmes et réseaux",
+            "analyse de cybersécurité",
+            "audit",
+            "sécurité cloud"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-RC",
+            "source_url": "https://iit.tn/reseaux-et-cybersecurite/",
+            "passage_ids": [
+              "SC-V3-008"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-IOT",
+      "expected_id": 9,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Conception de dispositifs connectés et de systèmes embarqués. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-IOT",
+            "source_url": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
+            "passage_ids": [
+              "SC-V3-009"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Électronique",
+            "traitement du signal",
+            "RTOS",
+            "réseaux industriels",
+            "SoC",
+            "sécurité IoT",
+            "IA embarquée"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-IOT",
+            "source_url": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
+            "passage_ids": [
+              "SC-V3-009"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Développement firmware",
+            "ingénierie IoT",
+            "automatisation",
+            "Edge AI"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-IOT",
+            "source_url": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
+            "passage_ids": [
+              "SC-V3-009"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-BD",
+      "expected_id": 10,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "La page décrit un parcours Big Data et IA consacré à la valorisation des données. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-BD",
+            "source_url": "https://iit.tn/big-data-et-analyse-de-donnees/",
+            "passage_ids": [
+              "SC-V3-010"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Python",
+            "data engineering",
+            "apprentissage automatique",
+            "deep learning",
+            "vision",
+            "BI",
+            "MLOps"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-BD",
+            "source_url": "https://iit.tn/big-data-et-analyse-de-donnees/",
+            "passage_ids": [
+              "SC-V3-010"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Data analyst",
+            "data scientist",
+            "data engineer",
+            "ingénierie IA"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-BD",
+            "source_url": "https://iit.tn/big-data-et-analyse-de-donnees/",
+            "passage_ids": [
+              "SC-V3-010"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-SEER",
+      "expected_id": 11,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Conception des réseaux électriques intelligents et intégration des énergies renouvelables. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-SEER",
+            "source_url": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
+            "passage_ids": [
+              "SC-V3-011"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Smart grids",
+            "photovoltaïque",
+            "éolien",
+            "stockage",
+            "automates",
+            "SCADA",
+            "IoT",
+            "IA appliquée à l’énergie"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-SEER",
+            "source_url": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
+            "passage_ids": [
+              "SC-V3-011"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-MECA",
+      "expected_id": 12,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Association de mécanique, électronique, informatique industrielle et IA pour les systèmes intelligents. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-MECA",
+            "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-012"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan. Full official page retrieved during plan review; earlier retrieval limitation resolved."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Mécanique",
+            "électronique",
+            "programmation industrielle",
+            "IA"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-MECA",
+            "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-012"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan. Full official page retrieved during plan review; earlier retrieval limitation resolved."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Robotique",
+            "industrie automobile",
+            "aéronautique",
+            "énergie"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-MECA",
+            "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
+            "passage_ids": [
+              "SC-V3-012"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan. Full official page retrieved during plan review; earlier retrieval limitation resolved."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "IIT-LIC-MSI",
+      "expected_id": 13,
+      "institution_code": "IIT",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Gestion et amélioration des systèmes industriels. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-MSI",
+            "source_url": "https://iit.tn/licences/licence-en-management-des-systemes-industriels/",
+            "passage_ids": [
+              "SC-V3-013"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Lean manufacturing",
+            "management de projet",
+            "qualité et sécurité",
+            "chaîne logistique",
+            "maintenance"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "IIT-LIC-MSI",
+            "source_url": "https://iit.tn/licences/licence-en-management-des-systemes-industriels/",
+            "passage_ids": [
+              "SC-V3-013"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-LN-DA",
+      "expected_id": 17,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Formation juridique centrée sur les besoins des entreprises. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-DA",
+            "source_url": "https://isb.tn/droit-des-affaires-2/",
+            "passage_ids": [
+              "SC-V3-016"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Droit commercial",
+            "fiscalité",
+            "droit des sociétés",
+            "droit bancaire"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-DA",
+            "source_url": "https://isb.tn/droit-des-affaires-2/",
+            "passage_ids": [
+              "SC-V3-016"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://isb.tn/droit-des-affaires/",
+          "after": "https://isb.tn/droit-des-affaires-2/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-DA",
+            "source_url": "https://isb.tn/droit-des-affaires-2/",
+            "passage_ids": [
+              "SC-V3-016"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-LN-BE",
+      "expected_id": 18,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Analyse économique et stratégie de l’entreprise. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-BE",
+            "source_url": "https://isb.tn/business-economics-2/",
+            "passage_ids": [
+              "SC-V3-017"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Micro/macroéconomie",
+            "statistiques",
+            "économétrie",
+            "économie internationale",
+            "stratégie"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-BE",
+            "source_url": "https://isb.tn/business-economics-2/",
+            "passage_ids": [
+              "SC-V3-017"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://isb.tn/business-economics/",
+          "after": "https://isb.tn/business-economics-2/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LN-BE",
+            "source_url": "https://isb.tn/business-economics-2/",
+            "passage_ids": [
+              "SC-V3-017"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-LBA",
+      "expected_id": 25,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Formation anglophone généraliste en gestion, finance et stratégie. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LBA",
+            "source_url": "https://isb.tn/program-lba/",
+            "passage_ids": [
+              "SC-V3-023"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Comptabilité",
+            "finance",
+            "marketing",
+            "systèmes d’information",
+            "gestion de projet",
+            "entrepreneuriat"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LBA",
+            "source_url": "https://isb.tn/program-lba/",
+            "passage_ids": [
+              "SC-V3-023"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Gestion",
+            "conseil",
+            "opérations",
+            "entrepreneuriat"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LBA",
+            "source_url": "https://isb.tn/program-lba/",
+            "passage_ids": [
+              "SC-V3-023"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://isb.tn/programme-lba/",
+          "after": "https://isb.tn/program-lba/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-LBA",
+            "source_url": "https://isb.tn/program-lba/",
+            "passage_ids": [
+              "SC-V3-023"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MP-DM",
+      "expected_id": 26,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Formation aux outils et stratégies du marketing numérique. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-DM",
+            "source_url": "https://isb.tn/mmd/",
+            "passage_ids": [
+              "SC-V3-026"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "CRM",
+            "référencement",
+            "web analytics",
+            "marketing automation",
+            "UX/UI",
+            "e-commerce",
+            "data mining"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-DM",
+            "source_url": "https://isb.tn/mmd/",
+            "passage_ids": [
+              "SC-V3-026"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Stratégie digitale",
+            "CRM",
+            "SEO/SEA",
+            "e-commerce",
+            "social media"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-DM",
+            "source_url": "https://isb.tn/mmd/",
+            "passage_ids": [
+              "SC-V3-026"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "source_url": {
+          "before": "https://isb.tn/digital-marketing/",
+          "after": "https://isb.tn/mmd/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-DM",
+            "source_url": "https://isb.tn/mmd/",
+            "passage_ids": [
+              "SC-V3-026"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MP-FEIF",
+      "expected_id": 27,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Finance d’entreprise, évaluation et ingénierie financière. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-FEIF",
+            "source_url": "https://isb.tn/program-minf/",
+            "passage_ids": [
+              "SC-V3-027"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan. Generic parent description only; finance digitale option and cohort remain deferred."
+          }
+        },
+        "source_url": {
+          "before": "https://isb.tn/finance-dentreprise-et-ingenierie-financiere/",
+          "after": "https://isb.tn/program-minf/",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-FEIF",
+            "source_url": "https://isb.tn/program-minf/",
+            "passage_ids": [
+              "SC-V3-027"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan. Generic parent description only; finance digitale option and cohort remain deferred."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MP-FI",
+      "expected_id": 28,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Techniques financières conformes aux principes de finance islamique. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-FI",
+            "source_url": "https://isb.tn/finance-islamique/",
+            "passage_ids": [
+              "SC-V3-028"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Gouvernance",
+            "normes comptables islamiques",
+            "contrats",
+            "audit",
+            "gestion des risques"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-FI",
+            "source_url": "https://isb.tn/finance-islamique/",
+            "passage_ids": [
+              "SC-V3-028"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MP-MDRC",
+      "expected_id": 29,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Gestion des canaux de distribution et de la relation commerciale. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-MDRC",
+            "source_url": "https://isb.tn/marketing-distribution-et-relation-client/",
+            "passage_ids": [
+              "SC-V3-029"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Merchandising",
+            "marketing stratégique",
+            "CRM",
+            "négociation",
+            "marketing multicanal"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-MDRC",
+            "source_url": "https://isb.tn/marketing-distribution-et-relation-client/",
+            "passage_ids": [
+              "SC-V3-029"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MP-MMPA",
+      "expected_id": 30,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Gestion et commercialisation des produits alimentaires, intégrant transformation numérique et export. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-MMPA",
+            "source_url": "https://isb.tn/management-et-marketing-des-produits-agroalimentaires/",
+            "passage_ids": [
+              "SC-V3-030"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Marketing agroalimentaire",
+            "ERP/CRM",
+            "études de marché",
+            "emballage",
+            "étiquetage",
+            "gestion de projet"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MP-MMPA",
+            "source_url": "https://isb.tn/management-et-marketing-des-produits-agroalimentaires/",
+            "passage_ids": [
+              "SC-V3-030"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    },
+    {
+      "program_code": "ISB-MBA",
+      "expected_id": 31,
+      "institution_code": "ISB",
+      "fields": {
+        "description": {
+          "before": null,
+          "after": "Formation de management axée sur la stratégie, la prise de décision et l’usage professionnel de l’IA. Informations descriptives issues du site officiel, relevées le 12/12/2026, sans année universitaire confirmée. Modules et débouchés indicatifs et non exhaustifs ; ouverture de la cohorte à confirmer.",
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MBA",
+            "source_url": "https://isb.tn/program-mba/",
+            "passage_ids": [
+              "SC-V3-031"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "key_modules": {
+          "before": null,
+          "after": [
+            "Finance",
+            "supply chain",
+            "systèmes d’information",
+            "stratégie",
+            "gestion de projet",
+            "leadership",
+            "BI",
+            "stage"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MBA",
+            "source_url": "https://isb.tn/program-mba/",
+            "passage_ids": [
+              "SC-V3-031"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        },
+        "career_outcomes": {
+          "before": null,
+          "after": [
+            "Direction",
+            "gestion financière",
+            "RH",
+            "systèmes d’information"
+          ],
+          "evidence": {
+            "classification": "official_undated",
+            "source": "web",
+            "record_code": "ISB-MBA",
+            "source_url": "https://isb.tn/program-mba/",
+            "passage_ids": [
+              "SC-V3-031"
+            ],
+            "note": "Descriptive enrichment only; no confirmed cohort. Source arrays are indicative, not a study plan."
+          }
+        }
+      }
+    }
+  ],
+  "review_only": {
+    "held_programmes": [
+      {
+        "program_code": "IIT-ARCH",
+        "expected_id": 15,
+        "reason": "No verified descriptive enrichment; existing duration inferred from fee years."
+      },
+      {
+        "program_code": "IIT-MAST",
+        "expected_id": 14,
+        "reason": "Demonstration text; availability unconfirmed."
+      },
+      {
+        "program_code": "ISB-LN-COMPTA",
+        "expected_id": 22,
+        "reason": "Common management parent/specialization structure unresolved."
+      },
+      {
+        "program_code": "ISB-LN-DROIT",
+        "expected_id": 16,
+        "reason": "Droit prive mapping to generic Droit is unconfirmed."
+      },
+      {
+        "program_code": "ISB-LN-ETL",
+        "expected_id": 20,
+        "reason": "Possible overlap with TL; copied Business Economics content."
+      },
+      {
+        "program_code": "ISB-LN-FIN",
+        "expected_id": 23,
+        "reason": "Common management parent/specialization structure unresolved."
+      },
+      {
+        "program_code": "ISB-LN-IEF",
+        "expected_id": 19,
+        "reason": "No new programme-specific descriptive evidence."
+      },
+      {
+        "program_code": "ISB-LN-RH",
+        "expected_id": 24,
+        "reason": "Common management parent/specialization structure unresolved."
+      },
+      {
+        "program_code": "ISB-LN-TL",
+        "expected_id": 21,
+        "reason": "Possible overlap with ETL; copied Business Economics content."
+      }
+    ],
+    "academic_claims": [
+      {
+        "program_code": "IIT-PREPA",
+        "source_url": "https://iit.tn/prepa/",
+        "claims": {
+          "duration_years": 2
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-ING-GI",
+        "source_url": "https://iit.tn/filieres-ingenieur/genie-informatique-2/",
+        "claims": {
+          "specializations": [
+            "GLID – Génie Logiciel et Informatique Décisionnelle",
+            "ARSI – Administration Réseau et Sécurité Informatique",
+            "SDIA – Science des Données et Intelligence Artificielle"
+          ]
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-ING-GC",
+        "source_url": "https://iit.tn/filieres-ingenieur/genie-civil/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-ING-GIND",
+        "source_url": "https://iit.tn/filieres-ingenieur/genie-industriel/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-ING-GM",
+        "source_url": "https://iit.tn/filieres-ingenieur/genie-mecanique/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-ING-GP",
+        "source_url": "https://iit.tn/genie-des-procedes/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-GLSI",
+        "source_url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-RC",
+        "source_url": "https://iit.tn/reseaux-et-cybersecurite/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-IOT",
+        "source_url": "https://iit.tn/systemes-embarques-internet-des-objets-iot/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-BD",
+        "source_url": "https://iit.tn/big-data-et-analyse-de-donnees/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-SEER",
+        "source_url": "https://iit.tn/licence-en-systemes-electriques-intelligents-energies-renouvelables/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-MECA",
+        "source_url": "https://iit.tn/licence-en-mecatronique-systemes-intelligents/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-LIC-MSI",
+        "source_url": "https://iit.tn/licences/licence-en-management-des-systemes-industriels/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "IIT-MAST",
+        "source_url": "https://iit.tn/mastere/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-LBA",
+        "source_url": "https://isb.tn/program-lba/",
+        "claims": {
+          "duration_years": 3,
+          "credits": 180,
+          "language": "en",
+          "start_month": 9,
+          "deadline_display": "15 septembre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-LN-BE",
+        "source_url": "https://isb.tn/business-economics-2/",
+        "claims": {
+          "credits": 180,
+          "language": "fr",
+          "deadline_display": "15 septembre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-LN-DROIT",
+        "source_url": "https://isb.tn/droit-prive-2/",
+        "claims": {
+          "credits": 180,
+          "language": "fr",
+          "deadline_display": "15 septembre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-LN-DA",
+        "source_url": "https://isb.tn/droit-des-affaires-2/",
+        "claims": {
+          "credits": 180,
+          "language": "fr",
+          "deadline_display": "15 septembre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MBA",
+        "source_url": "https://isb.tn/program-mba/",
+        "claims": {
+          "duration_years": 2,
+          "credits": 120,
+          "language": "en",
+          "start_month": 10,
+          "deadline_display": "1 octobre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MP-DM",
+        "source_url": "https://isb.tn/mmd/",
+        "claims": {
+          "duration_years": 2,
+          "credits": 120,
+          "language": "fr",
+          "start_month": 10,
+          "deadline_display": "1 octobre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MP-FEIF",
+        "source_url": "https://isb.tn/program-minf/",
+        "claims": {
+          "credits": 120,
+          "language": "fr",
+          "deadline_display": "16 septembre (année non précisée)"
+        },
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MP-FI",
+        "source_url": "https://isb.tn/finance-islamique/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MP-MDRC",
+        "source_url": "https://isb.tn/marketing-distribution-et-relation-client/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      },
+      {
+        "program_code": "ISB-MP-MMPA",
+        "source_url": "https://isb.tn/management-et-marketing-des-produits-agroalimentaires/",
+        "claims": {},
+        "status": "held_no_confirmed_academic_year"
+      }
+    ],
+    "admission_proposals": [
+      {
+        "program_code": "IIT-PREPA",
+        "source_url": "https://iit.tn/prepa/",
+        "claims": {
+          "admission": "Bac mathématiques, sciences expérimentales, informatique ou technique"
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "IIT-MAST",
+        "source_url": "https://iit.tn/mastere/",
+        "claims": {
+          "admission": "Licence"
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-LBA",
+        "source_url": "https://isb.tn/program-lba/",
+        "claims": {
+          "admission": "Bac, bons résultats en anglais et mathématiques, commission"
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-LN-BE",
+        "source_url": "https://isb.tn/business-economics-2/",
+        "claims": {
+          "admission": "Bac économie-gestion, mathématiques ou sciences expérimentales"
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-LN-DROIT",
+        "source_url": "https://isb.tn/droit-prive-2/",
+        "claims": {
+          "admission": "Bac sciences expérimentales, mathématiques, technique, économie-gestion, lettres ou informatique"
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-MBA",
+        "source_url": "https://isb.tn/program-mba/",
+        "claims": {
+          "admission": "Licence ou maîtrise en gestion/ingénierie, ou équivalent; français et anglais; entretien et comité",
+          "required_documents": [
+            "CV détaillé",
+            "Relevé de notes",
+            "Diplômes",
+            "Expériences, références et stages, autres pièces utiles"
+          ]
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-MP-DM",
+        "source_url": "https://isb.tn/mmd/",
+        "claims": {
+          "admission": "Licence ou maîtrise en gestion/ingénierie ou équivalent; français et anglais; entretien et comité",
+          "required_documents": [
+            "CV détaillé",
+            "Relevé de notes",
+            "Diplômes",
+            "Expériences, références et stages, autres pièces utiles"
+          ]
+        },
+        "status": "academic_approval_required"
+      },
+      {
+        "program_code": "ISB-MP-FEIF",
+        "source_url": "https://isb.tn/program-minf/",
+        "claims": {
+          "admission": "Licence ou maîtrise en gestion, finance, comptabilité ou équivalent (résultat indexé officiel)"
+        },
+        "status": "academic_approval_required"
+      }
+    ],
+    "registration_passages": [
+      {
+        "file": "IIT_04_passerelles_admission.docx",
+        "institution": "IIT",
+        "document_type": "registration",
+        "heading": "IIT — Admission au cycle ingénieur : procédure et pièces",
+        "text": "Les critères référencés dans Neon (DC-SC-17, 17/06/2025) prévoient un diplôme de prépa MP, PC ou PT, ou une licence d’une spécialité admissible à la filière visée. Le concours sur dossier et l’entretien de validation sont mentionnés ; le catalogue et l’ancienne page ajoutent un test d’admission, tandis que la page de procédure consultée ne le précise pas. Confirmer la procédure applicable à la cohorte. La page de procédure mentionne des copies certifiées du bac, des diplômes, relevés et attestations ; liste exacte selon profil à confirmer. L’admissibilité ne garantit pas l’admission. Sources : https://iit.tn/wp-content/uploads/2026/10/Criteres_d_admission.pdf ; https://iit.tn/admission/procedure-et-frais-dinscription/.",
+        "source": [
+          {
+            "type": "Neon / critères référencés",
+            "url": "https://iit.tn/wp-content/uploads/2026/10/Criteres_d_admission.pdf"
+          },
+          {
+            "type": "page officielle, synthèse",
+            "url": "https://iit.tn/admission/procedure-et-frais-dinscription/"
+          }
+        ],
+        "record_id": "SC-V3-035"
+      },
+      {
+        "file": "IIT_04_passerelles_admission.docx",
+        "institution": "IIT",
+        "document_type": "registration",
+        "heading": "IIT — Passerelles après les licences du catalogue",
+        "text": "Passerelles répertoriées dans le catalogue initial : les licences Génie logiciel et systèmes intelligents, Réseaux et cybersécurité, Systèmes embarqués et IoT et Big Data et analyse de données vers Génie informatique ; Mécatronique et systèmes intelligents vers Génie mécanique ; Management des systèmes industriels vers Génie industriel. Il s’agit de parcours indicatifs, sous réserve que la spécialité figure dans les critères et que la procédure de sélection applicable soit validée. Source : seed SA-18, table pathway, critères référencés https://iit.tn/wp-content/uploads/2026/10/Criteres_d_admission.pdf.",
+        "source": [
+          {
+            "type": "seed SA-18 PATHWAYS",
+            "url": "https://iit.tn/wp-content/uploads/2026/10/Criteres_d_admission.pdf"
+          }
+        ],
+        "record_id": "SC-V3-036"
+      },
+      {
+        "file": "IIT_04_passerelles_admission.docx",
+        "institution": "IIT",
+        "document_type": "registration",
+        "heading": "IIT — Licences informatique : langues et rattachement tarifaire",
+        "text": "La page de Génie logiciel et systèmes intelligents présente quatre parcours de licence informatique en français ou en anglais. Le catalogue Neon indique français pour ces quatre codes ; les variantes et leur disponibilité par parcours sont à confirmer. Le barème de l’administration distingue les licences informatique FR et ANG, mais le rattachement exact de chaque spécialité doit être confirmé. Source : https://iit.tn/genie-logiciel-systemes-intelligents/.",
+        "source": [
+          {
+            "type": "synthèse page officielle, recherche 2026-12-12",
+            "url": "https://iit.tn/genie-logiciel-systemes-intelligents/",
+            "academic_year": null
+          }
+        ],
+        "record_id": "SC-V3-037"
+      },
+      {
+        "file": "ISB_04_admission_preinscription.docx",
+        "institution": "ISB",
+        "document_type": "registration",
+        "heading": "ISB — Traitement de la préinscription",
+        "text": "La page de préinscription de l’ISB, citée dans le corpus initial du projet, indique qu’une demande d’admission transmise à l’ISB est étudiée par une commission pédagogique. Ce traitement ne constitue pas une admission automatique. Source : https://isb.tn/pre-inscription/.",
+        "source": [
+          {
+            "type": "seed SA-18 DOCUMENTS",
+            "url": "https://isb.tn/pre-inscription/"
+          }
+        ],
+        "record_id": "SC-V3-038"
+      },
+      {
+        "file": "ISB_04_admission_preinscription.docx",
+        "institution": "ISB",
+        "document_type": "registration",
+        "heading": "ISB — Frais et calendrier : limites des données disponibles",
+        "text": "Aucun barème annuel ISB 2026-2027 n’a été identifié dans les sources fournies ou la recherche des sites officiels du 12/12/2026. Les frais IIT ne s’appliquent pas à l’ISB. La page de préinscription ISB affiche 2025-2026 ; les dates individuelles de formation sans année ne confirment pas les campagnes actuelles. Les dates de campagne de démonstration de Neon ne constituent pas une source officielle. Source : https://isb.tn/pre-inscription/.",
+        "source": [
+          {
+            "type": "inventaire fourni, absence de barème ISB"
+          }
+        ],
+        "record_id": "SC-V3-039"
+      }
+    ],
+    "new_programme_candidates": [
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Licence en Business Intelligence",
+        "source_url": "https://isb.tn/business-intelligence/",
+        "description_fr": "Formation associant gestion et systèmes d’information.",
+        "modules_indicatifs": [
+          "Algorithmique",
+          "Python",
+          "réseaux",
+          "UML",
+          "IA",
+          "entrepôts de données",
+          "BI",
+          "cloud",
+          "sécurité"
+        ],
+        "debouches_indicatifs": [
+          "Développement",
+          "administration de bases de données",
+          "analyse fonctionnelle",
+          "analyse de données"
+        ],
+        "academic_year": null,
+        "duration_years": 3,
+        "credits": 180,
+        "language": "bilingue",
+        "start_month": 9,
+        "deadline_display": "15 septembre (année non précisée)",
+        "admission": "Bac, bons résultats anglais et mathématiques, commission",
+        "notes": "Absent du catalogue Neon; confirmer le code et le détail des langues.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Licence nationale en gestion – tronc commun",
+        "source_url": "https://isb.tn/lng/",
+        "description_fr": "Deux premières années généralistes, puis spécialisation en troisième année.",
+        "modules_indicatifs": [
+          "Gestion",
+          "comptabilité",
+          "économie",
+          "marketing",
+          "fiscalité",
+          "RH",
+          "recherche opérationnelle"
+        ],
+        "debouches_indicatifs": [],
+        "academic_year": null,
+        "credits": 180,
+        "language": "fr",
+        "deadline_display": "15 septembre (année non précisée)",
+        "admission": "Bac; bons résultats anglais et mathématiques; commission selon page LNG",
+        "specializations": [
+          "Management",
+          "Comptabilité",
+          "Finance",
+          "Logistique et production",
+          "Marketing",
+          "Ressources humaines"
+        ],
+        "notes": "Les six parcours figurent sur https://isb.tn/licences-program/. Clarifier niveau parent/parcours dans le modèle de données.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Logistique et production",
+        "source_url": "https://isb.tn/logistique-et-production/",
+        "description_fr": "Gestion des approvisionnements, de la production et de la chaîne logistique.",
+        "modules_indicatifs": [],
+        "debouches_indicatifs": [
+          "Responsable logistique",
+          "ordonnancement",
+          "approvisionnement",
+          "gestion de production"
+        ],
+        "academic_year": null,
+        "notes": "Parcours gestion, distinct de l’intitulé économie transport/logistique; code à valider.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Management",
+        "source_url": "https://isb.tn/management/",
+        "description_fr": "Gestion des organisations, cas pratiques, simulation et expérience professionnelle.",
+        "modules_indicatifs": [],
+        "debouches_indicatifs": [],
+        "academic_year": null,
+        "notes": "Parcours de gestion absent comme entrée distincte de Neon.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Marketing",
+        "source_url": "https://isb.tn/marketing/",
+        "description_fr": "Préparation aux fonctions commerciales et au marketing opérationnel.",
+        "modules_indicatifs": [],
+        "debouches_indicatifs": [],
+        "academic_year": null,
+        "notes": "Parcours de gestion absent comme entrée distincte de Neon.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Mastère professionnel en comptabilité",
+        "source_url": "https://isb.tn/program-mpc/",
+        "description_fr": "Préparation à l’audit, à l’expertise comptable et aux fonctions financières.",
+        "modules_indicatifs": [
+          "Normes comptables internationales",
+          "fiscalité",
+          "audit",
+          "contrôle de gestion",
+          "finance"
+        ],
+        "debouches_indicatifs": [
+          "Audit interne",
+          "contrôle de gestion",
+          "conseil comptable"
+        ],
+        "academic_year": null,
+        "duration_years": 2,
+        "credits": 120,
+        "language": "fr",
+        "start_month": 10,
+        "deadline_display": "16 septembre (année non précisée)",
+        "admission": "Licence en comptabilité; dossier et entretien",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "Master Marketing Digital EN",
+        "source_url": "https://isb.tn/mmd-en/",
+        "description_fr": "Version anglophone du programme de marketing digital.",
+        "modules_indicatifs": [],
+        "debouches_indicatifs": [],
+        "academic_year": null,
+        "duration_years": 2,
+        "credits": 120,
+        "language": "en",
+        "start_month": 10,
+        "deadline_display": "1 octobre (année non précisée)",
+        "notes": "Menu : MSc Digital Marketing; page : Master Marketing Digital. Confirmer titre officiel et code.",
+        "review_required": true
+      },
+      {
+        "institution": "ISB",
+        "existing_program_code": null,
+        "programme": "MSc Finance – finance digitale",
+        "source_url": "https://isb.tn/program-msf/",
+        "description_fr": "Gestion financière et fiscale, évaluation des entreprises et ingénierie financière.",
+        "modules_indicatifs": [],
+        "debouches_indicatifs": [],
+        "academic_year": null,
+        "duration_years": 2,
+        "deadline_display": "1 octobre (année non précisée)",
+        "admission": "Licence ou maîtrise gestion, finance, comptabilité ou équivalent; dossier et entretien",
+        "notes": "Menu annonce ENG; métadonnées complètes à contrôler.",
+        "review_required": true
+      }
+    ],
+    "discovery_source": "discoveries",
+    "fee_anomalies": [
+      {
+        "record_index": 4,
+        "programme": "Cycle ingénieur informatique anglophone",
+        "variant": "Foreign students",
+        "year_of_study": 2,
+        "source_page": 1,
+        "plan": "semester",
+        "status": "amount_conflict",
+        "tuition": "2455",
+        "installment_sum": "22455.0"
+      },
+      {
+        "record_index": 26,
+        "programme": "Génie civil",
+        "variant": "Standard",
+        "year_of_study": 1,
+        "source_page": 5,
+        "plan": "semester",
+        "status": "dates_to_confirm",
+        "tuition": "5000",
+        "installment_sum": "5000"
+      },
+      {
+        "record_index": 27,
+        "programme": "Génie civil",
+        "variant": "Standard",
+        "year_of_study": 2,
+        "source_page": 5,
+        "plan": "semester",
+        "status": "dates_to_confirm",
+        "tuition": "5290",
+        "installment_sum": "5290"
+      },
+      {
+        "record_index": 28,
+        "programme": "Génie civil",
+        "variant": "Standard",
+        "year_of_study": 3,
+        "source_page": 5,
+        "plan": "semester",
+        "status": "dates_to_confirm",
+        "tuition": "5594.5",
+        "installment_sum": "5594.5"
+      }
+    ],
+    "protected_categories": [
+      "admission_requirements",
+      "accepted_backgrounds",
+      "specializations",
+      "tariffs",
+      "fee_rules",
+      "pathways",
+      "campaigns_review_only",
+      "institutions"
+    ],
+    "future_recommendations": [
+      "Tariff schema: academic year, study year, language variant, special eligibility, registration/tuition breakdown, payment plans and event deadlines; Decimal precision >= 3.",
+      "Reconcile management parent and six tracks without replacing existing programme IDs.",
+      "Reconcile Droit/Droit prive, ETL/TL, FR/EN marketing and finance versions.",
+      "Review Industries 4.0 availability and engineering specialization versions.",
+      "Validate demonstration pathways and campaigns separately."
+    ]
+  },
+  "expected": {
+    "programmes": 31,
+    "changed_programmes": 22,
+    "changed_fields": 64,
+    "descriptions": 22,
+    "module_arrays": 21,
+    "outcome_arrays": 13,
+    "source_urls": 8,
+    "held_programmes": 9
+  }
+}

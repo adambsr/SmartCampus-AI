@@ -1,0 +1,5531 @@
+[
+  {
+    "programme_pdf": "Cycle d'ingénieur (FR)",
+    "programme": "Cycle ingénieur francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2100",
+    "annual_total": "2900",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1050",
+            "note": null
+          }
+        ],
+        "sum": "2100",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle d'ingénieur (FR)",
+    "programme": "Cycle ingénieur francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2245",
+    "annual_total": "3045",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1145",
+            "note": null
+          }
+        ],
+        "sum": "2245",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle d'ingénieur (FR)",
+    "programme": "Cycle ingénieur francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2397.25",
+    "annual_total": "3197.25",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1200",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1197.25",
+            "note": null
+          }
+        ],
+        "sum": "2397.25",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle d'ingénieur informatique (ANG)",
+    "programme": "Cycle ingénieur informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2300",
+    "annual_total": "3100",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1150",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1150",
+            "note": null
+          }
+        ],
+        "sum": "2300",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle d'ingénieur informatique (ANG)",
+    "programme": "Cycle ingénieur informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2455",
+    "annual_total": "3255",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "11227.5",
+            "note": "Amount looks wrong (PDF typo?)"
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "11227.5",
+            "note": "Amount looks wrong (PDF typo?)"
+          }
+        ],
+        "sum": "22455.0",
+        "status": "amount_conflict"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle d'ingénieur informatique (ANG)",
+    "programme": "Cycle ingénieur informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2617.75",
+    "annual_total": "3417.75",
+    "source_page": 1,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1308.875",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1308.875",
+            "note": null
+          }
+        ],
+        "sum": "2617.750",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle préparatoire",
+    "programme": "Cycle préparatoire",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2100",
+    "annual_total": "2900",
+    "source_page": 2,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1050",
+            "note": null
+          }
+        ],
+        "sum": "2100",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle préparatoire",
+    "programme": "Cycle préparatoire",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2245",
+    "annual_total": "3045",
+    "source_page": 2,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1145",
+            "note": null
+          }
+        ],
+        "sum": "2245",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2500",
+    "annual_total": "3300",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1250",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1250",
+            "note": null
+          }
+        ],
+        "sum": "2500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2665",
+    "annual_total": "3465",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1365",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1300",
+            "note": null
+          }
+        ],
+        "sum": "2665",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2838",
+    "annual_total": "3638",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1438",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1400",
+            "note": null
+          }
+        ],
+        "sum": "2838",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 4,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "3019.9",
+    "annual_total": "3819.9",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1519.9",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1500",
+            "note": null
+          }
+        ],
+        "sum": "3019.9",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 5,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "3019.9",
+    "annual_total": "3819.9",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1519.9",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1500",
+            "note": null
+          }
+        ],
+        "sum": "3019.9",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 6,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "3019.9",
+    "annual_total": "3819.9",
+    "source_page": 3,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1519.9",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1500",
+            "note": null
+          }
+        ],
+        "sum": "3019.9",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (ANG)",
+    "programme": "Licence informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1900",
+    "annual_total": "2700",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "950",
+            "note": null
+          }
+        ],
+        "sum": "1900",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (ANG)",
+    "programme": "Licence informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2035",
+    "annual_total": "2835",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1017",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1018",
+            "note": null
+          }
+        ],
+        "sum": "2035",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (ANG)",
+    "programme": "Licence informatique anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "2176.75",
+    "annual_total": "2976.75",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "1076.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "1100",
+            "note": null
+          }
+        ],
+        "sum": "2176.75",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (FR)",
+    "programme": "Licence informatique francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1700",
+    "annual_total": "2500",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "850",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "850",
+            "note": null
+          }
+        ],
+        "sum": "1700",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (FR)",
+    "programme": "Licence informatique francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1825",
+    "annual_total": "2625",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "913",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "912",
+            "note": null
+          }
+        ],
+        "sum": "1825",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence informatique (FR)",
+    "programme": "Licence informatique francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1956.25",
+    "annual_total": "2756.25",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "978.25",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "978",
+            "note": null
+          }
+        ],
+        "sum": "1956.25",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (ANG)",
+    "programme": "Licence industriel anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1700",
+    "annual_total": "2500",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "850",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "850",
+            "note": null
+          }
+        ],
+        "sum": "1700",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (ANG)",
+    "programme": "Licence industriel anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1825",
+    "annual_total": "2625",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "913",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "912",
+            "note": null
+          }
+        ],
+        "sum": "1825",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (ANG)",
+    "programme": "Licence industriel anglophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1956.25",
+    "annual_total": "2756.25",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "978.25",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "978",
+            "note": null
+          }
+        ],
+        "sum": "1956.25",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (FR)",
+    "programme": "Licence industriel francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1500",
+    "annual_total": "2300",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "750",
+            "note": null
+          }
+        ],
+        "sum": "1500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (FR)",
+    "programme": "Licence industriel francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1615",
+    "annual_total": "2415",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "815",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "800",
+            "note": null
+          }
+        ],
+        "sum": "1615",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence industriel (FR)",
+    "programme": "Licence industriel francophone",
+    "variant": "Foreign students",
+    "currency": "EUR",
+    "currency_explicit_in_pdf": true,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "1735.75",
+    "annual_total": "2535.75",
+    "source_page": 4,
+    "payment_plans": [
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "31/10/2026",
+            "amount": "935.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "30/04/2027",
+            "amount": "800",
+            "note": null
+          }
+        ],
+        "sum": "1735.75",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Civil",
+    "programme": "Génie civil",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5000",
+    "annual_total": "5800",
+    "source_page": 5,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "360",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "580",
+            "note": null
+          }
+        ],
+        "sum": "5000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1650",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1650",
+            "note": null
+          }
+        ],
+        "sum": "5000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2025",
+            "amount": "2500",
+            "note": "Date looks like last year's (PDF typo?)"
+          },
+          {
+            "number": 2,
+            "due": "15/03/2026",
+            "amount": "2500",
+            "note": "Date looks like last year's (PDF typo?)"
+          }
+        ],
+        "sum": "5000",
+        "status": "dates_to_confirm"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Civil",
+    "programme": "Génie civil",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5290",
+    "annual_total": "6090",
+    "source_page": 5,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "490",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "600",
+            "note": null
+          }
+        ],
+        "sum": "5290",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1740",
+            "note": null
+          }
+        ],
+        "sum": "5290",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2025",
+            "amount": "2645",
+            "note": "Date looks like last year's (PDF typo?)"
+          },
+          {
+            "number": 2,
+            "due": "15/03/2026",
+            "amount": "2645",
+            "note": "Date looks like last year's (PDF typo?)"
+          }
+        ],
+        "sum": "5290",
+        "status": "dates_to_confirm"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Civil",
+    "programme": "Génie civil",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5594.5",
+    "annual_total": "6394.5",
+    "source_page": 5,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "554.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "630",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "630",
+            "note": null
+          }
+        ],
+        "sum": "5594.5",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2025",
+            "amount": "2800",
+            "note": "Date looks like last year's (PDF typo?)"
+          },
+          {
+            "number": 2,
+            "due": "15/03/2026",
+            "amount": "2794.5",
+            "note": "Date looks like last year's (PDF typo?)"
+          }
+        ],
+        "sum": "5594.5",
+        "status": "dates_to_confirm"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel / Génie des Procédés / Génie Mécanique",
+    "programme": "Génie industriel, génie des procédés et génie mécanique",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5500",
+    "annual_total": "6300",
+    "source_page": 6,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "540",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "620",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "620",
+            "note": null
+          }
+        ],
+        "sum": "5500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1500",
+            "note": null
+          }
+        ],
+        "sum": "5500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2750",
+            "note": null
+          }
+        ],
+        "sum": "5500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel / Génie des Procédés / Génie Mécanique",
+    "programme": "Génie industriel, génie des procédés et génie mécanique",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5815",
+    "annual_total": "6615",
+    "source_page": 6,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "615",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "650",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2100",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2100",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1615",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2910",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2905",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel / Génie des Procédés / Génie Mécanique",
+    "programme": "Génie industriel, génie des procédés et génie mécanique",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6145.75",
+    "annual_total": "6945.75",
+    "source_page": 6,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "625.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "690",
+            "note": null
+          }
+        ],
+        "sum": "6145.75",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3070",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3075.75",
+            "note": null
+          }
+        ],
+        "sum": "6145.75",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7000",
+    "annual_total": "7800",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "800",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2250",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2250",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3500",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7390",
+    "annual_total": "8190",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "670",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "840",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2550",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2420",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2420",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3690",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7799.5",
+    "annual_total": "8599.5",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "759.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "880",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2600",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2600",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2599.5",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3900",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3899.5",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 4,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8229.475",
+    "annual_total": "9029.475",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "869.475",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "920",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2729.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4115",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4114.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 5,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8229.475",
+    "annual_total": "9029.475",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "869.475",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "920",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2729.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4115",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4114.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle Architecture",
+    "programme": "Cycle architecture",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 6,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8229.475",
+    "annual_total": "9029.475",
+    "source_page": 7,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "869.475",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "920",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "920",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2729.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4115",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4114.475",
+            "note": null
+          }
+        ],
+        "sum": "8229.475",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle préparatoire",
+    "programme": "Cycle préparatoire",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5000",
+    "annual_total": "5800",
+    "source_page": 8,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "360",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "580",
+            "note": null
+          }
+        ],
+        "sum": "5000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1650",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1650",
+            "note": null
+          }
+        ],
+        "sum": "5000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2500",
+            "note": null
+          }
+        ],
+        "sum": "5000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Cycle préparatoire",
+    "programme": "Cycle préparatoire",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5290",
+    "annual_total": "6090",
+    "source_page": 8,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "490",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "600",
+            "note": null
+          }
+        ],
+        "sum": "5290",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1740",
+            "note": null
+          }
+        ],
+        "sum": "5290",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2645",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2645",
+            "note": null
+          }
+        ],
+        "sum": "5290",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel : Management des Systèmes Industriels (FR)",
+    "programme": "Licence en génie industriel – management des systèmes industriels (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5100",
+    "annual_total": "5900",
+    "source_page": 9,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "460",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "580",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "580",
+            "note": null
+          }
+        ],
+        "sum": "5100",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1700",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1700",
+            "note": null
+          }
+        ],
+        "sum": "5100",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2550",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2550",
+            "note": null
+          }
+        ],
+        "sum": "5100",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel : Management des Systèmes Industriels (FR)",
+    "programme": "Licence en génie industriel – management des systèmes industriels (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5395",
+    "annual_total": "6195",
+    "source_page": 9,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "515",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "610",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "610",
+            "note": null
+          }
+        ],
+        "sum": "5395",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1795",
+            "note": null
+          }
+        ],
+        "sum": "5395",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2698",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2697",
+            "note": null
+          }
+        ],
+        "sum": "5395",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel : Management des Systèmes Industriels (FR)",
+    "programme": "Licence en génie industriel – management des systèmes industriels (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5704.75",
+    "annual_total": "6504.75",
+    "source_page": 9,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "584.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "640",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "640",
+            "note": null
+          }
+        ],
+        "sum": "5704.75",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2852.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2852",
+            "note": null
+          }
+        ],
+        "sum": "5704.75",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel (ANG)",
+    "programme": "Licence en génie industriel (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7100",
+    "annual_total": "7900",
+    "source_page": 10,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "800",
+            "note": null
+          }
+        ],
+        "sum": "7100",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2300",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2300",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2500",
+            "note": null
+          }
+        ],
+        "sum": "7100",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3550",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3550",
+            "note": null
+          }
+        ],
+        "sum": "7100",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel (ANG)",
+    "programme": "Licence en génie industriel (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7495",
+    "annual_total": "8295",
+    "source_page": 10,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "775",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "840",
+            "note": null
+          }
+        ],
+        "sum": "7495",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2495",
+            "note": null
+          }
+        ],
+        "sum": "7495",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3747.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3747.5",
+            "note": null
+          }
+        ],
+        "sum": "7495.0",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Génie Industriel (ANG)",
+    "programme": "Licence en génie industriel (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7909.75",
+    "annual_total": "8709.75",
+    "source_page": 10,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "789.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "890",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "890",
+            "note": null
+          }
+        ],
+        "sum": "7909.75",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3954.875",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3954.875",
+            "note": null
+          }
+        ],
+        "sum": "7909.750",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (FR)",
+    "programme": "Licence en informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6000",
+    "annual_total": "6800",
+    "source_page": 11,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "560",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "680",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "680",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2000",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3000",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (FR)",
+    "programme": "Licence en informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6340",
+    "annual_total": "7140",
+    "source_page": 11,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "660",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "710",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "710",
+            "note": null
+          }
+        ],
+        "sum": "6340",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2100",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2120",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2120",
+            "note": null
+          }
+        ],
+        "sum": "6340",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3170",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3170",
+            "note": null
+          }
+        ],
+        "sum": "6340",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (FR)",
+    "programme": "Licence en informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6697",
+    "annual_total": "7497",
+    "source_page": 11,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "697",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "750",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "750",
+            "note": null
+          }
+        ],
+        "sum": "6697",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3300",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3397",
+            "note": null
+          }
+        ],
+        "sum": "6697",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (ANG)",
+    "programme": "Licence en informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8000",
+    "annual_total": "8800",
+    "source_page": 12,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "900",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "900",
+            "note": null
+          }
+        ],
+        "sum": "8000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2700",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2700",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2600",
+            "note": null
+          }
+        ],
+        "sum": "8000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4000",
+            "note": null
+          }
+        ],
+        "sum": "8000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (ANG)",
+    "programme": "Licence en informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8440",
+    "annual_total": "9240",
+    "source_page": 12,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "950",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "950",
+            "note": null
+          }
+        ],
+        "sum": "8440",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2840",
+            "note": null
+          }
+        ],
+        "sum": "8440",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4220",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4220",
+            "note": null
+          }
+        ],
+        "sum": "8440",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Licence en Informatique (ANG)",
+    "programme": "Licence en informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8902",
+    "annual_total": "9702",
+    "source_page": 12,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "902",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1000",
+            "note": null
+          }
+        ],
+        "sum": "8902",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4450",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4452",
+            "note": null
+          }
+        ],
+        "sum": "8902",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7000",
+    "annual_total": "7800",
+    "source_page": 13,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "800",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "800",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2400",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2400",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2200",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3500",
+            "note": null
+          }
+        ],
+        "sum": "7000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7390",
+    "annual_total": "8190",
+    "source_page": 13,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "670",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "840",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2390",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3695",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3695",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7799.5",
+    "annual_total": "8599.5",
+    "source_page": 13,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "759.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "880",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3900",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3899.5",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6000",
+    "annual_total": "6800",
+    "source_page": 14,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "600",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "675",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "675",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2000",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2000",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3000",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3000",
+            "note": null
+          }
+        ],
+        "sum": "6000",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7390",
+    "annual_total": "8190",
+    "source_page": 14,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "670",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "840",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "840",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2390",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3695",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3695",
+            "note": null
+          }
+        ],
+        "sum": "7390",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (FR)",
+    "programme": "Génie informatique (FR, francophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7799.5",
+    "annual_total": "8599.5",
+    "source_page": 14,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "759.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "880",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "880",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3900",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3899.5",
+            "note": null
+          }
+        ],
+        "sum": "7799.5",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel",
+    "programme": "Génie industriel",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "4500",
+    "annual_total": "5300",
+    "source_page": 15,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "500",
+            "note": null
+          }
+        ],
+        "sum": "4500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "1500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "1500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1500",
+            "note": null
+          }
+        ],
+        "sum": "4500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2250",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2250",
+            "note": null
+          }
+        ],
+        "sum": "4500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel",
+    "programme": "Génie industriel",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "5815",
+    "annual_total": "6615",
+    "source_page": 15,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "615",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "650",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "650",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2100",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2100",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "1615",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2910",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "2905",
+            "note": null
+          }
+        ],
+        "sum": "5815",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Industriel",
+    "programme": "Génie industriel",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "6145.75",
+    "annual_total": "6945.75",
+    "source_page": 15,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "25/09/2026",
+            "amount": "625.75",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "690",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "690",
+            "note": null
+          }
+        ],
+        "sum": "6145.75",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3070",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3075.75",
+            "note": null
+          }
+        ],
+        "sum": "6145.75",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8500",
+    "annual_total": "9300",
+    "source_page": 16,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1000",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1000",
+            "note": null
+          }
+        ],
+        "sum": "8500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2800",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2800",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2900",
+            "note": null
+          }
+        ],
+        "sum": "8500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4250",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4250",
+            "note": null
+          }
+        ],
+        "sum": "8500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8965",
+    "annual_total": "9765",
+    "source_page": 16,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "565",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1050",
+            "note": null
+          }
+        ],
+        "sum": "8965",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2950",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2950",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "3065",
+            "note": null
+          }
+        ],
+        "sum": "8965",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4482.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4482.5",
+            "note": null
+          }
+        ],
+        "sum": "8965.0",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "Standard",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "9453.25",
+    "annual_total": "10253.25",
+    "source_page": 16,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "653.25",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1100",
+            "note": null
+          }
+        ],
+        "sum": "9453.25",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4726.625",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4726.625",
+            "note": null
+          }
+        ],
+        "sum": "9453.250",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 1,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "7500",
+    "annual_total": "8300",
+    "source_page": 17,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "875",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "875",
+            "note": null
+          }
+        ],
+        "sum": "7500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2500",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "2500",
+            "note": null
+          }
+        ],
+        "sum": "7500",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "3750",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "3750",
+            "note": null
+          }
+        ],
+        "sum": "7500",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 2,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "8965",
+    "annual_total": "9765",
+    "source_page": 17,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "565",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1050",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1050",
+            "note": null
+          }
+        ],
+        "sum": "8965",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "quarterly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "2950",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/01/2027",
+            "amount": "2950",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/03/2027",
+            "amount": "3065",
+            "note": null
+          }
+        ],
+        "sum": "8965",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4482.5",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4482.5",
+            "note": null
+          }
+        ],
+        "sum": "8965.0",
+        "status": "source_consistent"
+      }
+    ]
+  },
+  {
+    "programme_pdf": "Génie Informatique (ANG)",
+    "programme": "Génie informatique (ANG, anglophone)",
+    "variant": "NAU licence/prépa graduates 2025-2026",
+    "currency": "TND",
+    "currency_explicit_in_pdf": false,
+    "year_of_study": 3,
+    "academic_year": "2026-2027",
+    "registration": "800",
+    "tuition": "9453.25",
+    "annual_total": "10253.25",
+    "source_page": 17,
+    "payment_plans": [
+      {
+        "plan": "monthly",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/09/2026",
+            "amount": "653.25",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/10/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 3,
+            "due": "15/11/2026",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 4,
+            "due": "avant réception des convocations des examens S1",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 5,
+            "due": "15/01/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 6,
+            "due": "15/02/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 7,
+            "due": "15/03/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 8,
+            "due": "15/04/2027",
+            "amount": "1100",
+            "note": null
+          },
+          {
+            "number": 9,
+            "due": "avant réception des convocations des examens S2",
+            "amount": "1100",
+            "note": null
+          }
+        ],
+        "sum": "9453.25",
+        "status": "source_consistent"
+      },
+      {
+        "plan": "semester",
+        "installments": [
+          {
+            "number": 1,
+            "due": "15/10/2026",
+            "amount": "4726.625",
+            "note": null
+          },
+          {
+            "number": 2,
+            "due": "15/03/2027",
+            "amount": "4726.625",
+            "note": null
+          }
+        ],
+        "sum": "9453.250",
+        "status": "source_consistent"
+      }
+    ]
+  }
+]
