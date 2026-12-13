@@ -13,6 +13,8 @@ Les deux routes attendent `{"content":"Quand commence le programme Atlas ?","con
 
 Les deux routes renvoient `201 MessageExchange`. La route candidat renvoyait auparavant un message seul. Les GET de détail existants restituent la même structure de message sous `messages[]`. Le champ `grounding` vaut `null` pour les réponses conversationnelles directes, les anciens messages et les messages non assistants. Le champ reste obligatoire sur la réponse de l’assistant lors de l’envoi. La clarification conserve le statut `clarification_needed` sans sources.
 
+Pour SA-62, les liens HTTPS issus des outils du catalogue sont dédupliqués et ajoutés par le backend à `assistant_message.content`. Ils restent dans le texte rechargé dans l’historique. Une réponse de consultation du catalogue conserve `grounding: null`. Les références numérotées des documents RAG continuent d’utiliser `grounding.sources`.
+
 Exemple avec données fictives.
 
 ```json
