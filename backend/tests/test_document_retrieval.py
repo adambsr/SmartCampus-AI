@@ -1,11 +1,11 @@
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import psycopg
 import pytest
 
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.services import document_retrieval, embeddings
+from app.services import document_retrieval, embeddings, grounded_answers
 
 
 def hit(chunk_id, document_id, content, similarity, **extra):
@@ -86,3 +86,60 @@ def test_retrieval_propagates_service_errors(monkeypatch, stage, failure):
     with pytest.raises(type(failure)) as error:
         document_retrieval.retrieve_passages(Mock(), "Question")
     assert error.value is failure
+
+
+@pytest.mark.parametrize("campus,expected", [("IIT", "IIT"), ("isb", "ISB"), ("IIT et ISB", None)])
+def test_selects_both_first_year_tracks_and_scopes_one_institution(monkeypatch, campus, expected):
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(document_retrieval, "embed", Mock(return_value=[[1.0]]))
+    search = Mock(return_value=[
+        hit(i, 31, str(i), 0.9, heading_path=f"Frais étrangers > {track} — {year} année")
+        for i, (track, year) in enumerate([
+            ("anglophone", "1re"), ("anglophone", "2e"), ("anglophone", "3e"), ("francophone", "1re")
+        ], 1)
+    ])
+    monkeypatch.setattr(document_retrieval, "search_chunks", search)
+    result = document_retrieval.retrieve_passages(
+        None, f"Frais étranger en première année anglophone puis francophone à {campus} ?",
+    )
+    assert [p.chunk_id for p in result] == [1, 4]
+    assert search.call_args.kwargs["institution"] == expected
+
+
+def test_checks_all_applicable_published_tariff_headings_before_similarity_search(monkeypatch):
+    conn = MagicMock()
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(grounded_answers, "get_llm_tokenizer", lambda _: None)
+    embed = Mock()
+    monkeypatch.setattr(document_retrieval, "embed", embed)
+    headings = [
+        f"Frais > {subject} — 2e année — étudiants étrangers — {period}"
+        for subject, period in [
+            ("Licence robotique anglophone", "2026-2027"),
+            ("Cycle ingénieur robotique anglophone", "2026-2027"),
+            ("Cycle ingénieur robotique anglophone", "2025-2026"),
+            ("Cycle préparatoire scientifique anglophone", "2026-2027"),
+        ]
+    ]
+    conn.execute.return_value.fetchall.side_effect = [[
+        {"heading_path": heading, "academic_year": None} for heading in headings
+    ]]
+    result = grounded_answers.answer_question(
+        conn, "Frais de deuxième année en robotique anglophone à l’IIT, étudiant étranger, en 2026-2027 ?",
+    )
+    assert result.status == "clarification_needed"
+    assert "licence" in result.answer and "cycle ingénieur" in result.answer and "préparatoire" not in result.answer
+    assert "publication_status = 'published'" in conn.execute.call_args.args[0]
+    assert conn.execute.call_args.args[1][1] == "IIT"
+    embed.assert_not_called()
+
+
+def test_admission_test_prioritizes_complete_procedure_evidence():
+    candidates = [
+        hit(1, 9, "Le catalogue mentionne un test d’admission.", 0.99),
+        hit(2, 10, "Le dossier et l’entretien sont mentionnés. Le test est à confirmer selon la cohorte.", 0.80),
+    ]
+    result = document_retrieval._select_candidates(
+        "Le test d’admission est-il toujours confirmé pour le cycle ingénieur ?", candidates,
+    )
+    assert [item["chunk_id"] for item in result] == [2, 1]

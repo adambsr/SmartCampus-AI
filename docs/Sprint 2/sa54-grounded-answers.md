@@ -2,13 +2,17 @@
 
 SA-54 gives SA-55 a backend function that turns the candidate's question and authorized conversation history into a French answer with sources from [SA-53](sa53-semantic-retrieval.md).
 
-The resolver and answer generator use English system instructions with French examples for search queries and user-facing text.
+SA-57 routes both chat endpoints through the configured system prompt. The Python guard uses the candidate's recent turns and saved grounding status to keep contextual official requests on the grounded path. Ordinary chat and deterministic clarifications can skip search. The agent supplies an explicit search scope when available and otherwise passes authorized history to the SA-54 resolver. The Qwen tokenizer budgets both stages when available.
+
+Fee excerpts sent to the model normalize French decimal amounts, preserve precision and isolate requested payment schedules. The source text remains intact. The backend checks recognized monetary amounts with currencies and complete dates against the excerpts cited in each sentence. One failed check triggers a retry. A second failure or a partial answer with no references returns insufficient evidence. A reply opening with an uncited French disclaimer about missing evidence also abstains, even when a later sentence cites background information. Give the verified part first. These checks do not validate every natural-language claim.
+
+Tariff claims must carry any currency qualification from the cited excerpt. A tariff comparison must cite a verified amount for each requested category. A reported absolute difference must match the cited annual totals when it is derived from them. If an applicable schedule explicitly records that instalments are inconsistent, the reply cites the warning and leaves the amounts for the finance office to confirm.
 
 ## Backend contract
 
 ```python
 answer_question(conn, question, *, history=(), institution=None,
-                program_code=None, document_types=None) -> GroundedAnswer
+                program_code=None, document_types=None, resolved_query=None) -> GroundedAnswer
 ```
 
 Pass authorized conversation history in chronological order using `role` and `content` fields. The result has `status`, `answer`, and `sources`.

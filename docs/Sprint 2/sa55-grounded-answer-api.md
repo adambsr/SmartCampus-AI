@@ -11,7 +11,7 @@ SA-55 expose les réponses de [SA-54](sa54-grounded-answers.md) dans les convers
 
 Les deux routes attendent `{"content":"Quand commence le programme Atlas ?","content_type":"text"}`. Le champ facultatif `language` accepte `fr`, `tn`, `arabizi` ou `null`. Le serveur sélectionne les messages récents de la conversation autorisée. Le corps ne prévoit aucun historique ni filtre de recherche fourni par le client.
 
-Les deux routes renvoient `201 MessageExchange`. La route candidat renvoyait auparavant un message seul. Les GET de détail existants restituent la même structure de message sous `messages[]`. Le champ `grounding` vaut `null` pour les anciens messages et les messages non assistants.
+Les deux routes renvoient `201 MessageExchange`. La route candidat renvoyait auparavant un message seul. Les GET de détail existants restituent la même structure de message sous `messages[]`. Le champ `grounding` vaut `null` pour les réponses conversationnelles directes, les anciens messages et les messages non assistants. Le champ reste obligatoire sur la réponse de l’assistant lors de l’envoi. La clarification conserve le statut `clarification_needed` sans sources.
 
 Exemple avec données fictives.
 

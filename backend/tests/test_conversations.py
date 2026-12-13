@@ -17,10 +17,10 @@ from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.db.session import get_db, get_pool
 from app.main import app
-from app.services import conversation_sources, conversations, grounded_answers, guest_link, visitor_sessions
+from app.services import agent, conversation_sources, conversations, grounded_answers, guest_link, visitor_sessions
 
 
-real_answer_question = grounded_answers.answer_question
+real_answer_question = agent.respond
 
 
 class Cursor:
@@ -173,7 +173,7 @@ class FakeConnection:
             ]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])))
             return Cursor(rows=rows)
-        if query.startswith("select id, role, content, created_at from conversation_message"):
+        if query.startswith("select id, role, content, created_at, grounding from conversation_message"):
             conversation_id, limit = params
             rows = [row for row in self.message_rows if row["conversation_id"] == conversation_id]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])), reverse=True)
@@ -217,7 +217,7 @@ def api(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(conversations, "_now", lambda: now[0])
     monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
     monkeypatch.setattr(grounded_answers, "get_settings", lambda: settings)
-    monkeypatch.setattr(grounded_answers, "answer_question", FakeGroundedAnswers())
+    monkeypatch.setattr(agent, "respond", FakeGroundedAnswers())
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_db] = lambda: database
     app.dependency_overrides[get_pool] = lambda: database
@@ -353,7 +353,7 @@ def test_conversation_creation_rejects_unsupported_channel_or_language(api, body
 def test_owner_can_retrieve_history_and_other_session_gets_not_found(api, monkeypatch) -> None:
     client, _, now = api
     model = FakeGroundedAnswers()
-    monkeypatch.setattr(grounded_answers, "answer_question", model)
+    monkeypatch.setattr(agent, "respond", model)
     owner = _new_session(client)
     other = _new_session(client)
     conversation = _new_conversation(client, owner)
@@ -397,14 +397,15 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api, monkey
         ("first", []),
         ("second", [
             {"role": "user", "content": "first"},
-            {"role": "assistant", "content": first.json()["assistant_message"]["content"]},
+            {"role": "assistant", "content": first.json()["assistant_message"]["content"],
+             "grounding_status": "insufficient_evidence"},
         ]),
     ]
 
 
 def test_oversized_message_is_rejected_before_inference(api, monkeypatch) -> None:
     client, db, _ = api
-    monkeypatch.setattr(grounded_answers, "answer_question", real_answer_question)
+    monkeypatch.setattr(agent, "respond", real_answer_question)
     monkeypatch.setattr(grounded_answers, "retrieve_passages", lambda *args, **kwargs: pytest.fail("Unexpected retrieval"))
     session = _new_session(client)
     conversation = _new_conversation(client, session)
@@ -432,7 +433,7 @@ def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api, monke
         db.message_rows.append(concurrent_message)
         return FakeGroundedAnswers()(conn, question, history=history)
 
-    monkeypatch.setattr(grounded_answers, "answer_question", concurrent_answer)
+    monkeypatch.setattr(agent, "respond", concurrent_answer)
     response = client.post(
         f"/api/v1/conversations/{conversation['id']}/messages",
         json={"content": "Bonjour", "content_type": "text"},
@@ -456,7 +457,7 @@ def test_model_failure_leaves_no_partial_exchange(api, monkeypatch, code, status
     client, db, _ = api
     model = FakeGroundedAnswers()
     model.error = AppError(code, "Generation failed.", status)
-    monkeypatch.setattr(grounded_answers, "answer_question", model)
+    monkeypatch.setattr(agent, "respond", model)
     session = _new_session(client)
     conversation = _new_conversation(client, session)
     response = client.post(
@@ -565,7 +566,7 @@ def test_grounded_exchange_serializes_and_reloads(api, monkeypatch, candidate, s
         assert question == "Programme Atlas ?" and not history
         return result
 
-    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    monkeypatch.setattr(agent, "respond", grounded)
     response = _post_message(client, path, identity)
     assert response.status_code == 201, response.json()
     messages = response.json()
@@ -584,7 +585,7 @@ def test_source_snapshot_survives_transfer_and_reindexing(api, monkeypatch):
     candidate = _account_token(db)
     source = _source(db, 3)
     answer = grounded_answers.GroundedAnswer(status="answered", answer="Le 14 septembre [3].", sources=[source])
-    monkeypatch.setattr(grounded_answers, "answer_question", lambda *args, **kwargs: answer)
+    monkeypatch.setattr(agent, "respond", lambda *args, **kwargs: answer)
     visitor_path = f"/api/v1/conversations/{conversation['id']}"
     assert _post_message(client, visitor_path, visitor).status_code == 201
     linked = client.post(
@@ -619,7 +620,7 @@ def test_transfer_during_inference_revokes_visitor_write(api, monkeypatch):
         assert result["conversation_count"] == 1
         return FakeGroundedAnswers()(conn, question)
 
-    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    monkeypatch.setattr(agent, "respond", grounded)
     response = _post_message(client, f"/api/v1/conversations/{conversation['id']}", visitor)
     assert response.status_code == 410
     assert response.json()["error"]["code"] == "VISITOR_SESSION_EXPIRED"
@@ -645,7 +646,7 @@ def test_ineligible_source_during_generation_prevents_save(api, monkeypatch, cha
             document["publication_status"] = "withdrawn"
         return grounded_answers.GroundedAnswer(status="answered", answer="Le 14 septembre [1].", sources=[source])
 
-    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    monkeypatch.setattr(agent, "respond", grounded)
     response = _post_message(client, f"/api/v1/conversations/{conversation['id']}", visitor)
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "GROUNDED_SOURCES_CHANGED"
@@ -692,7 +693,7 @@ def test_candidate_rechecks_state_after_inference(api, monkeypatch, change, stat
             ))
         return FakeGroundedAnswers()(conn, question)
 
-    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    monkeypatch.setattr(agent, "respond", grounded)
     response = _post_message(client, f"/api/v1/candidates/me/conversations/{conversation['id']}", candidate)
     assert response.status_code == status
     assert response.json()["error"]["code"] == code
@@ -715,7 +716,7 @@ def test_history_is_bounded_to_owned_chronological_messages(api, monkeypatch, tu
     settings = app.dependency_overrides[get_settings]()
     monkeypatch.setattr(settings, "llm_history_turns", turns)
     grounded = FakeGroundedAnswers()
-    monkeypatch.setattr(grounded_answers, "answer_question", grounded)
+    monkeypatch.setattr(agent, "respond", grounded)
     assert _post_message(client, f"/api/v1/conversations/{own['id']}", visitor).status_code == 201
     expected = [{"role": "user", "content": "2"}, {"role": "assistant", "content": "4"}] if turns else []
     assert grounded.requests == [("Programme Atlas ?", expected)]
@@ -726,7 +727,7 @@ def test_whitespace_rolls_back_and_rejects_client_history(api, monkeypatch):
     visitor = _new_session(client)
     conversation = _new_conversation(client, visitor)
     path = f"/api/v1/conversations/{conversation['id']}"
-    monkeypatch.setattr(grounded_answers, "answer_question", real_answer_question)
+    monkeypatch.setattr(agent, "respond", real_answer_question)
     monkeypatch.setattr(grounded_answers, "retrieve_passages", lambda *args, **kwargs: pytest.fail("Unexpected retrieval"))
     assert _post_message(client, path, visitor, " \n ").json()["error"]["code"] == "INVALID_QUESTION"
     response = client.post(f"{path}/messages", headers=_headers(visitor),
@@ -829,3 +830,21 @@ def test_conversation_schema_declares_owner_and_text_only_constraints() -> None:
     assert "check (channel = 'text')" in normalized
     assert "check (role in ('user', 'assistant', 'system'))" in normalized
     assert "on conversation_message (conversation_id, created_at, id)" in normalized
+
+
+@pytest.mark.parametrize("candidate", [True, False])
+def test_plain_reply_is_saved_and_loaded_without_grounding(api, monkeypatch, candidate):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    identity = _account_token(db) if candidate else visitor
+    if candidate:
+        db.conversation_rows[conversation["id"]]["user_id"] = 7
+    prefix = "/api/v1/candidates/me" if candidate else "/api/v1"
+    path = f"{prefix}/conversations/{conversation['id']}"
+    monkeypatch.setattr(agent, "respond", lambda *args, **kwargs: "Bienvenue !")
+    result = _post_message(client, path, identity, "Bonjour")
+    assert result.status_code == 201
+    answer = result.json()["assistant_message"]
+    assert answer["grounding"] is None and answer["content"] == "Bienvenue !"
+    assert client.get(path, headers=_headers(identity)).json()["messages"][-1] == answer

@@ -164,3 +164,15 @@ def test_unreadable_file_has_no_chunks_but_partial_text_is_usable() -> None:
     assert chunk_document(ExtractionResult("", (), "needs_ocr"), document_id=12, version=1) == []
     partial = ExtractionResult("Texte lisible", (Section((), (TextBlock("Texte lisible", 2),)),), "partial")
     assert chunk_document(partial, document_id=12, version=1)[0].content == "Texte lisible"
+
+
+def test_long_tariff_preserves_schedule_boundaries():
+    fees = "Total 5800 TND. " + "information " * 390
+    fees += "Paiement mensuel : 15/01/2027. Paiement trimestriel : 15/03/2027. "
+    fees += "Échéancier semestriel : deux tranches. Dates non confirmées."
+    doc = ExtractionResult(fees, (Section(("Frais IIT",), (TextBlock(fees),)),), "complete")
+    chunks = chunk_document(doc, document_id=1, version=1)
+    assert len(chunks) == 4
+    assert "Dates non confirmées" in chunks[-1].content
+    assert "15/" not in chunks[-1].content
+    assert all(c.token_count <= 399 for c in chunks)

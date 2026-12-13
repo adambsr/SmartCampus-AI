@@ -158,14 +158,16 @@ See [.env.example](.env.example) for the setting names.
 
 ### Request flow
 
-The visitor route uses [ChatModel](app/services/chat_model.py), which accepts
-chat messages and returns reply text. The [Ollama adapter](app/services/ollama.py)
-handles the provider payload, HTTP request, and response validation.
+Visitor and candidate chat use [the agent](app/services/agent.py) with the
+configured system prompt and recent authorized turns. Ollama returns a structured
+decision. Direct replies have null grounding. Clarifications have no sources.
+Search requests go through SA-53 and SA-54 with the original message and the
+resolved query. The [Ollama adapter](app/services/ollama.py) validates provider responses.
 
 `POST /api/v1/conversations/{conversation_id}/messages` returns
 `201 Created` with a `MessageExchange` containing `user_message` and
 `assistant_message`. FastAPI checks the visitor session and conversation
-ownership, releases the database connection during inference, then rechecks
+ownership, borrows a connection during inference, then rechecks
 access and saves both messages in one transaction. SA-36 uses the existing
 conversation tables.
 
