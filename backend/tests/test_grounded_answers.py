@@ -118,6 +118,20 @@ def test_follow_up_searches_the_resolved_question(dependencies):
     assert all("Atlas commence en septembre." not in message["content"] for message in generation.args[0])
 
 
+def test_follow_up_reuses_user_scopes_missing_from_the_resolver_query(dependencies):
+    model, retrieve = dependencies
+    model.generate_json.return_value = resolution(["MBA"], query="Quels sont les frais du MBA ?")
+    service.answer_question(
+        None, "Et les frais ?", history=(
+            {"role": "user", "content": "Je regarde le MBA anglophone de l’ISB en 2026-2027."},
+            {"role": "assistant", "content": "Il coûterait 3200 EUR."},
+        ),
+    )
+    query = retrieve.call_args.args[1]
+    assert all(term in query for term in ("MBA", "ISB", "anglophone", "2026-2027"))
+    assert "3200" not in query
+
+
 def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies):
     model, retrieve = dependencies
     model.generate_json.return_value = resolution(
@@ -280,3 +294,28 @@ def test_unrelated_background_after_missing_detail_does_not_count(dependencies):
     )
     answer = service.answer_question(None, "Où sont les salles du MBA ?")
     assert answer.status == "insufficient_evidence" and not answer.sources
+
+
+def test_c09_currency_caveat_is_required_after_retry(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Montant annuel total 5 960,000 TND (devise présumée).")]
+    model.generate_json.return_value = draft("supported", "Le montant annuel est de 5960 TND [1].")
+    result = service.answer_question(None, "Quel est le total annuel pour le génie civil au barème standard à l’IIT ?")
+    assert result.status == "insufficient_evidence" and not result.sources
+    assert model.generate_json.call_count == 2
+    prompt = json.loads(model.generate_json.call_args.args[0][-1]["content"])
+    assert "5960 TND (devise présumée)" in prompt["passages"][0]["texte"]
+
+
+def test_q03_prompt_keeps_procedure_steps_with_cohort_uncertainty(dependencies):
+    model, retrieve = dependencies
+    procedure = "Le concours sur dossier et l’entretien sont mentionnés. Le test dépend de la cohorte."
+    retrieve.return_value = [passage(1, procedure)]
+    model.generate_json.return_value = draft(
+        "supported", "Le dossier et l’entretien sont mentionnés [1]. Le test reste à confirmer selon la cohorte [1].",
+    )
+    result = service.answer_question(None, "Le test d’admission est-il toujours confirmé ?")
+    messages = model.generate_json.call_args.args[0]
+    assert "documented selection steps and which requirement is uncertain" in messages[0]["content"]
+    assert json.loads(messages[-1]["content"])["passages"][0]["texte"] == procedure
+    assert result.status == "answered" and result.sources[0].reference == 1

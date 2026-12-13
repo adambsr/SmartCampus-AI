@@ -124,7 +124,7 @@ def recent_messages(
     conn: Connection, *, conversation_id: UUID, limit: int
 ) -> list[dict[str, Any]]:
     return conn.execute(
-        """SELECT id, role, content, created_at FROM conversation_message
+        """SELECT id, role, content, created_at, grounding FROM conversation_message
            WHERE conversation_id = %s
            ORDER BY created_at DESC, id DESC LIMIT %s""",
         (conversation_id, limit),
@@ -211,7 +211,11 @@ def send_message(
         messages = recent_messages(conn, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2))
     latest_id = messages[0]["id"] if messages else None
     history = [
-        {"role": message["role"], "content": message["content"]}
+        {
+            "role": message["role"],
+            "content": message["content"],
+            **({"grounding_status": message["grounding"]["status"]} if message.get("grounding") else {}),
+        }
         for message in reversed(messages)
         if message["role"] in ("user", "assistant")
     ] if settings.llm_history_turns else []

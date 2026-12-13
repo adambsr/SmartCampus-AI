@@ -24,3 +24,22 @@ def test_price_and_date_must_match_cited_passage():
     assert verified("2 500 € le 31 octobre 2026 [1]. 2300 EUR [2].", evidence)
     assert not verified("2300 EUR [1].", evidence)
     assert not verified("2500 EUR [1]. Puis 750 EUR.", evidence)
+
+
+def test_presumed_currency_and_tariff_labels_follow_their_own_amounts_and_citations():
+    headings = {"1": "Tarif standard 2026-2027", "2": "Barème diplômés NAU 2026-2027"}
+    evidence = {
+        "1": "Montant annuel total 5 600 TND (devise présumée).",
+        "2": "Montant annuel total 4 650 TND (devise présumée).",
+    }
+    assert verified(
+        "Le tarif standard est de 5600 TND (devise présumée) [1] et le barème NAU est de "
+        "4650 TND (devise présumée) [2]. L’écart est de 950 TND (devise présumée) [1][2].",
+        evidence, headings=headings, required_categories={"standard", "diplômés NAU"},
+    )
+    assert not verified("Pour le barème standard, 4650 TND (devise présumée) [2].", evidence, headings=headings)
+    assert not verified("Montant de 5600 TND en 2024-2025 (devise présumée) [1].", evidence, headings=headings)
+    assert not verified("Le tarif est de 5600 TND [1].", evidence, headings=headings)
+    assert not verified("Le tarif est de 5600 [1].", evidence, headings=headings)
+    assert not verified("5600 TND [1] et 4650 TND (devise présumée) [2].", evidence, headings=headings)
+    assert not verified("L’écart est de 960 TND (devise présumée) [1][2].", evidence, headings=headings)

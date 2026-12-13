@@ -68,3 +68,28 @@ Les quinze questions françaises Q01–Q15 ont été conservées mot pour mot. L
 Sur **29 cas vérifiés via l’API**, 22 satisfont entièrement le barème et 7 sont incomplets ou en échec. C14 reste à vérifier. Les deux derniers contrôles ont renvoyé HTTP 201 et la relecture a retrouvé les réponses enregistrées. Après annulation de la transaction, le nombre de passages en base de test est revenu de 238 à 168.
 
 L’amélioration sur Q01–Q15 concerne surtout les erreurs de préparation du prompt, les montants et les citations. Les résultats de C10 et C13 montrent que le cycle ou le contexte tarifaire doivent encore être correctement établis avant de fournir un montant ou une comparaison. C09, C11 et C12 montrent que la réserve sur la devise doit être reproduite dans la réponse lorsque la source l’indique.
+
+## Correctifs de fiabilité après la revue de la PR #16
+
+| Cas | Cause et correction vérifiée avec des modèles simulés |
+| --- | --- |
+| C13 | Le garde-fou examinait essentiellement le dernier message. Le routeur utilise maintenant les tours utilisateur et le statut de grounding enregistré. Il conserve les catégories et contraintes connues et réutilise le résolveur SA-54 pour les autres références. La comparaison exige un montant vérifié par catégorie, avec sa citation. |
+| C10 | La similarité pouvait classer une Licence devant un cycle ingénieur pour la même filière. Les titres des passages tarifaires publiés servent à détecter les cycles applicables avant le classement. Une fois le cycle connu, la recherche écarte les lignes d’un autre cycle. L’avertissement sur les tranches incohérentes est cité. |
+| C09, C11, C12 | Le contrôle des montants acceptait une devise sans sa réserve. La validation vérifie désormais la réserve auprès du passage qui justifie chaque montant, avec une seconde tentative puis une abstention si la réponse reste incorrecte. L’année du diplôme NAU et l’année d’application du tarif sont lues séparément. |
+| C15 | La catégorie pouvait être demandée alors que la filière n’était pas établie. Les précisions successives du candidat déterminent la filière, le barème et la langue lorsqu’elle change le tarif. Chaque tour demande un seul renseignement manquant. |
+| Q03 | Le type de réponse demandé favorisait l’incertitude sur le test sans rappeler les étapes documentées. Le classement privilégie la procédure complète et les consignes demandent d’indiquer le dossier et l’entretien avec la réserve par cohorte. |
+| C14 | Le cas manquait de vérification. Une régression hors ligne place une Licence de gestion dans le corpus ISB synthétique et un tarif dans le corpus IIT synthétique. La recherche reste limitée à l’ISB et le montant sans preuve est rejeté. |
+
+La suite backend hors ligne compte **288 réussites, 86 tests ignorés et aucun échec**. Les tests ignorés nécessitent Ollama ou une base de test. Les chiffres historiques de la PR restent la référence en attendant le [rejeu avec Ollama et l’API](sa57-questions-rag.md#rejeu-dacceptation-sa-5758). La détection structurée des barèmes dépend des titres et métadonnées du corpus. Les variantes de mise en page et de formulation, le classement pgvector, le budget de contexte et l’interprétation du modèle restent à vérifier avec le corpus réel.
+
+## Préparation d’une réindexation de production
+
+1. Faire valider la liste des documents officiels et de leurs versions par le responsable du corpus. Relever les identifiants, les empreintes des fichiers, les établissements, les années académiques et les volumes actuels de passages. Vérifier la présence et l’intégrité des fichiers dans le stockage utilisé par le service. Pour un contenu déjà publié, réutiliser son identifiant. Si le fichier officiel a réellement changé, publier une nouvelle version du même document par l’administration. Réserver les nouveaux enregistrements aux sources approuvées qui n’existent pas encore.
+2. Rejouer l’indexation sur une copie isolée et vérifier les titres, catégories, réserves et échéanciers. Utiliser la version retenue du code, le tokenizer et le modèle d’embedding déployés, avec les mêmes paramètres pour la recherche. Les 238 passages historiques concernent les 15 fixtures et ne constituent pas un objectif pour la production.
+3. Préparer une sauvegarde restaurable des passages, des documents et du stockage. Déployer le code validé, suspendre les modifications du corpus et coordonner le traitement avec le worker. Pour refaire le découpage du même document et de la même version, utiliser le service existant `sync_document(conn, document_id, Pipeline())` sous le compte opérateur approuvé. Ce service lit la version courante et remplace les passages de cet identifiant sans créer de source supplémentaire. Procéder d’abord sur un document canari et contrôler le résultat `indexed` et le nombre de passages stockés. Pour les publications réellement nouvelles, utiliser les jobs émis par SA-49 et la commande suivante dans l’environnement validé.
+
+   ```powershell
+   uv run --locked python -m scripts.run_indexer --once --no-retry
+   ```
+
+4. Vérifier pour chaque identifiant le modèle d’embedding, la version courante, les nouvelles sections et les résultats de recherche. Rejouer Q03, C08, C09, C10 et la chaîne C11–C13 sur les sources canaris pertinentes. Contrôler la relecture des citations historiques. Une requête en cours pendant le remplacement peut recevoir `GROUNDED_SOURCES_CHANGED` et être rejouée. Arrêter le lot en cas d’erreur d’extraction, de job échoué, de disparition inattendue de passages ou de divergence de citations. Restaurer les passages sauvegardés selon le plan approuvé si nécessaire, puis rouvrir les modifications du corpus après validation.

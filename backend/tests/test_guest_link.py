@@ -78,7 +78,7 @@ class MemoryDb:
             return Cursor(self.conversation.copy() if allowed else None)
         if q.startswith("select id, role, content, language, created_at, grounding from conversation_message"):
             return Cursor(rows=list(self.messages))
-        if q.startswith("select id, role, content, created_at from conversation_message"):
+        if q.startswith("select id, role, content, created_at, grounding from conversation_message"):
             return Cursor(rows=list(reversed(self.messages))[:params[1]])
         if q.startswith("select status from conversation"):
             owner = params[1]

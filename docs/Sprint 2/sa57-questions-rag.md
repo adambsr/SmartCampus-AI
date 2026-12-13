@@ -108,3 +108,101 @@ Les tests couvrent la sélection des sections, le statut, les citations et les m
 | C13 | Quelle est la différence entre ces deux barèmes ? après C11 et C12 | Distinguer les deux catégories et les deux sources |
 | C14 | Combien coûte une licence de gestion à l’ISB en 2026-2027 ? | Aucune grille disponible, aucun tarif IIT |
 | C15 | Quel prix en première année du cycle ingénieur à l’IIT en 2026-2027 ? | Clarifier la filière et le barème si le contexte ne les indique pas |
+
+## Rejeu d’acceptation SA-57/58
+
+Garder les questions et chiffres historiques ci-dessus. Les tests simulés contrôlent le routage, les contraintes et les citations. La mesure d’acceptation reste à réaliser avec Qwen et l’API, y compris C14.
+
+### Ollama avec les 15 fichiers du dépôt
+
+Depuis `backend/`, utiliser les modèles déjà disponibles sur l’instance locale. Vérifier le tokenizer et enregistrer les versions d’Ollama et des deux modèles avec les résultats. Cette commande recalcule les passages et les embeddings en mémoire.
+
+```powershell
+ollama --version
+ollama list
+$env:RUN_SA57 = '1'
+$env:RUN_SA54_OLLAMA = '1'
+try {
+    uv run --locked python -m pytest -q -s tests/test_sa57.py tests/test_grounded_answers_ollama.py
+} finally {
+    Remove-Item Env:RUN_SA57, Env:RUN_SA54_OLLAMA -ErrorAction SilentlyContinue
+}
+```
+
+### FastAPI, pgvector et Ollama
+
+Utiliser une instance PostgreSQL locale jetable avec pgvector et le schéma du dépôt déjà appliqué. Configurer l’environnement de test de Khaled avec son propre répertoire de fichiers, ses secrets de test et son `DATABASE_URL` local. Pour reproduire le corpus, charger exactement une fois chacun des 15 DOCX dans cette instance vide via l’administration. Affecter chaque fichier à l’établissement indiqué dans son nom, choisir `tuition_fees` pour les grilles tarifaires et préciser `2026-2027` pour ces grilles. Publier les 15 enregistrements, traiter leurs jobs puis vérifier qu’ils sont indexés. Depuis `backend/` dans le terminal du serveur.
+
+```powershell
+$env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
+$env:LLM_MODEL = 'qwen3.5:9b'
+$env:EMBEDDING_MODEL = 'qwen3-embedding:0.6b'
+$env:OLLAMA_THINK = 'false'
+$env:LLM_STRUCTURED_TEMPERATURE = '0'
+$env:LLM_CONTEXT_TOKENS = '4096'
+$env:LLM_MAX_OUTPUT_TOKENS = '512'
+uv run --locked python -m scripts.run_indexer --once --no-retry
+uv run --locked fastapi run main.py --host 127.0.0.1 --port 8000
+```
+
+Depuis un second terminal PowerShell 7, utiliser les commandes suivantes. Chaque appel crée une conversation. Les messages d’un même appel partagent l’historique. La commande vérifie HTTP 201 et relit les réponses enregistrées avec leurs métadonnées.
+
+```powershell
+$base = 'http://127.0.0.1:8000/api/v1'
+$visitor = Invoke-RestMethod "$base/visitor-sessions" -Method Post
+$headers = @{ Authorization = "Bearer $($visitor.access_token)" }
+function Invoke-SA57Conversation([string[]]$Messages) {
+    $conversation = Invoke-RestMethod "$base/conversations" -Method Post -Headers $headers `
+        -ContentType 'application/json' -Body '{"channel":"text","language":"fr"}'
+    $posted = foreach ($message in $Messages) {
+        $body = @{ content = $message; content_type = 'text'; language = 'fr' } | ConvertTo-Json -Compress
+        $response = Invoke-WebRequest "$base/conversations/$($conversation.id)/messages" -UseBasicParsing `
+            -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' `
+            -Body ([Text.Encoding]::UTF8.GetBytes($body))
+        if ($response.StatusCode -ne 201) { throw "HTTP $($response.StatusCode)" }
+        $exchange = $response.Content | ConvertFrom-Json
+        Write-Host "$($response.StatusCode) $($response.Headers['X-Request-ID'])"
+        $exchange.assistant_message
+    }
+    $saved = Invoke-RestMethod "$base/conversations/$($conversation.id)" -Headers $headers
+    $savedAssistant = @($saved.messages | Where-Object role -eq 'assistant')
+    if ((ConvertTo-Json -InputObject @($posted) -Depth 8 -Compress) -ne
+        (ConvertTo-Json -InputObject $savedAssistant -Depth 8 -Compress)) {
+        throw "Les réponses relues diffèrent des réponses enregistrées."
+    }
+    $saved.messages | ConvertTo-Json -Depth 8
+}
+
+Invoke-SA57Conversation @("À l’IIT, le test d’admission est-il toujours confirmé pour le cycle ingénieur ?")
+Invoke-SA57Conversation @("Quelles sont les dates semestrielles en première année de génie civil à l’IIT au barème standard 2026-2027 ?")
+Invoke-SA57Conversation @("Quel total annuel en première année de génie civil à l’IIT au barème standard 2026-2027 ?")
+Invoke-SA57Conversation @(
+    "Quel est le montant des deux tranches en deuxième année informatique anglophone à l’IIT pour un étranger en 2026-2027 ?",
+    'Le cycle ingénieur.'
+)
+Invoke-SA57Conversation @("Quel est le montant des deux tranches en deuxième année de licence informatique anglophone à l’IIT pour un étranger en 2026-2027 ?")
+Invoke-SA57Conversation @(
+    "Quel tarif annuel en première année de génie informatique francophone à l’IIT pour un diplômé NAU 2025-2026 en 2026-2027 ?",
+    'Quel tarif annuel pour le même cursus au barème standard ?',
+    'Quelle est la différence entre ces deux barèmes ?'
+)
+Invoke-SA57Conversation @('Combien coûte une licence de gestion à l’ISB en 2026-2027 ?')
+Invoke-SA57Conversation @(
+    "Quel prix en première année du cycle ingénieur à l’IIT en 2026-2027 ?",
+    'Génie informatique.',
+    'Le barème standard.',
+    'Francophone.'
+)
+```
+
+| Cas | Contrôle à relever dans la réponse et les citations |
+| --- | --- |
+| Q03 | Le dossier et l’entretien sont mentionnés. Le test reste à confirmer selon la cohorte, avec la procédure IIT en référence. |
+| C08 | Les dates semestrielles restent à confirmer. La réponse cite l’échéancier et écarte les dates mensuelles. |
+| C09 | 5 800 TND, devise présumée, avec la grille standard IIT de génie civil. |
+| C10 | La première question demande de choisir entre Licence et cycle ingénieur. Le cycle ingénieur renvoie l’avertissement cité sur le PDF et laisse les tranches à confirmer. La Licence explicite donne 1 017 € et 1 018 € avec la grille correspondante et sans question sur le cycle. |
+| C11–C13 | 6 800 TND pour les diplômés NAU 2025-2026, 7 800 TND au barème standard, 1 000 TND d’écart si chiffré. Vérifier la réserve de devise pour chaque montant, le cursus, l’année et les deux références distinctes dans la comparaison. |
+| C14 | `insufficient_evidence`, sans prix ni citation IIT ou hors sujet. La vérification réelle reste en attente. |
+| C15 | Une précision par tour parmi filière, catégorie et langue. Le prix cité correspond à la filière francophone et au barème standard une fois toutes les précisions fournies. |
+
+Rejouer aussi les autres cas Q01–Q15 et C01–C15 avec les messages et contextes de ce document. Vérifier sur C01–C04 que les réponses directes ont `grounding: null`, et sur C05–C07 que le routage antérieur est conservé. Répéter C10 et C11–C14 sur une conversation de candidat avec un compte de test et son Bearer sur la route de messages candidat de Swagger. Conserver les résultats par scénario avant de recalculer les scores.

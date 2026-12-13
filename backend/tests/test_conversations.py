@@ -173,7 +173,7 @@ class FakeConnection:
             ]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])))
             return Cursor(rows=rows)
-        if query.startswith("select id, role, content, created_at from conversation_message"):
+        if query.startswith("select id, role, content, created_at, grounding from conversation_message"):
             conversation_id, limit = params
             rows = [row for row in self.message_rows if row["conversation_id"] == conversation_id]
             rows.sort(key=lambda row: (row["created_at"], str(row["id"])), reverse=True)
@@ -397,7 +397,8 @@ def test_owner_can_retrieve_history_and_other_session_gets_not_found(api, monkey
         ("first", []),
         ("second", [
             {"role": "user", "content": "first"},
-            {"role": "assistant", "content": first.json()["assistant_message"]["content"]},
+            {"role": "assistant", "content": first.json()["assistant_message"]["content"],
+             "grounding_status": "insufficient_evidence"},
         ]),
     ]
 

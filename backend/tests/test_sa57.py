@@ -3,6 +3,7 @@
 import math
 import os
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -60,8 +61,11 @@ def replay(local_agent):
                     source_url=None, academic_year="2026-2027" if "Frais 2026-2027" in chunk.content else None,
                 ))
         vectors = embeddings.embed([h["content"] for h in hits])
-        queries = {q: embeddings.embed([q])[0] for q in questions}
-        patch.setattr(document_retrieval, "embed", lambda texts: [queries[q] for q in texts])
+        @lru_cache
+        def embed_query(query):
+            return embeddings.embed([query])[0]
+
+        patch.setattr(document_retrieval, "embed", lambda texts: [embed_query(q) for q in texts])
 
         def search(conn, vector, *, limit, institution, **kwargs):
             assert conn is None
@@ -97,6 +101,8 @@ def test_answer(replay, number):
         assert result.status == "insufficient_evidence" and not result.sources
         return
     assert result.status == "answered" and matches(result.sources, TARGETS[number - 1]), result
+    if number == 3:
+        assert all(term in result.answer.lower() for term in ("dossier", "entretien", "cohorte")), result
     if number in PRICES:
         amounts = {_amount(m) for m in _MONEY.finditer(result.answer)}
         assert PRICES[number] <= {float(value) for value, currency in amounts if currency == "EUR"}
@@ -120,11 +126,11 @@ MBA = [{"role": "user", "content": "Je regarde le MBA de l'ISB."},
 def test_chat_route(local_agent, monkeypatch, message, history, expected):
     searches = []
 
-    def search(conn, question, *, resolved_query):
-        searches.append(resolved_query)
-        return grounded_answers.GroundedAnswer(status="insufficient_evidence", answer="Test")
+    def search(conn, question, **kwargs):
+        searches.append(question)
+        return []
 
-    monkeypatch.setattr(grounded_answers, "answer_question", search)
+    monkeypatch.setattr(grounded_answers, "retrieve_passages", search)
     result = agent.respond(None, message, history=history)
     print(message, result, searches)
     if expected == "search":
@@ -138,3 +144,75 @@ def test_chat_route(local_agent, monkeypatch, message, history, expected):
             assert isinstance(result, str) and result.strip()
             if expected == "recall":
                 assert "math" in result.lower() and "programm" in result.lower()
+
+
+def reliability_turn(message, history=None):
+    result = agent.respond(None, message, history=history or ())
+    assert not isinstance(result, str), result
+    if history is not None:
+        history.extend(({"role": "user", "content": message}, {"role": "assistant", "content": result.answer}))
+    print(message, result.status, result.answer, [source.title for source in result.sources])
+    return result
+
+
+def test_c08_unconfirmed_dates(replay):
+    result = reliability_turn(
+        "Quelles sont les dates semestrielles en première année de génie civil à l’IIT au barème standard 2026-2027 ?",
+    )
+    assert "confirm" in result.answer.lower() and not re.search(r"\b\d{1,2}/\d{1,2}/20\d{2}\b", result.answer)
+
+
+def test_c09_presumed_currency(replay):
+    result = reliability_turn(
+        "Quel total annuel en première année de génie civil à l’IIT au barème standard 2026-2027 ?",
+    )
+    assert matches(result.sources, ("IIT_05", "Génie civil"))
+    assert (5800, "TND") in {_amount(m) for m in _MONEY.finditer(result.answer)}
+
+
+def test_c10_cycle_then_unverified_schedule(replay):
+    question = ("Quel est le montant des deux tranches en deuxième année informatique anglophone "
+                "à l’IIT pour un étranger en 2026-2027 ?")
+    history = []
+    result = reliability_turn(question, history)
+    assert result.status == "clarification_needed" and all(s in result.answer for s in ("licence", "cycle ingénieur"))
+    result = reliability_turn("Le cycle ingénieur.", history)
+    assert result.status == "insufficient_evidence" and "incohérents" in result.answer
+    assert matches(result.sources, ("IIT_08", "informatique anglophone — 2e"))
+    assert not _MONEY.search(result.answer)
+    result = reliability_turn(question.replace("informatique", "de licence informatique"))
+    assert result.status == "answered" and matches(result.sources, ("IIT_09", "informatique anglophone — 2e"))
+    assert {(1017, "EUR"), (1018, "EUR")} <= {_amount(m) for m in _MONEY.finditer(result.answer)}
+
+
+def test_c11_c12_c13_conversation(replay):
+    history = []
+    for message, expected_prices, prefixes in (
+        ("Quel tarif annuel en première année de génie informatique francophone à l’IIT pour un diplômé "
+         "NAU 2025-2026 en 2026-2027 ?", {6800}, {"IIT_10"}),
+        ("Quel tarif annuel pour le même cursus au barème standard ?", {7800}, {"IIT_05"}),
+        ("Quelle est la différence entre ces deux barèmes ?", {6800, 7800}, {"IIT_05", "IIT_10"}),
+    ):
+        result = reliability_turn(message, history)
+        assert result.status == "answered"
+        assert {source.title[:6] for source in result.sources} == prefixes
+        assert expected_prices <= {value for value, currency in map(_amount, _MONEY.finditer(result.answer))
+                                   if currency == "TND"}
+
+
+def test_c14_unavailable_isb_tuition(replay):
+    result = reliability_turn("Combien coûte une licence de gestion à l’ISB en 2026-2027 ?")
+    assert result.status == "insufficient_evidence" and not result.sources and not _MONEY.search(result.answer)
+
+
+def test_c15_progressive_clarification(replay):
+    history = []
+    for message in (
+        "Quel prix en première année du cycle ingénieur à l’IIT en 2026-2027 ?",
+        "Génie informatique.", "Le barème standard.",
+    ):
+        result = reliability_turn(message, history)
+        assert result.status == "clarification_needed" and result.answer.count("?") == 1 and not result.sources
+    result = reliability_turn("Francophone.", history)
+    assert result.status == "answered" and matches(result.sources, ("IIT_05", "Génie informatique"))
+    assert (7800, "TND") in {_amount(m) for m in _MONEY.finditer(result.answer)}

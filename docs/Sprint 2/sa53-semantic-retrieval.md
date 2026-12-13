@@ -13,6 +13,8 @@ The service embeds the question with the configured embedding model and ranks pa
 
 The service fetches up to 12 candidates and returns up to three passages. A single explicit IIT or ISB scopes the search unless the caller already set an institution. Tariff headings help exclude unrelated years, student categories and language tracks. Requested payment plans and both tracks in a comparison take priority. Other candidates retain cosine order. Within a document version, it keeps the highest-ranked copy of repeated text after normalizing whitespace. Matching passages from different documents retain their own citations.
 
+Tariff searches with an unresolved cycle and a specified study year, or with multiple requested categories, consider up to 50 vector candidates. The ranker reserves space for matching categories and tracks before returning up to three passages. SA-54 also checks applicable headings from current published tariff documents for unresolved cycle, language track or year independently of similarity ranking. The academic year of a tariff and the graduation cohort for a preferential rate are tracked separately when reading headings and questions.
+
 A result carries the passage text, similarity, chunk ID, document ID and version, title, and available heading, PDF page range, source URL, and academic year. The service returns an empty list when no eligible passages match the filters. Embedding and database errors propagate to the caller. Similarity cutoff evaluation belongs to SA-57/58.
 
 ## Verification
