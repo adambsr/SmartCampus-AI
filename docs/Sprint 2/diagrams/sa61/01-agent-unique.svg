@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-labelledby="title desc"><title id="title">Architecture à agent unique</title><desc id="desc">Une seule boucle de sélection des outils, pilotée par le LLM.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#647B90"/></marker></defs>
+<rect x="0" y="0" width="1360" height="900" rx="0" fill="#F4F7FA" stroke="#F4F7FA" stroke-width="1.5"/>
+<text x="48" y="38" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#526579" text-anchor="start" letter-spacing="1.7">SMARTCAMPUS AI  /  SA-61</text>
+<text x="48" y="86" font-family="Arial, Liberation Sans, sans-serif" font-size="34" font-weight="700" fill="#172B40" text-anchor="start" letter-spacing="0">Architecture à agent unique</text>
+<text x="48" y="116" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Une seule boucle de sélection des outils, pilotée par le LLM.</text>
+<text x="1312" y="38" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#526579" text-anchor="end" letter-spacing="1.1">OPTION 1 / 3</text>
+<path d="M48 134 H1312" fill="none" stroke="#D6E0E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="460" y="151" width="440" height="69" rx="12" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="680.0" y="182.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Visiteur / Candidat</text>
+<text x="680.0" y="207.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Conversation et réponses</text>
+<path d="M680 220 L680 246" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="460" y="246" width="440" height="69" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="680.0" y="277.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">API conversation — FastAPI</text>
+<text x="680.0" y="302.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Identité, session et historique</text>
+<path d="M680 315 L680 342" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="400" y="342" width="560" height="93" rx="12" fill="#E8F0FD" stroke="#4677B6" stroke-width="1.5"/>
+<text x="680.0" y="374.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Agent unique — LLM</text>
+<text x="680.0" y="399.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Compréhension, choix des outils, synthèse</text>
+<text x="680.0" y="421.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Boucle bornée : appels et résultats</text>
+<path d="M680 435 L680 466" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="260" y="466" width="840" height="72" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="680.0" y="498.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Exécution contrôlée des outils</text>
+<text x="680.0" y="523.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Droits, paramètres, confirmation et limites d’appels</text>
+<path d="M680 538 V554 H260 V568" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M680 554 V568" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M680 554 H1100 V568" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="568" width="390" height="72" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="260.0" y="600.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">RAG officiel</text>
+<text x="260.0" y="625.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Recherche et sources</text>
+<rect x="485" y="568" width="390" height="72" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="680.0" y="600.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Catalogue et orientation</text>
+<text x="680.0" y="625.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Formations, admission, tarifs</text>
+<rect x="905" y="568" width="390" height="72" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="1100.0" y="600.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Services candidats</text>
+<text x="1100.0" y="625.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Équivalence, préinscription, RDV</text>
+<path d="M260 640 V670" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M680 640 V670" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M1100 640 V670" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="65" y="670" width="1230" height="66" rx="12" fill="#FFFFFF" stroke="#A8B8C8" stroke-width="1.5"/>
+<text x="680.0" y="699.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">PostgreSQL / pgvector</text>
+<text x="680.0" y="724.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Données métier, conversations et corpus officiel</text>
+<path d="M48 830 H1312" fill="none" stroke="#D6E0E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="48" y="846" width="20" height="20" rx="4" fill="#E8F0FD" stroke="#4677B6" stroke-width="1.5"/>
+<text x="78" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Décision conversationnelle</text>
+<rect x="410" y="846" width="20" height="20" rx="4" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="440" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Traitement backend</text>
+<rect x="775" y="846" width="20" height="20" rx="4" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="805" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Intervention humaine</text>
+<text x="48" y="885" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Les décisions académiques officielles restent humaines ; aucun accès SQL direct pour le LLM.</text>
+</svg>

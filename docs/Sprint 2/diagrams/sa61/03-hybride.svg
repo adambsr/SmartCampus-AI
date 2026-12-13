@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900" viewBox="0 0 1360 900" role="img" aria-labelledby="title desc"><title id="title">Architecture hybride — retenue</title><desc id="desc">Un LLM conversationnel, des workflows déterministes et des décisions humaines.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#647B90"/></marker></defs>
+<rect x="0" y="0" width="1360" height="900" rx="0" fill="#F4F7FA" stroke="#F4F7FA" stroke-width="1.5"/>
+<text x="48" y="38" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#526579" text-anchor="start" letter-spacing="1.7">SMARTCAMPUS AI  /  SA-61</text>
+<text x="48" y="86" font-family="Arial, Liberation Sans, sans-serif" font-size="34" font-weight="700" fill="#172B40" text-anchor="start" letter-spacing="0">Architecture hybride — retenue</text>
+<text x="48" y="116" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Un LLM conversationnel, des workflows déterministes et des décisions humaines.</text>
+<text x="1312" y="38" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#526579" text-anchor="end" letter-spacing="1.1">OPTION 3 / 3</text>
+<path d="M48 134 H1312" fill="none" stroke="#D6E0E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="460" y="151" width="440" height="69" rx="12" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="680.0" y="182.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Visiteur / Candidat</text>
+<text x="680.0" y="207.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Conversation et réponses</text>
+<path d="M680 220 L680 246" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="460" y="246" width="440" height="69" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="680.0" y="277.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">API conversation — FastAPI</text>
+<text x="680.0" y="302.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Identité, session et historique</text>
+<path d="M680 315 L680 340" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="365" y="340" width="630" height="74" rx="12" fill="#E8F0FD" stroke="#4677B6" stroke-width="1.5"/>
+<text x="680.0" y="373.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Orchestrateur conversationnel</text>
+<text x="680.0" y="398.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">LangChain Core + Ollama · intention et choix d’outil</text>
+<path d="M680 414 L680 439" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="235" y="439" width="890" height="72" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="680.0" y="471.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Contrôle d’exécution — FastAPI</text>
+<text x="680.0" y="496.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Outils autorisés · droits · validation · limites · journalisation</text>
+<path d="M680 511 V525 H310 V541" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<path d="M680 511 V525 H1050 V541" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="65" y="541" width="490" height="81" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="310.0" y="567.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Outils de consultation</text>
+<text x="310.0" y="592.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">RAG et sources officielles</text>
+<text x="310.0" y="614.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Catalogue, prérequis, tarifs, orientation</text>
+<rect x="805" y="541" width="490" height="81" rx="12" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="1050.0" y="567.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Workflows métier déterministes</text>
+<text x="1050.0" y="592.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Collecte, récapitulatif, état, confirmation</text>
+<text x="1050.0" y="614.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Préinscription, rendez-vous, équivalence</text>
+<rect x="575" y="546" width="210" height="71" rx="12" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="680.0" y="578.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Candidat</text>
+<text x="680.0" y="603.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Confirme l’action</text>
+<path d="M785 581 H805" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="805" y="650" width="490" height="64" rx="12" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="1050.0" y="678.5" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">Validation humaine</text>
+<text x="1050.0" y="703.5" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Admin : équivalence · Responsable : RDV / entretiens</text>
+<path d="M1050 622 V650" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M310 622 V750" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M1295 590 H1322 V736 H1050 V750" fill="none" stroke="#647B90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="65" y="750" width="1230" height="65" rx="12" fill="#FFFFFF" stroke="#A8B8C8" stroke-width="1.5"/>
+<text x="680.0" y="779.0" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#172B40" text-anchor="middle" letter-spacing="0">PostgreSQL / pgvector</text>
+<text x="680.0" y="804.0" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="400" fill="#526579" text-anchor="middle" letter-spacing="0">Historique, état des démarches, catalogue et passages indexés</text>
+<path d="M48 830 H1312" fill="none" stroke="#D6E0E9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="48" y="846" width="20" height="20" rx="4" fill="#E8F0FD" stroke="#4677B6" stroke-width="1.5"/>
+<text x="78" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Décision conversationnelle</text>
+<rect x="410" y="846" width="20" height="20" rx="4" fill="#E6F4F1" stroke="#3C8D80" stroke-width="1.5"/>
+<text x="440" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Traitement backend</text>
+<rect x="775" y="846" width="20" height="20" rx="4" fill="#FFF2DE" stroke="#BB8542" stroke-width="1.5"/>
+<text x="805" y="862" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Intervention humaine</text>
+<text x="48" y="885" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="400" fill="#526579" text-anchor="start" letter-spacing="0">Le backend pilote les étapes et garde la maîtrise des écritures ; l’IA ne valide jamais une décision académique.</text>
+</svg>
