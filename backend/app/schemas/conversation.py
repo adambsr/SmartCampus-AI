@@ -42,7 +42,7 @@ class MessageResponse(BaseModel):
 
 class GroundedAssistantMessageResponse(MessageResponse):
     role: Literal["assistant"]
-    grounding: GroundedMessageMetadata
+    grounding: GroundedMessageMetadata | None
 
 
 class MessageExchange(BaseModel):

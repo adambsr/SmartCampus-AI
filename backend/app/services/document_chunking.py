@@ -195,9 +195,26 @@ def _overlap(previous: list[_Piece], incoming: _Piece, budget: _Budget) -> list[
     return tail
 
 
+_PAYMENT_SECTION = re.compile(
+    r"(?=(?:Paiement|Échéancier)\s+(?:mensuel|trimestriel|semestriel)\b)", re.I,
+)
+
+
 def _pack_section(section: Section, budget: _Budget) -> Iterator[list[_Piece]]:
     current: list[_Piece] = []
     for block in section.blocks:
+        # Keep each installment plan with its own dates and uncertainty notes.
+        # Restart overlap at schedule boundaries just as for a new heading.
+        if isinstance(block, TextBlock) and "frais" in budget.heading.lower() and not budget.fits(block.text):
+            plans = [part.strip() for part in _PAYMENT_SECTION.split(block.text) if part.strip()]
+            if len(plans) > 1:
+                if current:
+                    yield current
+                    current = []
+                for plan in plans:
+                    group = Section(section.heading_path, (TextBlock(plan, block.page_number),))
+                    yield from _pack_section(group, budget)
+                continue
         pieces = _prose_pieces(block, budget) if isinstance(block, TextBlock) else _table_pieces(block, budget)
         for piece in pieces:
             if current and not budget.fits(_body([*current, piece])):

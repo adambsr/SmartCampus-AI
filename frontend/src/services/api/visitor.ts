@@ -27,7 +27,7 @@ export type ChatMessage = {
 }
 export type MessageExchange = {
   user_message: ChatMessage
-  assistant_message: ChatMessage & { role: 'assistant'; grounding: Grounding }
+  assistant_message: ChatMessage & { role: 'assistant' }
 }
 export type ChatConversation = { id: string; visitor_session_id: string; status: string; created_at: string; messages: ChatMessage[] }
 type StoredGuest = { id: string; refresh_token: string; conversation_id?: string }

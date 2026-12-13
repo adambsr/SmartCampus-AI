@@ -3,6 +3,9 @@ from datetime import datetime, timezone
 from unittest.mock import Mock
 
 import pytest
+from tokenizers import Tokenizer
+from tokenizers.models import WordLevel
+from tokenizers.pre_tokenizers import Whitespace
 
 from app.core.config import Settings
 from app.core.errors import AppError
@@ -33,6 +36,7 @@ def dependencies(monkeypatch):
     monkeypatch.setattr(service, "get_settings", lambda: settings)
     monkeypatch.setattr(service, "OllamaChatModel", lambda settings: model)
     monkeypatch.setattr(service, "retrieve_passages", retrieve)
+    monkeypatch.setattr(service, "get_llm_tokenizer", lambda settings: None)
     return model, retrieve
 
 
@@ -75,6 +79,22 @@ def test_conflicting_evidence_returns_both_citations(dependencies):
     assert result.status == "insufficient_evidence"
     assert [source.reference for source in result.sources] == [1, 2]
     assert "800 DT [1]." in result.answer and "900 DT [2]." in result.answer
+
+
+def test_grounded_evidence_budget_uses_tokens_instead_of_utf8_bytes(monkeypatch, dependencies):
+    model, retrieve = dependencies
+    tokenizer = Tokenizer(WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    tokenizer.pre_tokenizer = Whitespace()
+    monkeypatch.setattr(service, "get_llm_tokenizer", lambda settings: tokenizer)
+    evidence = "Échéance " * 200
+    retrieve.return_value = [passage(1, evidence), passage(2, evidence)]
+    model.generate_json.return_value = draft("supported", "La réponse [2].")
+
+    result = service.answer_question(Mock(), "Quelles sont les échéances ?")
+
+    user_message = model.generate_json.call_args.args[0][-1]
+    assert len(json.loads(user_message["content"])["passages"]) == 2
+    assert result.sources[0].document_id == 12
 
 
 def test_follow_up_searches_the_resolved_question(dependencies):
@@ -223,3 +243,40 @@ def test_provider_failure_propagates(dependencies):
     with pytest.raises(AppError) as error:
         service.answer_question(Mock(), "Quand commence la formation ?")
     assert error.value.code == "LLM_TIMEOUT"
+
+
+def test_retries_unverified_amount_without_changing_original_source(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Total 3 100,000 EUR")]
+    model.generate_json.side_effect = [
+        draft("supported", "Le montant est de 3 100 000 EUR [1]."),
+        draft("supported", "Le montant est de 3100 EUR [1]."),
+    ]
+    answer = service.answer_question(None, "Combien ?")
+    assert model.generate_json.call_count == 2
+    assert "3100 EUR" in model.generate_json.call_args.args[0][-1]["content"]
+    assert answer.answer == "Le montant est de 3100 EUR [1]."
+    assert retrieve.return_value[0].content == "Total 3 100,000 EUR"
+
+
+@pytest.mark.parametrize("reply", [
+    draft("partial", "Les frais ne sont pas disponibles."),
+    draft("supported", "Le montant est de 3100 TND [1]."),
+    draft("supported", "Le paiement est prévu le 30 avril 2028 [1]."),
+])
+def test_unsupported_amount_or_date_and_empty_partial_abstain(dependencies, reply):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Total 3 100,000 EUR. Paiement le 30/04/2027.")]
+    model.generate_json.return_value = reply
+    answer = service.answer_question(None, "Combien et quand ?")
+    assert answer.status == "insufficient_evidence" and not answer.sources
+
+
+def test_unrelated_background_after_missing_detail_does_not_count(dependencies):
+    model, retrieve = dependencies
+    retrieve.return_value = [passage(1, "Le MBA est proposé à Sfax.")]
+    model.generate_json.return_value = draft(
+        "partial", "Les passages fournis ne mentionnent pas les salles. Le MBA est proposé à Sfax [1].",
+    )
+    answer = service.answer_question(None, "Où sont les salles du MBA ?")
+    assert answer.status == "insufficient_evidence" and not answer.sources

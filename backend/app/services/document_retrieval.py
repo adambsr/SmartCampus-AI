@@ -1,5 +1,6 @@
 """SA-53 semantic retrieval over the published document corpus."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -29,6 +30,50 @@ class RetrievedPassage:
     academic_year: str | None = None
 
 
+_YEARS = ("première", "deuxième", "troisième", "quatrième", "cinquième", "sixième")
+
+
+def _study_years(text: str) -> set[int]:
+    years = set()
+    for index, name in enumerate(_YEARS, 1):
+        if re.search(rf"\b(?:{name}|{index}(?:re|ère|ere|e|ème|eme))\s+année\b", text, re.I):
+            years.add(index)
+    return years
+
+
+def _select_candidates(question: str, candidates: list[dict]) -> list[dict]:
+    """Keep tariff rows matching the requested cohort and cover both tracks."""
+    years = _study_years(question)
+    tracks = [t for t in ("anglophone", "francophone") if t in question.lower()]
+    categories = set(re.findall(r"étranger|standard|nau\b", question.lower()))
+    plans = set(re.findall(r"mensuel|trimestriel|semestriel", question.lower()))
+    selected_plans = []
+    selected = []
+    for hit in candidates:
+        heading = (hit["heading_path"] or "").lower()
+        if "frais" in heading:
+            row_years = _study_years(heading)
+            if years and row_years and not years.intersection(row_years):
+                continue
+            if categories and row_years and not any(c in heading for c in categories):
+                continue
+            if tracks and any(t in heading for t in ("anglophone", "francophone")):
+                if not any(t in heading for t in tracks):
+                    continue
+            if plans and any(plan in hit["content"].lower() for plan in plans):
+                selected_plans.append(hit)
+                continue
+        selected.append(hit)
+    selected = selected_plans + selected
+    if len(tracks) == 2:
+        for track in reversed(tracks):
+            for i, hit in enumerate(selected):
+                if track in (hit["heading_path"] or "").lower():
+                    selected.insert(0, selected.pop(i))
+                    break
+    return selected
+
+
 def retrieve_passages(
     conn: Connection,
     question: str,
@@ -38,6 +83,9 @@ def retrieve_passages(
     document_types: Sequence[str] | None = None,
 ) -> list[RetrievedPassage]:
     """Return up to three ranked passages with their citation metadata."""
+    campuses = set(re.findall(r"\b(?:IIT|ISB)\b", question.upper()))
+    if institution is None and len(campuses) == 1:
+        institution = campuses.pop()
     query_embedding = embed([question.strip()])[0]
     candidates = search_chunks(
         conn,
@@ -51,7 +99,7 @@ def retrieve_passages(
 
     passages: list[RetrievedPassage] = []
     seen: set[tuple[int, int, str]] = set()
-    for hit in candidates:
+    for hit in _select_candidates(question, candidates):
         key = (hit["document_id"], hit["document_version"], " ".join(hit["content"].split()))
         if key in seen:
             continue

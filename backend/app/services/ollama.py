@@ -48,7 +48,7 @@ class OllamaChatModel:
             payload["think"] = settings.ollama_think
         if schema is not None:
             payload["format"] = schema
-            payload["options"]["temperature"] = 0
+            payload["options"]["temperature"] = settings.llm_structured_temperature
         headers = {}
         if settings.ollama_api_key is not None:
             headers["Authorization"] = f"Bearer {settings.ollama_api_key.get_secret_value()}"

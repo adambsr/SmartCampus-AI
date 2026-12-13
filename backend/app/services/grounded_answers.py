@@ -13,7 +13,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.schemas.grounded_answer import GroundedAnswer, GroundedSource
-from app.services.conversation_context import build_chat_messages
+from app.services import fee_evidence
+from app.services.conversation_context import build_chat_messages, get_llm_tokenizer
 from app.services.document_retrieval import retrieve_passages
 from app.services.ollama import OllamaChatModel
 
@@ -49,6 +50,10 @@ ANSWER_RULES = (
     "Use only passages that establish a requested fact for the correct program, period, and category. "
     "Ignore all other passages entirely. Omit their names, content, and numbers, even when explaining "
     "why a passage was excluded.\n"
+    "Preserve exact amounts and currencies. Cite every sentence containing an amount or a date. "
+    "Keep monthly, quarterly and semester schedules separate. Never infer unconfirmed dates. "
+    "If only a fee is requested and the price is unknown, choose missing, even if a passage "
+    "explicitly says there is no published tariff. "
     "Classify the evidence before writing the answer:\n"
     "- conflicting: two applicable passages give incompatible values for the same requested fact. "
     "Choose conflicting even when each value is clearly stated in its own document. "
@@ -70,6 +75,16 @@ ANSWER_RULES = (
     "when helpful. A past program start date does not establish that registration is closed. Be brief."
 )
 CITATION = re.compile(r"\[([0-9]+)\]")
+
+
+# A partial answer must lead with supported information. If the first
+# sentence disclaims the requested fact, a citation to background later
+# in the reply cannot establish it.
+_MISSING_OPENING = re.compile(
+    r"^(?:les? |ces |aucun |aucune )?(?:passages?|documents?|sources?|extraits?)\b"
+    r"[^.!?]*?\b(?:ne\s+\w+\s+pas|n['’]\w+\s+pas|ne\s+\w+\s+aucun\w*)\b",
+    re.I,
+)
 
 
 class _ResolvedQuestion(BaseModel):
@@ -99,6 +114,7 @@ def answer_question(
     question: str,
     *,
     history: Sequence[Mapping[str, str]] = (),
+    resolved_query: str | None = None,
     institution: str | None = None,
     program_code: str | None = None,
     document_types: Sequence[str] | None = None,
@@ -108,15 +124,16 @@ def answer_question(
     if not question:
         raise AppError("INVALID_QUESTION", "Provide a non-empty question.", 422)
 
-    search_question = question
+    search_question = resolved_query or question
     settings = get_settings()
     model = OllamaChatModel(settings)
-    resolve_messages = build_chat_messages(
-        system_prompt=f"{RESOLVE_QUESTION}\n{LANGUAGE_INSTRUCTION}",
-        content=question,
-        history=history,
-        settings=settings,
-    )
+    tokenizer = get_llm_tokenizer(settings)
+    resolve_messages = []
+    if history and resolved_query is None:
+        resolve_messages = build_chat_messages(
+            system_prompt=f"{RESOLVE_QUESTION}\n{LANGUAGE_INSTRUCTION}",
+            content=question, history=history, settings=settings, tokenizer=tokenizer,
+        )
     if len(resolve_messages) > 2:
         try:
             resolved = _ResolvedQuestion.model_validate_json(
@@ -163,13 +180,14 @@ def answer_question(
     today = datetime.now(ZoneInfo("Africa/Tunis")).date().isoformat()
     # Reserve the prompt budget for the best-ranked evidence. Remove whole passages
     # from the end so excerpts and their citation numbers stay aligned.
+    excerpts = [fee_evidence.excerpt(search_question, p.content) for p in passages]
     while True:
         payload = {
             "aujourd_hui": today,
             "question": question,
             "passages": [
                 {"reference": index, "titre": passage.title, "annee_academique": passage.academic_year,
-                 "texte": passage.content}
+                 "texte": excerpts[index - 1]}
                 for index, passage in enumerate(passages, start=1)
             ],
         }
@@ -182,6 +200,7 @@ def answer_question(
                 content=content,
                 history=(),
                 settings=settings,
+                tokenizer=tokenizer,
             )
             break
         except AppError as error:
@@ -189,20 +208,41 @@ def answer_question(
                 raise
             passages = passages[:-1]
 
-    try:
-        draft = _AnswerDraft.model_validate_json(model.generate_json(messages, _AnswerDraft.model_json_schema()))
-    except ValidationError:
-        raise _invalid_response() from None
-    references = list(dict.fromkeys(CITATION.findall(draft.answer)))
     allowed = {str(index): passage for index, passage in enumerate(passages, start=1)}
-    if any(reference not in allowed for reference in references):
-        raise _invalid_response()
-    if draft.evidence == "missing":
-        return GroundedAnswer(status="insufficient_evidence", answer=NO_EVIDENCE_ANSWER)
+    evidence = {key: excerpts[int(key) - 1] for key in allowed}
+    for attempt in range(2):
+        try:
+            draft = _AnswerDraft.model_validate_json(model.generate_json(messages, _AnswerDraft.model_json_schema()))
+        except ValidationError:
+            raise _invalid_response() from None
+        references = list(dict.fromkeys(CITATION.findall(draft.answer)))
+        if any(reference not in allowed for reference in references):
+            raise _invalid_response()
+        opening = re.split(r"[.!?]\s+", draft.answer, maxsplit=1)[0]
+        disclaimer = _MISSING_OPENING.match(opening) and not CITATION.search(opening)
+        if draft.evidence == "missing" or (draft.evidence == "partial" and not references) or (
+            disclaimer and draft.evidence != "conflicting"
+        ):
+            return GroundedAnswer(status="insufficient_evidence", answer=NO_EVIDENCE_ANSWER)
+        if len(references) < (2 if draft.evidence == "conflicting" else 1):
+            raise _invalid_response()
+        if fee_evidence.verified(draft.answer, evidence):
+            break
+        if attempt:
+            return GroundedAnswer(status="insufficient_evidence", answer=NO_EVIDENCE_ANSWER)
+        retry_prompt = messages[0]["content"] + (
+            "\nCheck each price, currency and date. Cite the matching excerpt in EACH sentence. "
+            "Copy digits exactly. Omit uncertain values."
+        )
 
-    minimum_citations = 2 if draft.evidence == "conflicting" else 1
-    if len(references) < minimum_citations:
-        raise _invalid_response()
+        try:
+            messages = build_chat_messages(
+                system_prompt=retry_prompt, content=content, history=(), settings=settings, tokenizer=tokenizer,
+            )
+        except AppError as error:
+            if error.code != "LLM_INPUT_TOO_LONG":
+                raise
+            return GroundedAnswer(status="insufficient_evidence", answer=NO_EVIDENCE_ANSWER)
 
     sources = []
     for reference in references:

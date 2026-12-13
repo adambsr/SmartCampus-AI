@@ -2,13 +2,15 @@
 
 SA-54 gives SA-55 a backend function that turns the candidate's question and authorized conversation history into a French answer with sources from [SA-53](sa53-semantic-retrieval.md).
 
-The resolver and answer generator use English system instructions with French examples for search queries and user-facing text.
+SA-57 routes both chat endpoints through the configured system prompt. Ordinary chat and clarification skip search. Search calls pass a resolved query to SA-54 so it does not repeat the history resolver. Direct SA-54 callers can still supply history for query resolution. The Qwen tokenizer budgets both stages when available.
+
+Fee excerpts sent to the model normalize French decimal amounts, preserve precision and isolate requested payment schedules. The source text remains intact. The backend checks recognized monetary amounts with currencies and complete dates against the excerpts cited in each sentence. One failed check triggers a retry. A second failure or a partial answer with no references returns insufficient evidence. A reply opening with an uncited French disclaimer about missing evidence also abstains, even when a later sentence cites background information. Give the verified part first. These checks do not validate every natural-language claim.
 
 ## Backend contract
 
 ```python
 answer_question(conn, question, *, history=(), institution=None,
-                program_code=None, document_types=None) -> GroundedAnswer
+                program_code=None, document_types=None, resolved_query=None) -> GroundedAnswer
 ```
 
 Pass authorized conversation history in chronological order using `role` and `content` fields. The result has `status`, `answer`, and `sources`.

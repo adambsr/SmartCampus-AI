@@ -2264,7 +2264,9 @@ components:
         properties:
           role: {const: assistant}
           grounding:
-            $ref: '#/components/schemas/GroundedMessageMetadata'
+            anyOf:
+            - $ref: '#/components/schemas/GroundedMessageMetadata'
+            - type: 'null'
     GroundedMessageMetadata:
       type: object
       required: [status, sources]

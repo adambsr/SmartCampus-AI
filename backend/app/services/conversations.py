@@ -14,7 +14,7 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.session import POOL_MAX_SIZE
 from app.schemas.grounded_answer import GroundedAnswer
-from app.services import conversation_sources, grounded_answers
+from app.services import agent, conversation_sources
 
 
 _generation_slots = BoundedSemaphore(POOL_MAX_SIZE - 1)
@@ -158,7 +158,7 @@ def save_exchange(
     owner_id: UUID | int,
     content: str,
     language: str | None,
-    answer: GroundedAnswer,
+    answer: GroundedAnswer | str,
     expected_latest_message: UUID | None,
 ) -> dict[str, Any]:
     ensure_active_conversation(
@@ -169,8 +169,9 @@ def save_exchange(
         raise AppError(
             "CONVERSATION_CHANGED", "A new reply was saved while you waited. Send your message again.", 409
         )
-    documents = conversation_sources.lock_current_sources(conn, answer.sources)
-    grounding = {
+    sources = [] if isinstance(answer, str) else answer.sources
+    documents = conversation_sources.lock_current_sources(conn, sources)
+    grounding = None if isinstance(answer, str) else {
         "status": answer.status,
         "sources": [
             {**source.model_dump(), "source_url": conversation_sources.public_source_url(source.source_url)}
@@ -187,7 +188,7 @@ def save_exchange(
         ),
         "assistant_message": _with_visible_source_urls(
             _insert_message(
-                conn, conversation_id=conversation_id, role="assistant", content=answer.answer,
+                conn, conversation_id=conversation_id, role="assistant", content=answer if isinstance(answer, str) else answer.answer,
                 language=None, created_at=created_at + timedelta(microseconds=1), grounding=grounding,
             ),
             documents,
@@ -220,7 +221,7 @@ def send_message(
     try:
         # SA-54 needs a connection, but SA-46 opens its own transaction for the vector search.
         with pool.connection() as conn:
-            answer = grounded_answers.answer_question(conn, content, history=history)
+            answer = agent.respond(conn, content, history=history)
     finally:
         _generation_slots.release()
 

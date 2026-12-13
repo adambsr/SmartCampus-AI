@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     auth_cookie_secure: bool = True
     llm_model: str = Field(default="qwen3.5:9b", min_length=1)
     llm_timeout_seconds: float = Field(default=120, gt=0)
+    llm_structured_temperature: float = Field(default=0.0, ge=0, le=2)
+    llm_tokenizer_model: str | None = Field(default=None, min_length=1)
+    llm_tokenizer_revision: str = Field(default="main", min_length=1)
     llm_max_output_tokens: int = Field(default=512, gt=0)
     llm_context_tokens: int = Field(default=4096, gt=0)
     llm_history_turns: int = Field(default=8, ge=0, le=50)

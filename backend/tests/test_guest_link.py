@@ -14,7 +14,7 @@ from app.api.v1.dependencies import require_candidate
 from app.db.session import get_db, get_pool
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.services import accounts, conversations, grounded_answers, guest_link, visitor_sessions
+from app.services import agent, accounts, conversations, grounded_answers, guest_link, visitor_sessions
 
 
 class Cursor:
@@ -200,7 +200,7 @@ def test_link_api_requires_explicit_consent_and_visitor_proof(setup, monkeypatch
             candidate_path = f"/api/v1/candidates/me/conversations/{db.conversation_id}"
             assert client.get(candidate_path).json()["messages"][0]["content"] == "Previous message"
             monkeypatch.setattr(accounts, "authenticate_access", lambda *args, **kwargs: {"id": 7, "role": "candidate"})
-            monkeypatch.setattr(grounded_answers, "answer_question", lambda *args, **kwargs:
+            monkeypatch.setattr(agent, "respond", lambda *args, **kwargs:
                 grounded_answers.GroundedAnswer(status="clarification_needed", answer="Quel programme ?"))
             response = client.post(f"{candidate_path}/messages", json={"content": "New", "content_type": "text"},
                                    headers={"Authorization": "Bearer candidate-test"})

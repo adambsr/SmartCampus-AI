@@ -40,19 +40,21 @@ def test_ollama_uses_configured_model_and_returns_only_reply(monkeypatch):
     assert OllamaChatModel(settings).generate(messages) == "Bonjour !"
 
 
-def test_ollama_structured_generation_uses_greedy_sampling(monkeypatch):
+@pytest.mark.parametrize("temperature", [0.0, 0.5])
+def test_ollama_structured_generation_uses_configured_temperature(monkeypatch, temperature):
     schema = {"type": "object"}
 
     def handler(request):
         payload = json.loads(request.content)
         assert payload["format"] == schema
-        assert payload["options"]["temperature"] == 0
+        assert payload["options"]["temperature"] == temperature
         return httpx.Response(200, json={
             "done": True, "message": {"role": "assistant", "content": "{}"},
         })
 
     _use_transport(monkeypatch, handler)
-    assert OllamaChatModel(Settings(_env_file=None)).generate_json([], schema) == "{}"
+    settings = Settings(_env_file=None, llm_structured_temperature=temperature)
+    assert OllamaChatModel(settings).generate_json([], schema) == "{}"
 
 
 @pytest.mark.parametrize(

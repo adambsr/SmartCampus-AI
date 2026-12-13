@@ -11,7 +11,7 @@ retrieve_passages(conn, question, *, institution=None, program_code=None,
 
 The service embeds the question with the configured embedding model and ranks passages by cosine similarity. The search considers current versions of published, non-archived documents indexed with that model. Callers can filter by institution, program code, and document types.
 
-The service fetches up to 12 candidates and returns up to three passages in rank order. Within a document version, it keeps the highest-ranked copy of repeated text after normalizing whitespace. Matching passages from different documents retain their own citations.
+The service fetches up to 12 candidates and returns up to three passages. A single explicit IIT or ISB scopes the search unless the caller already set an institution. Tariff headings help exclude unrelated years, student categories and language tracks. Requested payment plans and both tracks in a comparison take priority. Other candidates retain cosine order. Within a document version, it keeps the highest-ranked copy of repeated text after normalizing whitespace. Matching passages from different documents retain their own citations.
 
 A result carries the passage text, similarity, chunk ID, document ID and version, title, and available heading, PDF page range, source URL, and academic year. The service returns an empty list when no eligible passages match the filters. Embedding and database errors propagate to the caller. Similarity cutoff evaluation belongs to SA-57/58.
 

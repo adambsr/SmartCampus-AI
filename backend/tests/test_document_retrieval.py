@@ -86,3 +86,21 @@ def test_retrieval_propagates_service_errors(monkeypatch, stage, failure):
     with pytest.raises(type(failure)) as error:
         document_retrieval.retrieve_passages(Mock(), "Question")
     assert error.value is failure
+
+
+@pytest.mark.parametrize("campus,expected", [("IIT", "IIT"), ("isb", "ISB"), ("IIT et ISB", None)])
+def test_selects_both_first_year_tracks_and_scopes_one_institution(monkeypatch, campus, expected):
+    monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr(document_retrieval, "embed", Mock(return_value=[[1.0]]))
+    search = Mock(return_value=[
+        hit(i, 31, str(i), 0.9, heading_path=f"Frais étrangers > {track} — {year} année")
+        for i, (track, year) in enumerate([
+            ("anglophone", "1re"), ("anglophone", "2e"), ("anglophone", "3e"), ("francophone", "1re")
+        ], 1)
+    ])
+    monkeypatch.setattr(document_retrieval, "search_chunks", search)
+    result = document_retrieval.retrieve_passages(
+        None, f"Frais étranger en première année anglophone puis francophone à {campus} ?",
+    )
+    assert [p.chunk_id for p in result] == [1, 4]
+    assert search.call_args.kwargs["institution"] == expected
