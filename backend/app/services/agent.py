@@ -1,4 +1,4 @@
-"""Choose one conversational response or delegate an official question to SA-54."""
+"""Route conversation turns to a direct reply, the catalogue, or official-document RAG."""
 
 import re
 from collections.abc import Mapping, Sequence
@@ -22,6 +22,29 @@ class _Turn(BaseModel):
     text: str = Field(min_length=1)
 
 
+class _CatalogueTurn(_Turn):
+    action: Literal["reply", "clarify", "search", "catalogue"]
+
+
+_CATALOGUE_ROUTING = """When catalogue is available, the following rules take precedence over the
+general search rules. For programme lists, programme details, published admission requirements,
+eligibility, and personalised orientation, choose catalogue. This includes replies to earlier
+profile questions. Do not choose search just because IIT or ISB is mentioned.
+Choose catalogue for fees only when the candidate explicitly asks for catalogue tariffs and
+supplies one programme code. Use search for other fees, fee follow-ups, deadlines, published
+documents, and facts outside the catalogue. Never pick catalogue for enrolment or booking.
+For catalogue, put only a short description of the intent in text. Examples:
+Quelles licences en informatique propose l'IIT ? → {"action":"catalogue","text":"Lister les licences IIT"}
+Donne-moi la fiche IIT-LIC-INFO. → {"action":"catalogue","text":"Consulter la fiche IIT-LIC-INFO"}
+J'ai un bac Math et je veux travailler en informatique. Que me conseilles-tu ? →
+{"action":"catalogue","text":"Recommander des formations"}
+
+"""
+
+_PROGRAM_CODE = re.compile(r"\b(?:IIT|ISB)(?:-[A-Z0-9]+)+\b", re.I)
+_CATALOGUE_WORD = re.compile(r"\b(?:catalogue|catalog)\b", re.I)
+_FEE_WORD = re.compile(r"\b(?:sou[mn]|9addech|9adech|kadech|flous)\b|مصاريف|رسوم|قداش", re.I)
+_OFFICIAL_DATES = re.compile(r"\b(?:échéances?|dates? limites?|deadlines?)\b", re.I)
 _OFFICIAL = re.compile(
     r"\b(?:prérequis|admissions?|inscriptions?|échéances?|conditions d[’']entrée|dates? limites?)\b",
     re.I,
@@ -41,18 +64,38 @@ def _official_topic(text: str) -> bool:
     return bool(_OFFICIAL.search(text) or tariff_scope.TARIFF.search(text) or tariff_scope.CAMPUS.search(text))
 
 
+def _catalogue_tariff_args(question: str) -> dict[str, str] | None:
+    codes = {match.upper() for match in _PROGRAM_CODE.findall(question)}
+    years = tariff_scope.academic_periods(question)
+    detailed = (
+        tariff_scope.COMPARISON.search(question) or tariff_scope.INSTALLMENTS.search(question)
+        or tariff_scope.categories(question) or tariff_scope.study_years(question)
+        or tariff_scope.TRACK.search(question)
+    )
+    if not _CATALOGUE_WORD.search(question) or len(codes) != 1 or len(years) > 1 or detailed:
+        return None
+    args = {"program_code": codes.pop()}
+    if years:
+        args["academic_year"] = years[0]
+    return args
+
+
 def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, str]] = ()) -> str | GroundedAnswer:
     question = question.strip()
     if not question:
         raise AppError("INVALID_QUESTION", "Provide a non-empty question.", 422)
     settings = get_settings()
+    tokenizer = get_llm_tokenizer(settings)
+    prompt = get_system_prompt()
+    decision_type = _CatalogueTurn if settings.catalogue_tools_enabled else _Turn
+    if settings.catalogue_tools_enabled:
+        prompt = _CATALOGUE_ROUTING + prompt
     messages = build_chat_messages(
-        system_prompt=get_system_prompt(), content=question, history=history,
-        settings=settings, tokenizer=get_llm_tokenizer(settings),
+        system_prompt=prompt, content=question, history=history, settings=settings, tokenizer=tokenizer,
     )
     try:
-        decision = _Turn.model_validate_json(
-            OllamaChatModel(settings).generate_json(messages, _Turn.model_json_schema())
+        decision = decision_type.model_validate_json(
+            OllamaChatModel(settings).generate_json(messages, decision_type.model_json_schema())
         )
     except ValidationError:
         raise AppError("LLM_INVALID_RESPONSE", "Invalid conversation decision.", 502) from None
@@ -69,6 +112,19 @@ def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, s
     needs_grounding = _official_topic(question) or bool(
         not conversational and (scoped_query or official_context)
     )
+    if decision.action == "catalogue":
+        fee_request = tariff_scope.TARIFF.search(question) or _FEE_WORD.search(question)
+        catalogue_tariff = _catalogue_tariff_args(question) if fee_request else None
+        if not scoped_query and not _OFFICIAL_DATES.search(question) and (not fee_request or catalogue_tariff):
+            try:
+                from app.services import catalogue_agent
+            except ModuleNotFoundError as error:
+                if error.name not in {"app.schemas.agent_tools", "app.services.catalog_tools"}:
+                    raise
+                raise AppError("CATALOGUE_TOOLS_DISABLED", "Catalogue tools are unavailable.", 503) from None
+            return catalogue_agent.respond(conn, question, recent_history, settings, tokenizer,
+                                           tariff_arguments=catalogue_tariff)
+
     unsafe = re.search(r"\[\d+\]|€|\b(?:EUR|TND|DT|euros?|dinars?)\b", decision.text, re.I)
     if not unsafe:
         if decision.action == "reply" and not needs_grounding:

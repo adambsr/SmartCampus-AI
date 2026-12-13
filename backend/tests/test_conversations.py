@@ -848,3 +848,41 @@ def test_plain_reply_is_saved_and_loaded_without_grounding(api, monkeypatch, can
     answer = result.json()["assistant_message"]
     assert answer["grounding"] is None and answer["content"] == "Bienvenue !"
     assert client.get(path, headers=_headers(identity)).json()["messages"][-1] == answer
+
+
+@pytest.mark.parametrize("candidate", [True, False])
+def test_catalogue_reply_persists_verified_link_as_content(api, monkeypatch, candidate):
+    pytest.importorskip("app.schemas.agent_tools", reason="SA-65/66 is required for catalogue integration tests")
+    from langchain_core.messages import AIMessage
+
+    from app.schemas.agent_tools import ToolResult, ToolSource
+    from app.services import catalogue_agent
+
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    identity = _account_token(db) if candidate else visitor
+    if candidate:
+        db.conversation_rows[conversation["id"]]["user_id"] = 7
+    prefix = "/api/v1/candidates/me" if candidate else "/api/v1"
+    path = f"{prefix}/conversations/{conversation['id']}"
+    settings = Settings(_env_file=None, llm_context_tokens=32768)
+    replies = iter([
+        AIMessage(content="", tool_calls=[{"name": "get_program", "args": {"program_code": "IIT-LIC-INFO"},
+                                           "id": "tool-1"}]),
+        AIMessage(content="Voici la fiche de la formation."),
+    ])
+    monkeypatch.setattr(catalogue_agent, "_invoke", lambda *args: next(replies))
+    monkeypatch.setattr(catalogue_agent, "run_tool", lambda *args: ToolResult(
+        tool="get_program", status="ok", message="Fiche officielle.",
+        sources=[ToolSource(label="Fiche", url="https://iit.tn/formation/")],
+    ))
+    monkeypatch.setattr(agent, "respond", lambda conn, question, *, history: catalogue_agent.respond(
+        conn, question, history, settings, None,
+    ))
+    response = _post_message(client, path, identity, "Montre-moi la fiche.")
+    assert response.status_code == 201
+    answer = response.json()["assistant_message"]
+    assert answer["content"] == "Voici la fiche de la formation.\n\nhttps://iit.tn/formation/"
+    assert answer["grounding"] is None
+    assert client.get(path, headers=_headers(identity)).json()["messages"][-1] == answer
