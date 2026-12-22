@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.grounded_answer import GroundedAnswerStatus, GroundedSource
+from app.schemas.agent_actions import ProtectedActionView
 
 
 VisitorLanguage = Literal["fr", "tn", "arabizi"]
@@ -57,3 +58,20 @@ class ConversationResponse(BaseModel):
     status: Literal["active", "closed"]
     created_at: datetime
     messages: list[MessageResponse] = Field(default_factory=list)
+
+
+class CandidateMessageResponse(MessageResponse):
+    protected_action: ProtectedActionView | None = None
+
+
+class CandidateAssistantMessageResponse(GroundedAssistantMessageResponse):
+    protected_action: ProtectedActionView | None = None
+
+
+class CandidateMessageExchange(MessageExchange):
+    user_message: CandidateMessageResponse
+    assistant_message: CandidateAssistantMessageResponse
+
+
+class CandidateConversationResponse(ConversationResponse):
+    messages: list[CandidateMessageResponse] = Field(default_factory=list)

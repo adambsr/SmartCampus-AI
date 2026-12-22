@@ -764,7 +764,7 @@ paths:
           description: Conversation et messages conservés
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Conversation'}
+              schema: {$ref: '#/components/schemas/CandidateConversationResponse'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -787,7 +787,7 @@ paths:
           description: Échange conservé, avec le statut de la réponse et les références disponibles
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageExchange'}
+              schema: {$ref: '#/components/schemas/CandidateMessageExchange'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -809,6 +809,48 @@ paths:
               schema: {$ref: '#/components/schemas/Error'}
         '504':
           description: Délai dépassé pour les embeddings ou l'assistant
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /candidates/me/conversations/{conversation_id}/actions/{confirmation_id}/decision:
+    post:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      security: [{accountBearer: []}]
+      summary: Confirmer ou annuler explicitement une action pr?par?e
+      parameters:
+      - $ref: '#/components/parameters/ConversationId'
+      - name: confirmation_id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ActionDecision'}
+      responses:
+        '201':
+          description: ?change et r?sultat d?terministe enregistr?s
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CandidateMessageExchange'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: Confirmation expir?e, r?solue ou ?tat m?tier modifi?
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '500':
+          description: ?chec interne de l'op?ration
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: Service temporairement indisponible
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -2443,6 +2485,67 @@ components:
           $ref: '#/components/schemas/Message'
         assistant_message:
           $ref: '#/components/schemas/GroundedAssistantMessageResponse'
+    ActionDecision:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [confirm, cancel]}
+    ActionOutcome:
+      type: object
+      additionalProperties: false
+      required: [code, resource_kind, resource_id]
+      properties:
+        code: {type: string, pattern: '^[A-Z][A-Z0-9_]{0,63}$'}
+        resource_kind: {type: string, enum: [application, appointment, equivalence_request]}
+        resource_id: {type: integer, minimum: 1}
+    ProtectedActionView:
+      type: object
+      required: [id, tool_name, status, expires_at, recap, can_decide]
+      properties:
+        id: {type: string, format: uuid}
+        tool_name: {type: string}
+        status: {type: string, enum: [pending, executed, cancelled, expired, failed]}
+        expires_at: {type: string, format: date-time}
+        recap: {type: string}
+        can_decide: {type: boolean}
+        outcome_code: {type: [string, 'null']}
+        outcome:
+          anyOf:
+          - $ref: '#/components/schemas/ActionOutcome'
+          - type: 'null'
+    CandidateMessageResponse:
+      allOf:
+      - $ref: '#/components/schemas/Message'
+      - type: object
+        properties:
+          protected_action:
+            anyOf:
+            - $ref: '#/components/schemas/ProtectedActionView'
+            - type: 'null'
+    CandidateAssistantMessageResponse:
+      allOf:
+      - $ref: '#/components/schemas/GroundedAssistantMessageResponse'
+      - type: object
+        properties:
+          protected_action:
+            anyOf:
+            - $ref: '#/components/schemas/ProtectedActionView'
+            - type: 'null'
+    CandidateMessageExchange:
+      type: object
+      required: [user_message, assistant_message]
+      properties:
+        user_message: {$ref: '#/components/schemas/CandidateMessageResponse'}
+        assistant_message: {$ref: '#/components/schemas/CandidateAssistantMessageResponse'}
+    CandidateConversationResponse:
+      allOf:
+      - $ref: '#/components/schemas/Conversation'
+      - type: object
+        properties:
+          messages:
+            type: array
+            items: {$ref: '#/components/schemas/CandidateMessageResponse'}
     Document:
       type: object
       required:

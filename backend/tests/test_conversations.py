@@ -4,6 +4,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from types import SimpleNamespace
+from psycopg.pq import TransactionStatus
 from uuid import UUID, uuid4
 
 import pytest
@@ -49,6 +51,10 @@ class FakeConnection:
         self.transaction_depth = 0
         self.connection_depth = 0
 
+    @property
+    def info(self):
+        return SimpleNamespace(transaction_status=TransactionStatus.INTRANS if self.transaction_depth else TransactionStatus.IDLE)
+
     @contextmanager
     def transaction(self):
         previous_messages = list(self.message_rows)
@@ -71,6 +77,8 @@ class FakeConnection:
 
     def execute(self, sql: str, params: tuple = ()) -> Cursor:
         query = " ".join(sql.lower().split())
+        if "agent_action_confirmation" in query:
+            return Cursor(rows=[])
         if query.startswith("select pg_advisory_xact_lock"):
             return Cursor()
         if query.startswith("delete from visitor_session_creation"):
@@ -110,7 +118,7 @@ class FakeConnection:
             return Cursor(self.sessions.get(str(params[0])))
         if query.startswith("select status from visitor_session"):
             return Cursor(self.sessions.get(str(params[0])))
-        if query.startswith("select id from app_user where id = %s for share"):
+        if query.startswith(("select id from app_user where id = %s for share", "select id from app_user where id = %s for update")):
             return Cursor({"id": params[0]})
         if "from account_session s join app_user u" in query:
             return Cursor(self.account_rows.get(params))
@@ -231,7 +239,7 @@ class FakeGroundedAnswers:
         self.requests = []
         self.error: AppError | None = None
 
-    def __call__(self, conn, question, *, history=()):
+    def __call__(self, conn, question, *, history=(), context=None):
         assert conn.transaction_depth == 0
         assert conn.connection_depth == 1
         self.requests.append((question, history))
@@ -429,7 +437,7 @@ def test_exchange_is_rejected_when_a_concurrent_request_saved_a_reply(api, monke
         "language": None, "created_at": now[0], "conversation_id": UUID(conversation["id"]),
     }
 
-    def concurrent_answer(conn, question, *, history=()):
+    def concurrent_answer(conn, question, *, history=(), context=None):
         db.message_rows.append(concurrent_message)
         return FakeGroundedAnswers()(conn, question, history=history)
 
@@ -561,7 +569,7 @@ def test_grounded_exchange_serializes_and_reloads(api, monkeypatch, candidate, s
     sources = [_source(db, reference, url=None if reference == 1 else "https://iit.tn/atlas") for reference in references]
     result = grounded_answers.GroundedAnswer(status=status, answer=answer, sources=sources)
 
-    def grounded(conn, question, *, history=()):
+    def grounded(conn, question, *, history=(), context=None):
         assert conn.connection_depth == 1 and conn.transaction_depth == 0
         assert question == "Programme Atlas ?" and not history
         return result
@@ -613,7 +621,7 @@ def test_transfer_during_inference_revokes_visitor_write(api, monkeypatch):
     visitor = _new_session(client)
     conversation = _new_conversation(client, visitor)
 
-    def grounded(conn, question, *, history=()):
+    def grounded(conn, question, *, history=(), context=None):
         result = guest_link.link_session(
             conn, session_id=UUID(visitor["id"]), visitor_token=visitor["access_token"], user_id=7,
         )
@@ -634,7 +642,7 @@ def test_ineligible_source_during_generation_prevents_save(api, monkeypatch, cha
     conversation = _new_conversation(client, visitor)
     source = _source(db, 1)
 
-    def grounded(conn, question, *, history=()):
+    def grounded(conn, question, *, history=(), context=None):
         document = conn.documents[source.document_id]
         if change == "chunk":
             conn.chunks.clear()
@@ -681,7 +689,7 @@ def test_candidate_rechecks_state_after_inference(api, monkeypatch, change, stat
     row = db.conversation_rows[conversation["id"]]
     row["user_id"] = 7
 
-    def grounded(conn, question, *, history=()):
+    def grounded(conn, question, *, history=(), context=None):
         assert conn.transaction_depth == 0
         if change == "closed":
             row["status"] = "closed"
@@ -807,7 +815,7 @@ def test_openapi_agrees_with_documented_grounded_contract(api):
         assert generated_post["security"] == documented_post["security"] == [{scheme: []}]
         for post in (generated_post, documented_post):
             assert post["requestBody"]["content"]["application/json"]["schema"]["$ref"].endswith("/VisitorTextMessageCreate")
-            assert post["responses"]["201"]["content"]["application/json"]["schema"]["$ref"].endswith("/MessageExchange")
+            assert post["responses"]["201"]["content"]["application/json"]["schema"]["$ref"].endswith("/MessageExchange" if scheme == "visitorBearer" else "/CandidateMessageExchange")
             assert {"401", "403", "404", "409", "422", "502", "503", "504"} <= post["responses"].keys()
             assert ("410" in post["responses"]) == (scheme == "visitorBearer")
     for spec in (generated, documented):
@@ -873,12 +881,12 @@ def test_catalogue_reply_persists_verified_link_as_content(api, monkeypatch, can
         AIMessage(content="Voici la fiche de la formation."),
     ])
     monkeypatch.setattr(catalogue_agent, "_invoke", lambda *args: next(replies))
-    monkeypatch.setattr(catalogue_agent, "run_tool", lambda *args: ToolResult(
+    monkeypatch.setattr(catalogue_agent.agent_security.catalog_tools, "run_validated_tool", lambda *args: ToolResult(
         tool="get_program", status="ok", message="Fiche officielle.",
         sources=[ToolSource(label="Fiche", url="https://iit.tn/formation/")],
     ))
-    monkeypatch.setattr(agent, "respond", lambda conn, question, *, history: catalogue_agent.respond(
-        conn, question, history, settings, None,
+    monkeypatch.setattr(agent, "respond", lambda conn, question, *, history, context=None: catalogue_agent.respond(
+        conn, question, history, settings, None, context=context,
     ))
     response = _post_message(client, path, identity, "Montre-moi la fiche.")
     assert response.status_code == 201

@@ -4,9 +4,11 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
+from psycopg.pq import TransactionStatus
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
@@ -18,7 +20,7 @@ from app.core.account_security import (
 )
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.db.session import get_db
+from app.db.session import get_db, get_pool
 from app.main import app
 from app.services import accounts, visitor_sessions
 
@@ -45,6 +47,11 @@ class FakeConnection:
         self.audit: list[tuple] = []
         self.interview_candidates: set[int] = set()
         self.next_user_id = 1
+        self.info = SimpleNamespace(transaction_status=TransactionStatus.IDLE)
+
+    @contextmanager
+    def connection(self):
+        yield self
 
     def user(self, email: str, role: str, password: str | None, institution_id: int | None = None):
         user_id = self.next_user_id
@@ -65,6 +72,8 @@ class FakeConnection:
 
     def execute(self, sql: str, params: tuple = ()) -> Cursor:
         q = " ".join(sql.lower().split())
+        if q.startswith("select id from app_user where id = %s for"):
+            return Cursor({"id": params[0]} if params[0] in self.users else None)
         if q.startswith("select pg_advisory_xact_lock"):
             return Cursor()
         if q.startswith("delete from account_auth_attempt"):
@@ -201,6 +210,7 @@ def api(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(admin_endpoint, "get_settings", lambda: settings)
     monkeypatch.setattr(dependencies, "get_settings", lambda: settings)
     app.dependency_overrides[get_db] = lambda: database
+    app.dependency_overrides[get_pool] = lambda: database
     with TestClient(app, client=("203.0.113.10", 12345)) as client:
         yield client, database, settings
     app.dependency_overrides.clear()

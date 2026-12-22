@@ -26,10 +26,13 @@ def authenticate_account(
     settings: Settings | None = None,
     *,
     lock: bool = False,
+    write_lock: bool = False,
 ) -> dict[str, Any]:
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise AppError(code="AUTHENTICATION_REQUIRED", message="An account Bearer token is required.", status_code=401)
     settings = settings or get_settings()
+    if write_lock:
+        return accounts.authenticate_access(db, token=credentials.credentials, settings=settings, write_lock=True)
     if lock:
         return accounts.authenticate_access(db, token=credentials.credentials, settings=settings, lock=True)
     return accounts.authenticate_access(db, token=credentials.credentials, settings=settings)

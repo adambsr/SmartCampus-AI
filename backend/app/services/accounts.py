@@ -153,12 +153,15 @@ def login(
 
 
 def authenticate_access(
-    conn: Connection, *, token: str, settings: Settings, at: datetime | None = None, lock: bool = False
+    conn: Connection, *, token: str, settings: Settings, at: datetime | None = None,
+    lock: bool = False, write_lock: bool = False,
 ) -> dict[str, Any]:
     user_id, session_id = decode_access_token(token, settings)
+    lock = lock or write_lock
     if lock:
         # Access changes lock the user before revoking its sessions.
-        conn.execute("SELECT id FROM app_user WHERE id = %s FOR SHARE", (user_id,)).fetchone()
+        mode = "UPDATE" if write_lock else "SHARE"
+        conn.execute(f"SELECT id FROM app_user WHERE id = %s FOR {mode}", (user_id,)).fetchone()
     query = f"""SELECT u.{USER_COLUMNS.replace(', ', ', u.')},
                    s.revoked_at, s.expires_at
             FROM account_session s JOIN app_user u ON u.id = s.user_id

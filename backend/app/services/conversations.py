@@ -1,6 +1,5 @@
 """Owned conversations and atomic grounded text exchanges."""
 
-from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from threading import BoundedSemaphore
 from typing import Any
@@ -12,9 +11,10 @@ from psycopg_pool import ConnectionPool
 
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.db.session import POOL_MAX_SIZE
+from app.db.session import POOL_MAX_SIZE, require_idle_connection
+from app.schemas.agent_actions import PreparedAction
 from app.schemas.grounded_answer import GroundedAnswer
-from app.services import agent, conversation_sources
+from app.services import agent, agent_actions, agent_security, conversation_sources
 
 
 _generation_slots = BoundedSemaphore(POOL_MAX_SIZE - 1)
@@ -199,16 +199,19 @@ def save_exchange(
 def send_message(
     pool: ConnectionPool,
     *,
-    authenticate: Callable[[Connection, bool], UUID | int],
+    authenticate: agent_security.Authenticate,
     conversation_id: UUID,
     content: str,
     language: str | None,
     settings: Settings,
 ) -> dict[str, Any]:
-    with pool.connection() as conn, conn.transaction():
-        owner_id = authenticate(conn, False)
-        ensure_active_conversation(conn, conversation_id=conversation_id, owner_id=owner_id)
-        messages = recent_messages(conn, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2))
+    with pool.connection() as conn:
+        require_idle_connection(conn)
+        with conn.transaction():
+            actor = authenticate(conn, "read")
+            ensure_active_conversation(conn, conversation_id=conversation_id, owner_id=actor.owner_id)
+            messages = recent_messages(conn, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2))
+            private_ids = agent_actions.private_message_ids(conn, actor) if actor.role == "candidate" else set()
     latest_id = messages[0]["id"] if messages else None
     history = [
         {
@@ -217,7 +220,7 @@ def send_message(
             **({"grounding_status": message["grounding"]["status"]} if message.get("grounding") else {}),
         }
         for message in reversed(messages)
-        if message["role"] in ("user", "assistant")
+        if message["role"] in ("user", "assistant") and message["id"] not in private_ids
     ] if settings.llm_history_turns else []
 
     if not _generation_slots.acquire(blocking=False):
@@ -225,13 +228,42 @@ def send_message(
     try:
         # SA-54 needs a connection, but SA-46 opens its own transaction for the vector search.
         with pool.connection() as conn:
-            answer = agent.respond(conn, content, history=history)
+            require_idle_connection(conn)
+            answer = agent.respond(conn, content, history=history, context=agent_security.TurnContext(actor, authenticate))
+            require_idle_connection(conn)
     finally:
         _generation_slots.release()
 
-    with pool.connection() as conn, conn.transaction():
-        owner_id = authenticate(conn, True)
-        return save_exchange(
-            conn, conversation_id=conversation_id, owner_id=owner_id, content=content,
-            language=language, answer=answer, expected_latest_message=latest_id,
-        )
+    superseded = []
+    try:
+        with pool.connection() as conn:
+            require_idle_connection(conn)
+            with conn.transaction():
+                current_actor = authenticate(conn, "write")
+                if current_actor != actor:
+                    raise AppError("ACTOR_CHANGED", "The authenticated actor has changed.", 403)
+                exchange = save_exchange(
+                    conn, conversation_id=conversation_id, owner_id=actor.owner_id, content=content,
+                    language=language, answer=answer.preview.recap if isinstance(answer, PreparedAction) else answer,
+                    expected_latest_message=latest_id,
+                )
+                if actor.role == "candidate":
+                    superseded = agent_actions.supersede_pending(conn, actor)
+                if isinstance(answer, PreparedAction):
+                    exchange["assistant_message"]["protected_action"] = agent_actions.persist_proposal(
+                        conn, actor, answer, exchange, authenticate)
+    except AppError as error:
+        if isinstance(answer, PreparedAction):
+            agent_security.audit("denied", actor, answer.tool_name, error.code)
+        raise
+    except Exception:
+        if not isinstance(answer, PreparedAction):
+            raise
+        agent_security.audit("failed", actor, answer.tool_name, "ACTION_PREPARATION_FAILED")
+        raise AppError("ACTION_PREPARATION_FAILED", "The action could not be prepared.", 500) from None
+    for row in superseded:
+        agent_security.audit(row["status"], actor, row["tool_name"], row["outcome_code"], row["id"])
+    if isinstance(answer, PreparedAction):
+        agent_security.audit("prepared", actor, answer.tool_name,
+                             action_id=exchange["assistant_message"]["protected_action"]["id"])
+    return exchange

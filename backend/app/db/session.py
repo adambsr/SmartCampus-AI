@@ -5,6 +5,7 @@ Endpoints get a connection with ``Depends(get_db)``; rows come back as dicts.
 from collections.abc import Iterator
 
 from psycopg import Connection
+from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -13,6 +14,12 @@ from app.core.errors import AppError
 
 _pool: ConnectionPool | None = None
 POOL_MAX_SIZE = 5
+
+
+def require_idle_connection(conn: Connection | None) -> None:
+    """Inference and top-level transaction phases must start outside a transaction."""
+    if conn is not None and conn.info.transaction_status != TransactionStatus.IDLE:
+        raise AppError("UNEXPECTED_TRANSACTION", "The assistant could not start an isolated operation.", 500)
 
 
 def get_pool() -> ConnectionPool:

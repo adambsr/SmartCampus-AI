@@ -161,12 +161,13 @@ TOOLS: dict[str, Tool] = {tool.name: tool for tool in (
          "Renvoie les questions à poser si le profil est incomplet.",
          RecommendArgs, recommend_programs),
 )}
+PUBLIC_TOOL_NAMES = frozenset(TOOLS)
 
 
 def run_tool(conn: Connection, name: str, arguments: dict[str, Any] | None) -> ToolResult:
-    """Validate the model's arguments, run the tool, and turn expected failures into results."""
-    tool = TOOLS.get(name)
-    if tool is None:
+    """Compatibility entry point exclusively for the six public catalogue reads."""
+    tool = TOOLS.get(name) if name in PUBLIC_TOOL_NAMES else None
+    if not isinstance(tool, Tool):
         return ToolResult(tool=name, status="error", error_code="UNKNOWN_TOOL",
                           message="Outil inconnu ou non autorisé.")
     try:
@@ -175,6 +176,13 @@ def run_tool(conn: Connection, name: str, arguments: dict[str, Any] | None) -> T
         fields = sorted({".".join(str(p) for p in e["loc"]) for e in error.errors()})
         return ToolResult(tool=name, status="error", error_code="INVALID_ARGUMENTS",
                           message="Arguments invalides : " + ", ".join(fields) + ".")
+    return run_validated_tool(conn, name, args)
+
+
+def run_validated_tool(conn: Connection, name: str, args: BaseModel) -> ToolResult:
+    tool = TOOLS.get(name) if name in PUBLIC_TOOL_NAMES else None
+    if not isinstance(tool, Tool) or not isinstance(args, tool.args_model):
+        return ToolResult(tool=name, status="error", error_code="UNKNOWN_TOOL", message="Outil indisponible.")
     try:
         return tool.handler(conn, args)
     except AppError as error:

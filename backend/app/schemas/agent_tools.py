@@ -39,6 +39,17 @@ class ToolResult(BaseModel):
     error_code: str | None = None
 
 
+class ToolExecutionResult(BaseModel):
+    call_id: str
+    tool_name: str
+    status: Literal["ok", "clarification_needed", "insufficient_evidence", "denied", "error"]
+    message: str
+    data: Any = None
+    questions: list[str] = Field(default_factory=list)
+    sources: list[ToolSource] = Field(default_factory=list)
+    error_code: str | None = None
+
+
 # SA-65 · catalogue consultation ---------------------------------------------------------
 
 class SearchProgramsArgs(_Args):
