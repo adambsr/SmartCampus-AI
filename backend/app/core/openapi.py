@@ -15,3 +15,13 @@ GROUNDED_MESSAGE_RESPONSES = {
     503: {"model": ErrorResponse, "description": "Assistant busy or service unavailable"},
     504: {"model": ErrorResponse, "description": "Embedding or assistant service timed out"},
 }
+
+ACTION_DECISION_RESPONSES = {
+    401: {"model": ErrorResponse, "description": "Account authentication required"},
+    403: {"model": ErrorResponse, "description": "Role or tool denied"},
+    404: ERROR_RESPONSES[404],
+    409: {"model": ErrorResponse, "description": "Confirmation expired, replayed, cancelled or business state changed"},
+    422: ERROR_RESPONSES[422],
+    500: ERROR_RESPONSES[500],
+    503: {"model": ErrorResponse, "description": "Action service unavailable"},
+}

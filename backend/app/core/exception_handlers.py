@@ -21,6 +21,9 @@ def _error_response(
     details: list[dict[str, Any]] | None = None,
 ) -> JSONResponse:
     request_id = getattr(request.state, "request_id", None)
+    headers = {"X-Request-ID": request_id or ""}
+    if "/candidates/me/conversations/" in request.url.path:
+        headers["Cache-Control"] = "private, no-store"
     return JSONResponse(
         status_code=status_code,
         content={
@@ -31,7 +34,7 @@ def _error_response(
                 "request_id": request_id,
             }
         },
-        headers={"X-Request-ID": request_id or ""},
+        headers=headers,
     )
 
 

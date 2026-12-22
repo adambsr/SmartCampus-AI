@@ -108,6 +108,8 @@ def test_selects_both_first_year_tracks_and_scopes_one_institution(monkeypatch, 
 
 def test_checks_all_applicable_published_tariff_headings_before_similarity_search(monkeypatch):
     conn = MagicMock()
+    from psycopg.pq import TransactionStatus
+    conn.info.transaction_status = TransactionStatus.IDLE
     monkeypatch.setattr(document_retrieval, "get_settings", lambda: Settings(_env_file=None))
     monkeypatch.setattr(grounded_answers, "get_llm_tokenizer", lambda _: None)
     embed = Mock()

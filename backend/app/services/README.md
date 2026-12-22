@@ -74,3 +74,7 @@ validates the arguments and returns a `ToolResult` (`status`, French `message`, 
 questions when the profile is incomplete. Campaign dates are not exposed.
 See [SA-65/66 tools](../../../docs/Sprint%202/sa65-sa66-outils-catalogue-orientation.md).
 
+## SA-63 agent action security
+
+`agent_security.dispatch` is the shared tool-policy boundary. Private tools receive verified actor context. A protected registration prepares a `PreparedAction`; `agent_actions` persists and resolves it under the candidate, session, conversation and confirmation locks. Production has no registered private business adapters before SA-76. See the [SA-63 security and handoff contract](../../../docs/Sprint%202/sa63-agent-security.md).
+

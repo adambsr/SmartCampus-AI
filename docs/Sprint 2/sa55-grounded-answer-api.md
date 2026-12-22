@@ -70,6 +70,8 @@ Toutes les erreurs utilisent l’enveloppe `error` et l’en-tête `X-Request-ID
 
 ## Persistance et concurrence
 
+Depuis SA-63, le backend vérifie que la connexion empruntée pour l’inférence est hors transaction. Les appels catalogue s’exécutent chacun dans une transaction courte. La réponse candidat peut contenir les métadonnées facultatives `protected_action` d’une confirmation ; les échanges de confirmation sont atomiques et ces messages sont exclus du contexte modèle. Les citations et l’enveloppe visiteur SA-55 restent compatibles. Voir [SA-63](sa63-agent-security.md).
+
 La révision SQL-first `0016_grounded_message_metadata` ajoute `conversation_message.grounding JSONB` sur `0015_document_indexing`. La colonne est nullable. PostgreSQL vérifie que seuls les messages assistant reçoivent un objet avec un statut reconnu et un tableau de sources. La révision ne remplit aucune ancienne ligne. Un retour de révision supprimerait les métadonnées SA-55 et conserverait le texte des messages. Déployer le schéma avant le backend SA-55 et coordonner ce déploiement avec le frontend qui lit le nouveau contrat candidat.
 
 Le serveur lit l’historique et mémorise le dernier message dans une première transaction courte. SA-54 emprunte ensuite une connexion pendant l’inférence. Seule la recherche vectorielle ouvre sa propre transaction. Le pool réserve au moins une de ses cinq connexions aux opérations hors inférence en limitant les générations simultanées à quatre par processus.

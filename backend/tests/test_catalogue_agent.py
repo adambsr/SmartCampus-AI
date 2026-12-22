@@ -66,7 +66,7 @@ def test_dispatch_uses_pr17_schemas_and_verified_sources(monkeypatch, settings, 
 
 
 def test_no_interest_match_asks_one_question_without_synthesis(monkeypatch, settings):
-    monkeypatch.setattr(catalogue_agent, "run_tool", Mock(return_value=ToolResult(
+    monkeypatch.setattr(catalogue_agent.agent_security.catalog_tools, "run_validated_tool", Mock(return_value=ToolResult(
         tool="recommend_programs", status="clarification_needed", message="Précise ton projet.",
         questions=["Quel métier aimerais-tu exercer ?", "Quels domaines t'intéressent ?"],
         data={"recommendations": []},
@@ -101,7 +101,7 @@ def test_more_than_three_tool_calls_fail_before_dispatch(monkeypatch, settings):
     ]
     monkeypatch.setattr(catalogue_agent, "_invoke", Mock(return_value=AIMessage(content="", tool_calls=calls)))
     dispatch = Mock()
-    monkeypatch.setattr(catalogue_agent, "run_tool", dispatch)
+    monkeypatch.setattr(catalogue_agent.agent_security.catalog_tools, "run_validated_tool", dispatch)
     with pytest.raises(AppError) as exc:
         catalogue_agent.respond(None, "Compare des formations.", [], settings, None)
     assert exc.value.code == "CATALOGUE_TOOL_LIMIT"
@@ -113,7 +113,7 @@ def test_model_cannot_change_the_requested_tariff_year(monkeypatch, settings):
         "get_tariffs", {"program_code": "IIT-LIC-INFO", "academic_year": "2025-2026"},
     )))
     dispatch = Mock()
-    monkeypatch.setattr(catalogue_agent, "run_tool", dispatch)
+    monkeypatch.setattr(catalogue_agent.agent_security.catalog_tools, "run_validated_tool", dispatch)
     with pytest.raises(AppError) as exc:
         catalogue_agent.respond(
             None, "Tarifs du catalogue IIT-LIC-INFO en 2026-2027", [], settings, None,
@@ -131,7 +131,7 @@ def test_catalogue_synthesis_unbinds_tools_after_two_rounds(monkeypatch, setting
     ])
     monkeypatch.setattr(catalogue_agent, "_invoke", invoke)
     dispatch = Mock(return_value=ToolResult(tool="search_programs", status="ok", message="Formations trouvées."))
-    monkeypatch.setattr(catalogue_agent, "run_tool", dispatch)
+    monkeypatch.setattr(catalogue_agent.agent_security.catalog_tools, "run_validated_tool", dispatch)
     assert catalogue_agent.respond(None, "Compare les deux catalogues.", [], settings, None) == (
         "Voici les formations trouvées."
     )

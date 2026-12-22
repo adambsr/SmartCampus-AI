@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import Mock
 
 import pytest
+from psycopg.pq import TransactionStatus
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
@@ -11,6 +12,12 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.services import grounded_answers as service
 from app.services.document_retrieval import RetrievedPassage
+
+
+def idle_connection():
+    conn = Mock()
+    conn.info.transaction_status = TransactionStatus.IDLE
+    return conn
 
 
 def passage(number, content, *, academic_year=None):
@@ -54,7 +61,7 @@ def test_answer_prompt_uses_campus_date_and_official_evidence(monkeypatch, depen
     monkeypatch.setattr(service, "datetime", clock)
     retrieve.return_value = [passage(1, evidence, academic_year=academic_year)]
     model.generate_json.return_value = draft("supported", f"{answer} [1].")
-    conn = Mock()
+    conn = idle_connection()
     result = service.answer_question(conn, "When does it start and what does it cost?", institution="IIT")
     retrieve.assert_called_once_with(conn, "When does it start and what does it cost?",
                                      institution="IIT", program_code=None, document_types=None)
@@ -75,7 +82,7 @@ def test_conflicting_evidence_returns_both_citations(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Frais : 800 DT."), passage(2, "Frais : 900 DT.")]
     model.generate_json.return_value = draft("conflicting", "Tarif de 800 DT [1]. Tarif de 900 DT [2].")
-    result = service.answer_question(Mock(), "Quels sont les frais ?")
+    result = service.answer_question(idle_connection(), "Quels sont les frais ?")
     assert result.status == "insufficient_evidence"
     assert [source.reference for source in result.sources] == [1, 2]
     assert "800 DT [1]." in result.answer and "900 DT [2]." in result.answer
@@ -90,7 +97,7 @@ def test_grounded_evidence_budget_uses_tokens_instead_of_utf8_bytes(monkeypatch,
     retrieve.return_value = [passage(1, evidence), passage(2, evidence)]
     model.generate_json.return_value = draft("supported", "La réponse [2].")
 
-    result = service.answer_question(Mock(), "Quelles sont les échéances ?")
+    result = service.answer_question(idle_connection(), "Quelles sont les échéances ?")
 
     user_message = model.generate_json.call_args.args[0][-1]
     assert len(json.loads(user_message["content"])["passages"]) == 2
@@ -104,7 +111,7 @@ def test_follow_up_searches_the_resolved_question(dependencies):
         resolution(["Atlas"], query="Quels sont les frais du programme Atlas ?"),
         draft("supported", "Les frais sont de 800 DT [1]."),
     ]
-    result = service.answer_question(Mock(), "Et les frais ?", history=(
+    result = service.answer_question(idle_connection(), "Et les frais ?", history=(
         {"role": "user", "content": "Je voudrais en savoir plus sur Atlas."},
         {"role": "assistant", "content": "Atlas commence en septembre."},
     ))
@@ -137,7 +144,7 @@ def test_ambiguous_follow_up_asks_for_clarification_without_search(dependencies)
     model.generate_json.return_value = resolution(
         ["Atlas", "Boréal", "Céleste"], clarification="Parlez-vous d’Atlas, de Boréal ou de Céleste ?",
     )
-    result = service.answer_question(Mock(), "Et les frais ?", history=(
+    result = service.answer_question(idle_connection(), "Et les frais ?", history=(
         {"role": "user", "content": "Je compare Atlas et Boréal."},
     ))
     assert result.status == "clarification_needed"
@@ -158,7 +165,7 @@ def test_clarification_does_not_block_one_confirmed_program(dependencies, questi
         ["Solunexa 94faa17b", "SOLUNEXA 94FAA17B", "Autre programme"],
         clarification="Parlez-vous de Solunexa 94faa17b ou d’un autre programme ?",
     )
-    answer = service.answer_question(Mock(), question, history=(
+    answer = service.answer_question(idle_connection(), question, history=(
         {"role": "user", "content": "Quand commence Solunexa 94faa17b ?"},
     ))
     assert retrieve.call_args.args[1].casefold() == search.casefold()
@@ -172,7 +179,7 @@ def test_explicit_program_takes_priority_over_older_alternatives(dependencies):
         clarification="Parlez-vous du programme Atlas ou Boréal ?",
     )
     question = "Quels sont les frais du programme Boréal ?"
-    service.answer_question(Mock(), question, history=(
+    service.answer_question(idle_connection(), question, history=(
         {"role": "user", "content": "Je compare Atlas et Boréal."},
     ))
     assert retrieve.call_args.args[1] == question
@@ -181,7 +188,7 @@ def test_explicit_program_takes_priority_over_older_alternatives(dependencies):
 def test_follow_up_can_ask_for_a_program_when_none_is_known(dependencies):
     model, retrieve = dependencies
     model.generate_json.return_value = resolution([], clarification="De quel programme parlez-vous ?")
-    answer = service.answer_question(Mock(), "Et ses frais ?", history=(
+    answer = service.answer_question(idle_connection(), "Et ses frais ?", history=(
         {"role": "user", "content": "Bonjour."},
     ))
     assert answer.status == "clarification_needed"
@@ -198,7 +205,7 @@ def test_invalid_resolution_stops_before_retrieval(dependencies, reply):
     model, retrieve = dependencies
     model.generate_json.return_value = reply
     with pytest.raises(AppError) as error:
-        service.answer_question(Mock(), "Et les frais ?", history=(
+        service.answer_question(idle_connection(), "Et les frais ?", history=(
             {"role": "user", "content": "Je compare Atlas et Boréal."},
         ))
     assert error.value.code == "LLM_INVALID_RESPONSE"
@@ -209,7 +216,7 @@ def test_missing_evidence_omits_unrelated_claim_and_citation(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Atlas commence en septembre.")]
     model.generate_json.return_value = draft("missing", "Atlas commence en septembre [1].")
-    result = service.answer_question(Mock(), "Quelle est la couleur du badge Atlas ?")
+    result = service.answer_question(idle_connection(), "Quelle est la couleur du badge Atlas ?")
     assert result.status == "insufficient_evidence"
     assert result.answer == service.NO_EVIDENCE_ANSWER
     assert not result.sources
@@ -219,7 +226,7 @@ def test_partial_evidence_keeps_the_supported_detail(dependencies):
     model, retrieve = dependencies
     retrieve.return_value = [passage(1, "Atlas commence en septembre.")]
     model.generate_json.return_value = draft("partial", "Atlas commence en septembre [1]. Les frais ne sont pas indiqués.")
-    result = service.answer_question(Mock(), "Quand commence Atlas et quels sont les frais ?")
+    result = service.answer_question(idle_connection(), "Quand commence Atlas et quels sont les frais ?")
     assert result.status == "answered"
     assert result.answer == "Atlas commence en septembre [1]. Les frais ne sont pas indiqués."
     assert [source.reference for source in result.sources] == [1]
@@ -227,7 +234,7 @@ def test_partial_evidence_keeps_the_supported_detail(dependencies):
 
 def test_zero_passages_returns_french_fallback_without_generation(dependencies):
     model, _ = dependencies
-    result = service.answer_question(Mock(), "What are the fees?")
+    result = service.answer_question(idle_connection(), "What are the fees?")
     assert result.status == "insufficient_evidence"
     assert result.answer == "Les documents consultés ne permettent pas de répondre à cette question."
     assert not result.sources
@@ -246,7 +253,7 @@ def test_invalid_model_reply_is_a_service_error(dependencies, reply):
     retrieve.return_value = [passage(1, "Début en septembre.")]
     model.generate_json.return_value = reply
     with pytest.raises(AppError) as error:
-        service.answer_question(Mock(), "Quand commence la formation ?")
+        service.answer_question(idle_connection(), "Quand commence la formation ?")
     assert error.value.code == "LLM_INVALID_RESPONSE"
 
 
@@ -255,7 +262,7 @@ def test_provider_failure_propagates(dependencies):
     retrieve.return_value = [passage(1, "Début en septembre.")]
     model.generate_json.side_effect = AppError("LLM_TIMEOUT", "Timeout", 504)
     with pytest.raises(AppError) as error:
-        service.answer_question(Mock(), "Quand commence la formation ?")
+        service.answer_question(idle_connection(), "Quand commence la formation ?")
     assert error.value.code == "LLM_TIMEOUT"
 
 

@@ -3,9 +3,11 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from threading import RLock
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from psycopg.pq import TransactionStatus
 from pydantic import SecretStr
 from fastapi.testclient import TestClient
 
@@ -30,6 +32,7 @@ class Cursor:
 
 class MemoryDb:
     def __init__(self, now, refresh_token):
+        self.info = SimpleNamespace(transaction_status=TransactionStatus.IDLE)
         self.lock = RLock()
         self.session_id = uuid4()
         self.conversation_id = uuid4()
@@ -52,6 +55,8 @@ class MemoryDb:
 
     def execute(self, sql, params=()):
         q = " ".join(sql.lower().split())
+        if "agent_action_confirmation" in q:
+            return Cursor(rows=[])
         if q.startswith("select * from visitor_session"):
             return Cursor(self.session.copy() if params[0] == self.session_id else None)
         if q.startswith("select status from visitor_session"):
@@ -190,6 +195,10 @@ def test_link_api_requires_explicit_consent_and_visitor_proof(setup, monkeypatch
             assert client.post(path, json={"consent": True}, headers=headers).status_code == 401
             assert client.get("/api/v1/candidates/me/conversations").status_code == 401
             app.dependency_overrides[require_candidate] = lambda: {"id": 7, "role": "candidate"}
+            account_session = uuid4()
+            monkeypatch.setattr(accounts, "authenticate_access", lambda *args, **kwargs:
+                {"id": 7, "role": "candidate", "session_id": account_session})
+            client.headers["Authorization"] = "Bearer candidate-test"
             assert client.post(path, json={"consent": False}, headers=headers).status_code == 422
             assert client.post(path, json={"consent": True}, headers={"X-Visitor-Session-Token": "bad"}).status_code == 401
             linked = client.post(path, json={"consent": True}, headers=headers)
@@ -199,7 +208,6 @@ def test_link_api_requires_explicit_consent_and_visitor_proof(setup, monkeypatch
             assert len(client.get("/api/v1/candidates/me/conversations").json()["items"]) == 1
             candidate_path = f"/api/v1/candidates/me/conversations/{db.conversation_id}"
             assert client.get(candidate_path).json()["messages"][0]["content"] == "Previous message"
-            monkeypatch.setattr(accounts, "authenticate_access", lambda *args, **kwargs: {"id": 7, "role": "candidate"})
             monkeypatch.setattr(agent, "respond", lambda *args, **kwargs:
                 grounded_answers.GroundedAnswer(status="clarification_needed", answer="Quel programme ?"))
             response = client.post(f"{candidate_path}/messages", json={"content": "New", "content_type": "text"},

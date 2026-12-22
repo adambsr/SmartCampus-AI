@@ -7,3 +7,5 @@ Le backend renvoie les questions sur les détails tarifaires, les comparaisons d
 Le modèle choisit parmi les outils exposés. Le serveur vérifie l’autorisation de chaque appel, valide les arguments avec le schéma Pydantic de SA-65/66 et ajoute un identifiant d’appel au résultat. La boucle accepte au maximum deux tours de sélection et trois appels d’outils. Un profil à compléter conduit à une seule question ciblée. Les écritures et confirmations d’opérations relèvent de SA-63/76. Le futur réglage administratif SA-67 utilisera les mêmes identifiants d’outils.
 
 Le backend ajoute en fin de réponse les URL HTTPS provenant des résultats et appartenant à IIT ou ISB. Ces liens font partie du texte conservé dans l’historique. Les citations des documents continuent d’utiliser les références SA-55. Aucune migration ne s’applique à cette intégration.
+
+SA-63 ajoute la politique partagée, le contrôle des doublons d’arguments et des transactions courtes avant chaque inférence. Les limites et les six outils catalogue restent identiques. Les opérations protégées utilisent la confirmation durable décrite dans [SA-63](sa63-agent-security.md).

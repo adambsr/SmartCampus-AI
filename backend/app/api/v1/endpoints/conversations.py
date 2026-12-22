@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
@@ -16,6 +16,7 @@ from app.schemas.conversation import (
     VisitorTextMessageCreate,
 )
 from app.schemas.error import ErrorResponse
+from app.schemas.agent_actions import ActorContext, LockMode
 from app.services import conversations as service
 from app.services import visitor_sessions
 
@@ -105,12 +106,14 @@ def get_conversation(
 def create_message(
     conversation_id: UUID,
     body: VisitorTextMessageCreate,
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     pool: ConnectionPool = Depends(get_pool),
     settings: Settings = Depends(get_settings),
 ) -> dict:
-    def authenticate(db: Connection, _lock: bool) -> UUID:
-        return _authenticated_session(credentials, db)["id"]
+    def authenticate(db: Connection, _lock: LockMode) -> ActorContext:
+        session_id = _authenticated_session(credentials, db)["id"]
+        return ActorContext("visitor", session_id, session_id, conversation_id, request.state.request_id)
 
     return service.send_message(
         pool, authenticate=authenticate, conversation_id=conversation_id,

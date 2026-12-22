@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.db.session import require_idle_connection
 from app.schemas.grounded_answer import GroundedAnswer, GroundedSource
 from app.services import fee_evidence, tariff_scope
 from app.services.conversation_context import build_chat_messages, get_llm_tokenizer
@@ -153,6 +154,7 @@ def answer_question(
     document_types: Sequence[str] | None = None,
 ) -> GroundedAnswer:
     """Resolve the question, retrieve current official passages and cite the answer."""
+    require_idle_connection(conn)
     question = question.strip()
     if not question:
         raise AppError("INVALID_QUESTION", "Provide a non-empty question.", 422)
@@ -169,6 +171,7 @@ def answer_question(
         )
     if len(resolve_messages) > 2:
         try:
+            require_idle_connection(conn)
             resolved = _ResolvedQuestion.model_validate_json(
                 model.generate_json(resolve_messages, _ResolvedQuestion.model_json_schema())
             )
@@ -241,6 +244,7 @@ def answer_question(
         if ambiguity:
             return GroundedAnswer(status="clarification_needed", answer=ambiguity)
 
+    require_idle_connection(conn)
     passages = retrieve_passages(
         conn, search_question, institution=institution, program_code=program_code, document_types=document_types,
     )
@@ -315,6 +319,7 @@ def answer_question(
         return GroundedAnswer(status="insufficient_evidence", answer=NO_EVIDENCE_ANSWER)
     for attempt in range(2):
         try:
+            require_idle_connection(conn)
             draft = _AnswerDraft.model_validate_json(model.generate_json(messages, _AnswerDraft.model_json_schema()))
         except ValidationError:
             raise _invalid_response() from None

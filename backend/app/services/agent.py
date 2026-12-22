@@ -9,8 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.db.session import require_idle_connection
+from app.schemas.agent_actions import PreparedAction
 from app.schemas.grounded_answer import GroundedAnswer
-from app.services import grounded_answers, tariff_scope
+from app.services import agent_security, grounded_answers, tariff_scope
 from app.services.chat_model import get_system_prompt
 from app.services.conversation_context import build_chat_messages, get_llm_tokenizer
 from app.services.ollama import OllamaChatModel
@@ -80,7 +82,8 @@ def _catalogue_tariff_args(question: str) -> dict[str, str] | None:
     return args
 
 
-def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, str]] = ()) -> str | GroundedAnswer:
+def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, str]] = (),
+            context: agent_security.TurnContext | None = None) -> str | GroundedAnswer | PreparedAction:
     question = question.strip()
     if not question:
         raise AppError("INVALID_QUESTION", "Provide a non-empty question.", 422)
@@ -94,6 +97,7 @@ def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, s
         system_prompt=prompt, content=question, history=history, settings=settings, tokenizer=tokenizer,
     )
     try:
+        require_idle_connection(conn)
         decision = decision_type.model_validate_json(
             OllamaChatModel(settings).generate_json(messages, decision_type.model_json_schema())
         )
@@ -123,7 +127,7 @@ def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, s
                     raise
                 raise AppError("CATALOGUE_TOOLS_DISABLED", "Catalogue tools are unavailable.", 503) from None
             return catalogue_agent.respond(conn, question, recent_history, settings, tokenizer,
-                                           tariff_arguments=catalogue_tariff)
+                                           tariff_arguments=catalogue_tariff, context=context)
 
     unsafe = re.search(r"\[\d+\]|€|\b(?:EUR|TND|DT|euros?|dinars?)\b", decision.text, re.I)
     if not unsafe:
