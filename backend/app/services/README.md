@@ -65,3 +65,12 @@ only from the programme's verified official plan (`study_plans`, loaded from `da
 with `scripts.load_study_plans`). Without a verified plan the result is `insufficient_evidence`.
 See the [SA-71 method and data](../../../docs/Sprint%202/sa71-correspondance-matieres.md).
 
+## SA-65/66 agent tools
+
+`catalog_tools.TOOLS` lists the read-only catalogue and orientation tools for the SA-62 loop
+(`tool.json_schema()` gives the function definition); `catalog_tools.run_tool(conn, name, arguments)`
+validates the arguments and returns a `ToolResult` (`status`, French `message`, `data`, `sources`,
+`questions`). `orientation.recommend` applies the SA-66 admission and interest rules and asks
+questions when the profile is incomplete. Campaign dates are not exposed.
+See [SA-65/66 tools](../../../docs/Sprint%202/sa65-sa66-outils-catalogue-orientation.md).
+
