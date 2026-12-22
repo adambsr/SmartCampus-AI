@@ -142,16 +142,52 @@ def _update_preview(conn: Connection, actor: ActorContext, args: UpdateDraftArgs
     if args.program_code is not None:
         program = pre_registration._program(conn, args.program_code)
         pre_registration._require_active_program(program)
-        target_institution = program["institution_id"]
+        target_program_id = program["id"]
     else:
-        target_institution = row["institution_id"]
+        target_program_id = row["program_id"]
+    target = conn.execute(
+        """SELECT p.id AS program_id, p.code AS program_code, p.name AS program_name,
+                  p.is_active AS program_active, i.id AS institution_id,
+                  i.code AS institution_code, i.name AS institution_name
+           FROM program p JOIN institution i ON i.id = p.institution_id WHERE p.id = %s"""
+        + (" FOR SHARE OF p, i" if lock else ""),
+        (target_program_id,),
+    ).fetchone()
+    if target is None or not target["program_active"]:
+        raise AppError("PROGRAM_NOT_FOUND", "The program is unavailable.", 404)
     if "campaign_academic_year" in args.model_fields_set:
-        pre_registration._campaign_id(conn, target_institution, args.campaign_academic_year)
-    changes = args.model_dump(mode="json", exclude_unset=True, exclude={"application_id"})
-    recap = (f"Modifier le brouillon {row['id']} pour {row['program_name']} ({row['program_code']}).\n"
-             f"Modifications exactes : {json.dumps(changes, ensure_ascii=False, sort_keys=True)}.\n"
-             "Cette opération ne soumet pas la demande.")
-    return ActionPreview(recap, _application_state(row))
+        campaign_id = pre_registration._campaign_id(conn, target["institution_id"], args.campaign_academic_year)
+    elif target["institution_id"] != row["institution_id"]:
+        campaign_id = None
+    else:
+        campaign_id = row["campaign_id"]
+    campaign = conn.execute(
+        """SELECT id, institution_id, academic_year, status::text AS status, opens_at, closes_at
+           FROM admission_campaign WHERE id = %s""" + (" FOR SHARE" if lock else ""),
+        (campaign_id,),
+    ).fetchone() if campaign_id is not None else None
+    if campaign_id is not None and (campaign is None or campaign["institution_id"] != target["institution_id"]):
+        raise AppError("INVALID_CAMPAIGN", "The campaign is unavailable for this institution.", 422)
+    selection = {
+        **target,
+        "campaign_id": campaign_id,
+        "campaign": {key: _iso(value) for key, value in campaign.items()} if campaign else None,
+    }
+    campaign_label = campaign["academic_year"] if campaign else "aucune campagne sélectionnée"
+    recap = (f"Modifier le brouillon n°{row['id']}. Après modification : formation "
+             f"{target['program_name']} ({target['program_code']}), établissement "
+             f"{target['institution_name']} ({target['institution_code']}), campagne : {campaign_label}.")
+    if args.profile is not None:
+        labels = {"full_name": "nom complet", "current_level": "niveau actuel",
+                  "bac_section": "section du baccalauréat", "last_diploma": "dernier diplôme",
+                  "last_diploma_specialty": "spécialité du dernier diplôme"}
+        changes = args.profile.model_dump(mode="json", exclude_unset=True)
+        if changes:
+            values = ", ".join(f"{labels[field]} : {json.dumps(value, ensure_ascii=False)}"
+                               for field, value in changes.items())
+            recap += f"\nValeurs du profil à modifier : {values}."
+    recap += "\nCette opération ne soumet pas la demande."
+    return ActionPreview(recap, {"application": _application_state(row), "resulting_selection": selection})
 
 
 def _submit_preview(conn: Connection, actor: ActorContext, args: SubmitArgs, lock: bool) -> ActionPreview:

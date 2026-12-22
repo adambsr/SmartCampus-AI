@@ -138,6 +138,58 @@ def test_status_enum_and_existing_draft_receipt(actions, monkeypatch):
     assert api.db.execute("SELECT count(*) AS n FROM application WHERE user_id=%s", (user,)).fetchone()["n"] == 1
 
 
+def test_update_recap_resolves_destination_and_revalidates_its_selection(actions, monkeypatch):
+    api = actions
+    enabled(api, monkeypatch)
+    _, headers, path, app_id = candidate(api)
+    campaign_id = api.db.execute(
+        """INSERT INTO admission_campaign(institution_id,academic_year,opens_at,closes_at,status)
+           SELECT id,'2099-2100',current_date-1,current_date+30,'open' FROM institution WHERE code='ISB'
+           RETURNING id"""
+    ).fetchone()["id"]
+    api.db.execute("UPDATE program SET name='Formation ISB vérifiée' WHERE code='ISB'")
+    arguments = {"application_id": app_id, "program_code": "ISB", "campaign_academic_year": "2099-2100"}
+
+    proposal = prepare(api, path, headers, "update_application_draft", arguments)
+    assert "Formation ISB vérifiée (ISB)" in proposal["recap"]
+    assert "établissement ISB (ISB)" in proposal["recap"]
+    assert "campagne : 2099-2100" in proposal["recap"]
+    assert "Modifications exactes" not in proposal["recap"]
+    expected = stored(api, proposal)["expected_state"]["resulting_selection"]
+    assert expected["program_code"] == "ISB" and expected["campaign_id"] == campaign_id
+    assert expected["campaign"]["academic_year"] == "2099-2100"
+    api.db.execute("UPDATE program SET name='Formation ISB renommée' WHERE code='ISB'")
+    response = decision(api.client, path, headers, proposal)
+    assert response.status_code == 409 and response.json()["error"]["code"] == "ACTION_STATE_CHANGED"
+    assert stored(api, proposal)["status"] == "failed"
+    assert api.db.execute("SELECT program_id FROM application WHERE id=%s", (app_id,)).fetchone()["program_id"] != expected["program_id"]
+
+    proposal = prepare(api, path, headers, "update_application_draft", arguments)
+    api.db.execute("UPDATE admission_campaign SET status='closed' WHERE id=%s", (campaign_id,))
+    response = decision(api.client, path, headers, proposal)
+    assert response.status_code == 409 and response.json()["error"]["code"] == "ACTION_STATE_CHANGED"
+    assert stored(api, proposal)["status"] == "failed"
+
+    api.db.execute("UPDATE admission_campaign SET status='open' WHERE id=%s", (campaign_id,))
+    proposal = prepare(api, path, headers, "update_application_draft", arguments)
+    assert decision(api.client, path, headers, proposal).status_code == 201
+    selected = api.db.execute(
+        """SELECT p.code AS program_code, i.code AS institution_code, a.campaign_id
+           FROM application a JOIN program p ON p.id=a.program_id
+           JOIN institution i ON i.id=p.institution_id WHERE a.id=%s""", (app_id,),
+    ).fetchone()
+    assert selected == {"program_code": "ISB", "institution_code": "ISB", "campaign_id": campaign_id}
+
+    # SA-74 clears the campaign when the destination institution changes without a new year.
+    proposal = prepare(api, path, headers, "update_application_draft", {
+        "application_id": app_id, "program_code": "IIT",
+    })
+    assert "formation IIT (IIT), établissement IIT (IIT), campagne : aucune campagne sélectionnée" in proposal["recap"]
+    assert stored(api, proposal)["expected_state"]["resulting_selection"]["campaign_id"] is None
+    assert decision(api.client, path, headers, proposal).status_code == 201
+    assert api.db.execute("SELECT campaign_id FROM application WHERE id=%s", (app_id,)).fetchone()["campaign_id"] is None
+
+
 def test_campaign_change_and_stale_slot_require_new_proposal(actions, monkeypatch):
     api = actions
     enabled(api, monkeypatch)
