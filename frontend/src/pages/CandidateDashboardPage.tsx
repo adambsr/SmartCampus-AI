@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
 import { LoadState } from '../components/shared/LoadState'
 import { Modal } from '../components/shared/Modal'
@@ -15,6 +15,7 @@ import type { CandidateDossier } from '../services/api/staff'
 type Part<T> = { data: T | null; loading: boolean; error: string }
 const pending = <T,>(): Part<T> => ({ data: null, loading: true, error: '' })
 export default function CandidateDashboardPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { account } = useAuth()
   const [profile, setProfile] = useState<Part<CandidateDossier>>(pending)
   const [applications, setApplications] = useState<Part<Application[]>>(pending)
@@ -26,7 +27,10 @@ export default function CandidateDashboardPage() {
   const [transferError, setTransferError] = useState('')
   const [transferNotice, setTransferNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
-  const [registration, setRegistration] = useState<{ id: number | null } | null>(null)
+  const requestedApplication = Number(searchParams.get('application'))
+  const [registration, setRegistration] = useState<{ id: number | null } | null>(
+    Number.isSafeInteger(requestedApplication) && requestedApplication > 0 ? { id: requestedApplication } : null,
+  )
   const [booking, setBooking] = useState<Application | null>(null)
   const [bookingNotice, setBookingNotice] = useState('')
   useEffect(() => {
@@ -80,14 +84,14 @@ export default function CandidateDashboardPage() {
         </LoadState>
       </section></div>
     {bookingNotice && <p className="sc-success" role="status">{bookingNotice}</p>}
-    <CandidateAppointments refresh={refresh} />
+    <div id="my-appointments"><CandidateAppointments refresh={refresh} /></div>
     <CandidateEquivalences />
     <section className="sc-panel sc-candidate-conversations"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
     {showConsent && guest?.conversation_id && <Modal title="Conserver vos conversations" close={() => setShowConsent(false)}><p>Toutes les conversations de cette session visiteur seront liées à votre compte. L’accès visiteur à cette session prendra fin.</p><label className="sc-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> J’accepte le transfert de toute cette session.</label>{transferError && <p className="sc-error" role="alert">{transferError}</p>}<div className="sc-actions"><button type="button" className="sc-button" disabled={!consent || transferring} onClick={transfer}>{transferring ? 'Transfert…' : 'Transférer'}</button><button type="button" className="sc-button secondary" onClick={() => setShowConsent(false)}>Pas maintenant</button></div></Modal>}
     {registration && !showConsent && <PreRegistrationDialog
       key={registration.id ?? 'new'}
       id={registration.id}
-      close={() => setRegistration(null)}
+      close={() => { setRegistration(null); if (searchParams.has('application')) setSearchParams({}) }}
       onSaved={() => setRefresh((value) => value + 1)}
     />}
     {booking && !showConsent && <BookingDialog application={booking} close={() => setBooking(null)} onBooked={() => {

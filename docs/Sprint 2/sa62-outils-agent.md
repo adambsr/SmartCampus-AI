@@ -9,3 +9,5 @@ Le modèle choisit parmi les outils exposés. Le serveur vérifie l’autorisati
 Le backend ajoute en fin de réponse les URL HTTPS provenant des résultats et appartenant à IIT ou ISB. Ces liens font partie du texte conservé dans l’historique. Les citations des documents continuent d’utiliser les références SA-55. Aucune migration ne s’applique à cette intégration.
 
 SA-63 ajoute la politique partagée, le contrôle des doublons d’arguments et des transactions courtes avant chaque inférence. Les limites et les six outils catalogue restent identiques. Les opérations protégées utilisent la confirmation durable décrite dans [SA-63](sa63-agent-security.md).
+
+SA-76 ajoute une route candidat pour consulter des ressources privées et guider vers le formulaire sécurisé, sous les mêmes limites de deux tours et trois appels. Les actions métier passent ensuite par le dispatcher et la confirmation SA-63. Les identifiants stables et le raccordement SA-67 sont décrits dans [SA-76](sa76-agent-guided-actions.md).

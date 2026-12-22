@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.grounded_answer import GroundedAnswerStatus, GroundedSource
 from app.schemas.agent_actions import ProtectedActionView
+from app.schemas.guided_actions import GuidedStep
 
 
 VisitorLanguage = Literal["fr", "tn", "arabizi"]
@@ -62,10 +63,12 @@ class ConversationResponse(BaseModel):
 
 class CandidateMessageResponse(MessageResponse):
     protected_action: ProtectedActionView | None = None
+    guided_step: GuidedStep | None = None
 
 
 class CandidateAssistantMessageResponse(GroundedAssistantMessageResponse):
     protected_action: ProtectedActionView | None = None
+    guided_step: GuidedStep | None = None
 
 
 class CandidateMessageExchange(MessageExchange):
@@ -75,3 +78,4 @@ class CandidateMessageExchange(MessageExchange):
 
 class CandidateConversationResponse(ConversationResponse):
     messages: list[CandidateMessageResponse] = Field(default_factory=list)
+    guided_actions_enabled: bool = False

@@ -16,6 +16,7 @@ from app.db.session import require_idle_connection
 from app.schemas.agent_actions import ActorContext, ActionOutcome, ActionPreview, LockMode, PreparedAction
 from app.schemas.agent_tools import ToolExecutionResult, ToolResult
 from app.services import catalog_tools
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 Authenticate = Callable[[Connection, LockMode], ActorContext]
@@ -49,11 +50,19 @@ class ProtectedTool:
 
 # SA-76 registers explicit business adapters here. The production registry is empty in SA-63.
 SCOPED_TOOLS: dict[str, ScopedReadTool | ProtectedTool] = {}
+SA76_TOOL_NAMES = frozenset({
+    "list_my_applications", "get_pre_registration_options", "get_my_application",
+    "list_available_appointment_slots", "list_my_appointments", "create_or_resume_draft",
+    "update_application_draft", "submit_application", "reserve_appointment",
+})
 
 
 def enabled_tool_names() -> frozenset[str]:
     """SA-67 can narrow this server-owned set. Registration and role policy remain mandatory."""
-    return catalog_tools.PUBLIC_TOOL_NAMES.union(SCOPED_TOOLS)
+    private = frozenset(SCOPED_TOOLS)
+    if not get_settings().guided_actions_enabled:
+        private -= SA76_TOOL_NAMES
+    return catalog_tools.PUBLIC_TOOL_NAMES | private
 
 
 def audit(event: str, actor: ActorContext | None, name: str, code: str = "", action_id: Any = None) -> None:
@@ -179,3 +188,8 @@ def dispatch(conn: Connection, context: TurnContext | None, name: str, arguments
         raise AppError("TOOL_EXECUTION_FAILED", "The operation could not be completed.", 500) from None
     audit("allowed", actor, name)
     return ToolExecutionResult(call_id=call_id, tool_name=name, **result.model_dump(exclude={"tool"}))
+
+
+# Static, server-owned adapters. The rollout switch restricts availability, not registration.
+from app.services.guided_actions import BUSINESS_TOOLS  # noqa: E402
+SCOPED_TOOLS.update(BUSINESS_TOOLS)

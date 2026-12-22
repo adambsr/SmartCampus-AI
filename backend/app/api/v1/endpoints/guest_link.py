@@ -13,6 +13,7 @@ from app.core.config import Settings, get_settings
 from app.core.openapi import ACTION_DECISION_RESPONSES, ERROR_RESPONSES, GROUNDED_MESSAGE_RESPONSES
 from app.db.session import get_db, get_pool, require_idle_connection
 from app.schemas.agent_actions import ActionDecision, ActorContext, LockMode
+from app.schemas.guided_actions import ActionProposal
 from app.schemas.conversation import CandidateConversationResponse, CandidateMessageExchange, VisitorTextMessageCreate
 from app.schemas.error import ErrorResponse
 from app.services import agent_actions, conversations, guest_link
@@ -69,6 +70,7 @@ def get_conversation(
     conversation_id: UUID, response: Response,
     credentials: HTTPAuthorizationCredentials | None = Depends(account_bearer),
     pool: ConnectionPool = Depends(get_pool),
+    settings: Settings = Depends(get_settings),
 ) -> dict:
     private_response(response)
     with pool.connection() as db:
@@ -76,6 +78,7 @@ def get_conversation(
         with db.transaction():
             account = ensure_candidate(authenticate_account(credentials, db, lock=True))
             result = guest_link.get_candidate_conversation(db, user_id=account["id"], conversation_id=conversation_id)
+            result["guided_actions_enabled"] = settings.guided_actions_enabled
             actor = ActorContext("candidate", account["id"], account["session_id"], conversation_id)
             metadata = agent_actions.message_metadata(db, actor, active=result["status"] == "active")
             for message in result["messages"]:
@@ -127,3 +130,21 @@ def decide_action(conversation_id: UUID, confirmation_id: UUID, body: ActionDeci
     private_response(response)
     return agent_actions.decide(pool, _candidate_authenticate(credentials, settings, conversation_id, request.state.request_id),
                                 confirmation_id, body.decision)
+
+
+@router.post("/candidates/me/conversations/{conversation_id}/actions/proposals",
+             response_model=CandidateMessageExchange, status_code=201,
+             responses=ACTION_DECISION_RESPONSES)
+def propose_action(conversation_id: UUID, body: ActionProposal,
+                   request: Request, response: Response,
+                   credentials: HTTPAuthorizationCredentials | None = Depends(account_bearer),
+                   pool: ConnectionPool = Depends(get_pool), settings: Settings = Depends(get_settings)) -> dict:
+    private_response(response)
+    if not settings.guided_actions_enabled:
+        from app.core.errors import AppError
+
+        raise AppError("TOOL_DENIED", "Guided actions are unavailable.", 403)
+    return agent_actions.propose(
+        pool, _candidate_authenticate(credentials, settings, conversation_id, request.state.request_id),
+        conversation_id, body,
+    )

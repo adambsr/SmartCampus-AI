@@ -6,6 +6,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+from app.schemas.account import ApplicationStatus
 
 
 ActionStatus = Literal["pending", "executed", "cancelled", "expired", "failed"]
@@ -51,6 +52,9 @@ class ActionOutcome(BaseModel):
     code: str = Field(pattern=r"^[A-Z][A-Z0-9_]{0,63}$")
     resource_kind: Literal["application", "appointment", "equivalence_request"]
     resource_id: int = Field(gt=0)
+    effect: Literal["created", "updated", "existing"] | None = None
+    application_status: ApplicationStatus | None = None
+    appointment_confirmed_at: str | None = None
 
 
 class ProtectedActionView(BaseModel):

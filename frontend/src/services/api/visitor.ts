@@ -24,12 +24,36 @@ export type ChatMessage = {
   language: string | null
   created_at: string
   grounding: Grounding | null
+  protected_action?: ProtectedAction | null
+  guided_step?: GuidedStep | null
+}
+export type GuidedStep = {
+  kind: 'create_draft' | 'update_draft' | 'submit_application' | 'reserve_appointment'
+  program_code: string | null
+  application_id: number | null
+}
+export type ProtectedAction = {
+  id: string
+  tool_name: string
+  status: 'pending' | 'executed' | 'cancelled' | 'expired' | 'failed'
+  expires_at: string
+  recap: string
+  can_decide: boolean
+  outcome_code: string | null
+  outcome: null | {
+    code: string
+    resource_kind: 'application' | 'appointment' | 'equivalence_request'
+    resource_id: number
+    effect?: 'created' | 'updated' | 'existing' | null
+    application_status?: string | null
+    appointment_confirmed_at?: string | null
+  }
 }
 export type MessageExchange = {
   user_message: ChatMessage
   assistant_message: ChatMessage & { role: 'assistant' }
 }
-export type ChatConversation = { id: string; visitor_session_id: string; status: string; created_at: string; messages: ChatMessage[] }
+export type ChatConversation = { id: string; visitor_session_id: string; status: string; created_at: string; messages: ChatMessage[]; guided_actions_enabled?: boolean }
 type StoredGuest = { id: string; refresh_token: string; conversation_id?: string }
 const KEY = 'smartcampus_guest_session'
 let accessToken: string | null = null
