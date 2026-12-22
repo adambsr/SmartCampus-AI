@@ -33,6 +33,11 @@ type ApplicationSelection = { program_code: string; campaign_academic_year?: str
 type ApplicationDraftUpdate = Partial<ApplicationSelection> & {
   profile?: Partial<Omit<ApplicationProfile, 'email'>>
 }
+export type GuidedProposal =
+  | { tool_name: 'create_or_resume_draft'; arguments: ApplicationSelection }
+  | { tool_name: 'update_application_draft'; arguments: ApplicationDraftUpdate & { application_id: number } }
+  | { tool_name: 'submit_application'; arguments: { application_id: number; consent: true } }
+  | { tool_name: 'reserve_appointment'; arguments: { application_id: number; slot_id: number } }
 
 export type ConversationSummary = { id: string; visitor_session_id: string; status: string; created_at: string }
 const applicationPath = '/api/v1/candidates/me/applications'
@@ -47,4 +52,14 @@ export const candidateApi = {
   conversations: (signal?: AbortSignal) => apiClient.getAuthenticated<{ items: ConversationSummary[] }>('/api/v1/candidates/me/conversations', signal),
   conversation: (id: string) => apiClient.getAuthenticated<ChatConversation>(`/api/v1/candidates/me/conversations/${encodeURIComponent(id)}`),
   send: (id: string, content: string) => apiClient.postAuthenticated<MessageExchange>(`/api/v1/candidates/me/conversations/${encodeURIComponent(id)}/messages`, { content, content_type: 'text' }),
+  propose: (id: string, proposal: GuidedProposal, expectedLatestMessageId: string | null) =>
+    apiClient.postAuthenticated<MessageExchange>(
+      `/api/v1/candidates/me/conversations/${encodeURIComponent(id)}/actions/proposals`,
+      { ...proposal, expected_latest_message_id: expectedLatestMessageId },
+    ),
+  decide: (id: string, actionId: string, decision: 'confirm' | 'cancel') =>
+    apiClient.postAuthenticated<MessageExchange>(
+      `/api/v1/candidates/me/conversations/${encodeURIComponent(id)}/actions/${encodeURIComponent(actionId)}/decision`,
+      { decision },
+    ),
 }

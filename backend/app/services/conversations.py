@@ -1,6 +1,7 @@
 """Owned conversations and atomic grounded text exchanges."""
 
 from datetime import datetime, timedelta, timezone
+import re
 from threading import BoundedSemaphore
 from typing import Any
 from uuid import UUID, uuid4
@@ -13,11 +14,21 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.db.session import POOL_MAX_SIZE, require_idle_connection
 from app.schemas.agent_actions import PreparedAction
+from app.schemas.guided_actions import GuidedAnswer
 from app.schemas.grounded_answer import GroundedAnswer
 from app.services import agent, agent_actions, agent_security, conversation_sources
 
 
 _generation_slots = BoundedSemaphore(POOL_MAX_SIZE - 1)
+_EMAIL = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
+_PHONE = re.compile(r"(?<!\w)(?:\+216\s*)?[2-9]\d{7}(?!\w)")
+_SECRET_LINE = re.compile(r"(?im)^.*\b(?:password|mot de passe|access.token|refresh.token|api.key|secret)\b.*$")
+
+
+def _model_safe_text(value: str) -> str:
+    """Keep obvious credentials and contact values out of model prompts and history."""
+    return _PHONE.sub("[coordonnée masquée]", _EMAIL.sub("[courriel masqué]",
+                      _SECRET_LINE.sub("[information privée masquée]", value)))
 
 
 def _now() -> datetime:
@@ -216,7 +227,7 @@ def send_message(
     history = [
         {
             "role": message["role"],
-            "content": message["content"],
+            "content": _model_safe_text(message["content"]),
             **({"grounding_status": message["grounding"]["status"]} if message.get("grounding") else {}),
         }
         for message in reversed(messages)
@@ -229,7 +240,8 @@ def send_message(
         # SA-54 needs a connection, but SA-46 opens its own transaction for the vector search.
         with pool.connection() as conn:
             require_idle_connection(conn)
-            answer = agent.respond(conn, content, history=history, context=agent_security.TurnContext(actor, authenticate))
+            answer = agent.respond(conn, _model_safe_text(content), history=history,
+                                   context=agent_security.TurnContext(actor, authenticate))
             require_idle_connection(conn)
     finally:
         _generation_slots.release()
@@ -244,7 +256,8 @@ def send_message(
                     raise AppError("ACTOR_CHANGED", "The authenticated actor has changed.", 403)
                 exchange = save_exchange(
                     conn, conversation_id=conversation_id, owner_id=actor.owner_id, content=content,
-                    language=language, answer=answer.preview.recap if isinstance(answer, PreparedAction) else answer,
+                    language=language, answer=(answer.preview.recap if isinstance(answer, PreparedAction)
+                                               else answer.text if isinstance(answer, GuidedAnswer) else answer),
                     expected_latest_message=latest_id,
                 )
                 if actor.role == "candidate":
@@ -252,6 +265,9 @@ def send_message(
                 if isinstance(answer, PreparedAction):
                     exchange["assistant_message"]["protected_action"] = agent_actions.persist_proposal(
                         conn, actor, answer, exchange, authenticate)
+                elif isinstance(answer, GuidedAnswer) and actor.role == "candidate" and settings.guided_actions_enabled:
+                    exchange["assistant_message"]["guided_step"] = (
+                        answer.step.model_dump() if answer.step is not None else None)
     except AppError as error:
         if isinstance(answer, PreparedAction):
             agent_security.audit("denied", actor, answer.tool_name, error.code)

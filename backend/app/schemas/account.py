@@ -5,6 +5,10 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 UserRole = Literal["candidate", "interviewer", "admin"]
 StaffRole = Literal["interviewer", "admin"]
+ApplicationStatus = Literal[
+    "draft", "submitted", "qcm_pending", "interview_scheduled", "accepted",
+    "waitlisted", "rejected", "enrolled", "abandoned",
+]
 
 
 class AccountPublic(BaseModel):
@@ -97,7 +101,7 @@ class CandidateApplication(BaseModel):
     program_id: int
     program_name: str
     institution_code: str
-    status: str
+    status: ApplicationStatus
     consent_at: datetime | None
     submitted_at: datetime | None
 

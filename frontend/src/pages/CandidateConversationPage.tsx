@@ -2,10 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
 import { ChatMessageContent } from '../components/shared/ChatMessageContent'
+import { GuidedActionsPanel } from '../components/shared/GuidedActionsPanel'
+import { ProtectedActionCard } from '../components/shared/ProtectedActionCard'
 import { LoadState } from '../components/shared/LoadState'
 import { ApiError } from '../services/api/api-error'
-import { candidateApi } from '../services/api/candidate'
-import { conversationSendError, type ChatConversation } from '../services/api/visitor'
+import { candidateApi, type GuidedProposal } from '../services/api/candidate'
+import { conversationSendError, type ChatConversation, type GuidedStep } from '../services/api/visitor'
 
 export default function CandidateConversationPage() {
   const { id = '' } = useParams()
@@ -16,7 +18,13 @@ export default function CandidateConversationPage() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [step, setStep] = useState<GuidedStep | null>(null)
+  const [actionBusy, setActionBusy] = useState<string | null>(null)
   useEffect(() => { let alive = true; candidateApi.conversation(id).then(({ data }) => { if (alive) setConversation(data) }).catch((e: unknown) => { if (alive) setError(e instanceof Error ? e.message : 'Conversation indisponible.') }).finally(() => { if (alive) setLoading(false) }); return () => { alive = false } }, [id, attempt])
+  async function reload() {
+    const { data } = await candidateApi.conversation(id)
+    setConversation((current) => current?.id === id ? data : current)
+  }
   async function send(event: FormEvent) {
     event.preventDefault()
     const draft = message
@@ -28,7 +36,9 @@ export default function CandidateConversationPage() {
       setConversation((current) => current?.id === id
         ? { ...current, messages: [...current.messages, data.user_message, data.assistant_message] }
         : current)
+      setStep(data.assistant_message.guided_step ?? null)
       setMessage((current) => current === draft ? '' : current)
+      await reload()
     } catch (e) {
       setSendError(conversationSendError(e))
       if (e instanceof ApiError && e.code === 'CONVERSATION_CHANGED') {
@@ -44,6 +54,40 @@ export default function CandidateConversationPage() {
     }
   }
 
+  async function propose(proposal: GuidedProposal) {
+    if (actionBusy || sending || conversation?.id !== id) return
+    setActionBusy('prepare')
+    setSendError('')
+    try {
+      const latest = conversation.messages.at(-1)?.id ?? null
+      const { data } = await candidateApi.propose(id, proposal, latest)
+      setConversation((current) => current?.id === id
+        ? { ...current, messages: [...current.messages, data.user_message, data.assistant_message] } : current)
+      setStep(null)
+      await reload()
+    } catch (caught) {
+      setSendError(caught instanceof ApiError ? caught.message : 'Impossible de préparer cette opération.')
+      try { await reload() } catch { setSendError('Actualisez la conversation avant de réessayer.') }
+      throw caught
+    } finally { setActionBusy(null) }
+  }
+
+  async function decide(actionId: string, decision: 'confirm' | 'cancel') {
+    if (actionBusy || sending || conversation?.id !== id) return
+    setActionBusy(actionId)
+    setSendError('')
+    try {
+      const { data } = await candidateApi.decide(id, actionId, decision)
+      setConversation((current) => current?.id === id
+        ? { ...current, messages: [...current.messages, data.user_message, data.assistant_message] } : current)
+    } catch (caught) {
+      setSendError(caught instanceof ApiError ? caught.message : 'Impossible de confirmer cette opération.')
+    } finally {
+      try { await reload() } catch { setSendError('Impossible d’actualiser la confirmation. Rechargez la conversation.') }
+      setActionBusy(null)
+    }
+  }
+
   return <CandidateShell>
     <Link className="sc-back" to="/candidate">← Retour à mon espace</Link>
     <h1>Historique de conversation</h1>
@@ -54,12 +98,18 @@ export default function CandidateConversationPage() {
           {conversation.messages.length ? conversation.messages.map((item) =>
             <div key={item.id} className={`sc-message ${item.role === 'user' ? 'mine' : ''}`} dir="auto">
               <strong>{item.role === 'user' ? 'Vous' : item.role === 'assistant' ? 'Assistant' : 'Message'}</strong>
-              <ChatMessageContent message={item} />
+              {item.role === 'assistant' && item.protected_action
+                ? <ProtectedActionCard action={item.protected_action} busy={actionBusy === item.protected_action.id}
+                  onDecision={decide} />
+                : <ChatMessageContent message={item} />}
               <small>{new Date(item.created_at).toLocaleString('fr-FR')}</small>
             </div>,
           ) : <p>Aucun message enregistré.</p>}
         </div>
         {sendError && <p className="sc-error" role="alert">{sendError}</p>}
+        {conversation.status === 'active' && conversation.guided_actions_enabled &&
+          <GuidedActionsPanel key={step ? `${step.kind}:${step.program_code}:${step.application_id}` : 'manual'}
+            step={step} busy={Boolean(actionBusy || sending)} onPropose={propose} />}
         {conversation.status === 'active' ? <form className="sc-form" onSubmit={send}>
           <label htmlFor="candidate-message">Continuer la conversation
             <textarea id="candidate-message" value={message} onChange={(e) => setMessage(e.target.value)} required />

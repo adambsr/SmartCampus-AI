@@ -61,6 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sc-application-row>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
 .sc-pre-registration select{max-width:100%;text-overflow:ellipsis}
 .sc-pre-registration .sc-error:empty{display:none}
+.sc-guided-panel{padding:18px 25px;border-top:1px solid var(--sc-border);background:#f8f8fe}.sc-guided-panel>.sc-button{margin-bottom:12px}.sc-guided-panel .sc-form{padding:18px!important;border-radius:10px;background:#f0f1ff}.sc-guided-panel fieldset{border:1px solid var(--sc-border);border-radius:9px;padding:12px}.sc-guided-panel .sc-check{display:flex!important;align-items:center;gap:10px}.sc-guided-panel .sc-check input{width:auto;min-height:auto}.sc-guided-panel .sc-form>button:last-child{justify-self:start!important}.sc-action-card{margin-top:8px;padding:14px;border:1px solid #c4cdec;border-radius:10px;background:#fff}.sc-action-card>p{white-space:pre-wrap;overflow-wrap:anywhere}.sc-action-card .sc-actions{margin:12px 0 0}.sc-action-receipt{padding:10px;border-radius:8px;background:#e2f6f1}.sc-action-receipt a{color:#006a61;text-decoration:underline}#my-appointments{scroll-margin-top:30px}@media(max-width:700px){.sc-guided-panel{padding:15px}.sc-action-card .sc-actions .sc-button{width:100%}}
 .sc-application-guidance{padding:12px 14px;border-radius:8px;background:#f8f8fe}
 .sc-application-guidance p,.sc-application-guidance ul{margin:6px 0}
 .sc-application-guidance a{color:var(--sc-blue)}

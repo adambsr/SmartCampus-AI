@@ -812,6 +812,35 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+  /candidates/me/conversations/{conversation_id}/actions/proposals:
+    post:
+      x-implementation-status: implemented
+      tags: [Candidats]
+      security: [{accountBearer: []}]
+      summary: Préparer une démarche guidée soumise à confirmation SA-63
+      description: Les valeurs privées viennent du formulaire candidat. Aucun effet métier n'est exécuté avant la décision explicite.
+      parameters:
+      - $ref: '#/components/parameters/ConversationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GuidedActionProposal'}
+      responses:
+        '201':
+          description: Échange et confirmation en attente enregistrés atomiquement
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CandidateMessageExchange'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409':
+          description: Conversation ou état métier modifié
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /candidates/me/conversations/{conversation_id}/actions/{confirmation_id}/decision:
     post:
       x-implementation-status: implemented
@@ -2499,6 +2528,82 @@ components:
         code: {type: string, pattern: '^[A-Z][A-Z0-9_]{0,63}$'}
         resource_kind: {type: string, enum: [application, appointment, equivalence_request]}
         resource_id: {type: integer, minimum: 1}
+        effect: {type: [string, 'null'], enum: [created, updated, existing, null]}
+        application_status: {type: [string, 'null'], enum: [draft, submitted, qcm_pending, interview_scheduled, accepted, waitlisted, rejected, enrolled, abandoned, null]}
+        appointment_confirmed_at: {type: [string, 'null'], description: Horodatage ISO provenant du rendez-vous enregistré}
+    GuidedStep:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [create_draft, update_draft, submit_application, reserve_appointment]}
+        program_code: {type: [string, 'null']}
+        application_id: {type: [integer, 'null']}
+    GuidedActionProposal:
+      oneOf:
+      - $ref: '#/components/schemas/CreateDraftProposal'
+      - $ref: '#/components/schemas/UpdateDraftProposal'
+      - $ref: '#/components/schemas/SubmitProposal'
+      - $ref: '#/components/schemas/BookProposal'
+      discriminator: {propertyName: tool_name}
+    CreateDraftProposal:
+      type: object
+      additionalProperties: false
+      required: [tool_name, arguments, expected_latest_message_id]
+      properties:
+        tool_name: {type: string, const: create_or_resume_draft}
+        expected_latest_message_id: {type: [string, 'null'], format: uuid}
+        arguments:
+          type: object
+          additionalProperties: false
+          required: [program_code]
+          properties:
+            program_code: {type: string}
+            campaign_academic_year: {type: [string, 'null'], pattern: '^[0-9]{4}-[0-9]{4}$'}
+    UpdateDraftProposal:
+      type: object
+      additionalProperties: false
+      required: [tool_name, arguments, expected_latest_message_id]
+      properties:
+        tool_name: {type: string, const: update_application_draft}
+        expected_latest_message_id: {type: [string, 'null'], format: uuid}
+        arguments:
+          type: object
+          additionalProperties: false
+          required: [application_id]
+          properties:
+            application_id: {type: integer, minimum: 1}
+            program_code: {type: string}
+            campaign_academic_year: {type: [string, 'null']}
+            profile: {$ref: '#/components/schemas/ApplicationProfileUpdate'}
+    SubmitProposal:
+      type: object
+      additionalProperties: false
+      required: [tool_name, arguments, expected_latest_message_id]
+      properties:
+        tool_name: {type: string, const: submit_application}
+        expected_latest_message_id: {type: [string, 'null'], format: uuid}
+        arguments:
+          type: object
+          additionalProperties: false
+          required: [application_id, consent]
+          properties:
+            application_id: {type: integer, minimum: 1}
+            consent: {type: boolean, const: true}
+    BookProposal:
+      type: object
+      additionalProperties: false
+      required: [tool_name, arguments, expected_latest_message_id]
+      properties:
+        tool_name: {type: string, const: reserve_appointment}
+        expected_latest_message_id: {type: [string, 'null'], format: uuid}
+        arguments:
+          type: object
+          additionalProperties: false
+          required: [application_id, slot_id]
+          properties:
+            application_id: {type: integer, minimum: 1}
+            slot_id: {type: integer, minimum: 1}
     ProtectedActionView:
       type: object
       required: [id, tool_name, status, expires_at, recap, can_decide]
@@ -2523,6 +2628,10 @@ components:
             anyOf:
             - $ref: '#/components/schemas/ProtectedActionView'
             - type: 'null'
+          guided_step:
+            anyOf:
+            - $ref: '#/components/schemas/GuidedStep'
+            - type: 'null'
     CandidateAssistantMessageResponse:
       allOf:
       - $ref: '#/components/schemas/GroundedAssistantMessageResponse'
@@ -2531,6 +2640,10 @@ components:
           protected_action:
             anyOf:
             - $ref: '#/components/schemas/ProtectedActionView'
+            - type: 'null'
+          guided_step:
+            anyOf:
+            - $ref: '#/components/schemas/GuidedStep'
             - type: 'null'
     CandidateMessageExchange:
       type: object
@@ -2543,6 +2656,7 @@ components:
       - $ref: '#/components/schemas/Conversation'
       - type: object
         properties:
+          guided_actions_enabled: {type: boolean}
           messages:
             type: array
             items: {$ref: '#/components/schemas/CandidateMessageResponse'}

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     llm_context_tokens: int = Field(default=4096, gt=0)
     llm_history_turns: int = Field(default=8, ge=0, le=50)
     catalogue_tools_enabled: bool = False
+    guided_actions_enabled: bool = False
     llm_system_prompt_path: Path = Path(__file__).resolve().parents[1] / "prompts" / "system.md"
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     ollama_think: bool | None = None

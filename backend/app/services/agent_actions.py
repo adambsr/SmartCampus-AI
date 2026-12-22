@@ -11,6 +11,7 @@ from psycopg_pool import ConnectionPool
 from app.core.errors import AppError
 from app.db.session import require_idle_connection
 from app.schemas.agent_actions import ActionOutcome, ActionPreview, ActorContext, PreparedAction, ProtectedActionView
+from app.schemas.guided_actions import ActionProposal
 from app.services import agent_security
 
 
@@ -102,6 +103,53 @@ def persist_proposal(conn: Connection, actor: ActorContext, prepared: PreparedAc
          Jsonb(prepared.arguments), Jsonb(prepared.preview.expected_state)),
     ).fetchone()
     return _view({**row, "recap": prepared.preview.recap}, actor)
+
+
+def propose(pool: ConnectionPool, authenticate: agent_security.Authenticate,
+            conversation_id: UUID, body: ActionProposal) -> dict:
+    """Prepare a candidate-supplied operation without sending private inputs to a model."""
+    from app.services.conversations import ensure_active_conversation, save_exchange
+
+    name = body.tool_name
+    if name not in agent_security.SA76_TOOL_NAMES or name not in agent_security.enabled_tool_names():
+        raise AppError("TOOL_DENIED", "The protected action is unavailable.", 403)
+    with pool.connection() as conn:
+        require_idle_connection(conn)
+        with conn.transaction():
+            actor = authenticate(conn, "read")
+            if actor.role != "candidate" or actor.conversation_id != conversation_id:
+                raise AppError("FORBIDDEN", "Candidate access is required.", 403)
+            ensure_active_conversation(conn, conversation_id=conversation_id, owner_id=actor.owner_id)
+        result = agent_security.dispatch(
+            conn, agent_security.TurnContext(actor, authenticate), name,
+            body.arguments.model_dump(mode="json", exclude_unset=True), str(uuid4()), {name}, set(),
+        )
+        if not isinstance(result, PreparedAction):
+            status = 403 if result.status == "denied" else 422
+            raise AppError(result.error_code or "ACTION_PREPARATION_FAILED",
+                           "The action could not be prepared. Refresh the form.", status)
+        require_idle_connection(conn)
+        with conn.transaction():
+            current = authenticate(conn, "write")
+            if current != actor:
+                raise AppError("ACTOR_CHANGED", "The authenticated actor has changed.", 403)
+            exchange = save_exchange(
+                conn, conversation_id=conversation_id, owner_id=actor.owner_id,
+                content={
+                    "create_or_resume_draft": "Je souhaite préparer un brouillon.",
+                    "update_application_draft": "Je souhaite modifier mon brouillon.",
+                    "submit_application": "Je souhaite soumettre ma candidature après consentement.",
+                    "reserve_appointment": "Je souhaite réserver le créneau sélectionné.",
+                }[name], language=None, answer=result.preview.recap,
+                expected_latest_message=body.expected_latest_message_id,
+            )
+            superseded = supersede_pending(conn, actor)
+            exchange["assistant_message"]["protected_action"] = persist_proposal(
+                conn, actor, result, exchange, authenticate)
+    for row in superseded:
+        agent_security.audit(row["status"], actor, row["tool_name"], row["outcome_code"], row["id"])
+    agent_security.audit("prepared", actor, name, action_id=exchange["assistant_message"]["protected_action"]["id"])
+    return exchange
 
 
 def _owned_action(conn: Connection, actor: ActorContext, action_id: UUID) -> dict:
