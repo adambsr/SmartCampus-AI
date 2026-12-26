@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     llm_history_turns: int = Field(default=8, ge=0, le=50)
     catalogue_tools_enabled: bool = False
     guided_actions_enabled: bool = False
+    interview_question_count: int = Field(default=6, ge=1, le=60)
+    interview_beginner_question_count: int = Field(default=2, ge=0, le=60)
+    interview_intermediate_question_count: int = Field(default=2, ge=0, le=60)
+    interview_advanced_question_count: int = Field(default=2, ge=0, le=60)
     llm_system_prompt_path: Path = Path(__file__).resolve().parents[1] / "prompts" / "system.md"
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     ollama_think: bool | None = None
@@ -73,6 +77,17 @@ class Settings(BaseSettings):
     def validate_chunk_budget(self) -> "Settings":
         if self.chunk_tokens <= self.embedding_special_tokens + self.chunk_overlap_tokens:
             raise ValueError("CHUNK_TOKENS must exceed EMBEDDING_SPECIAL_TOKENS plus CHUNK_OVERLAP_TOKENS")
+        return self
+
+    @model_validator(mode="after")
+    def validate_interview_question_mix(self) -> "Settings":
+        configured = (
+            self.interview_beginner_question_count
+            + self.interview_intermediate_question_count
+            + self.interview_advanced_question_count
+        )
+        if configured != self.interview_question_count:
+            raise ValueError("Interview difficulty counts must sum to INTERVIEW_QUESTION_COUNT")
         return self
     @field_validator("equivalence_ollama_url")
     @classmethod

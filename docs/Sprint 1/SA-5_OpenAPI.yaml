@@ -23,6 +23,7 @@ tags:
 - name: Équivalence candidat
 - name: Revue des équivalences
 - name: Interview question bank
+- name: Candidate interviews
 security:
 - accountBearer: []
 paths:
@@ -580,6 +581,73 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ApplicationDetail'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /candidates/me/applications/{application_id}/interview:
+    post:
+      x-implementation-status: implemented
+      tags: [Candidate interviews]
+      security: [{accountBearer: []}]
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: {type: integer, maximum: 9223372036854775807, minimum: 1, title: Application Id}
+      summary: Commencer ou reprendre son entretien
+      description: Réservé au candidat propriétaire d'une candidature interview_scheduled. Une candidature possède un seul entretien reprenable. La réponse ne contient que la question actuelle.
+      responses:
+        '200':
+          description: Existing interview resumed
+          content: {application/json: {schema: {$ref: '#/components/schemas/InterviewState'}}}
+        '201':
+          description: Successful Response
+          content: {application/json: {schema: {$ref: '#/components/schemas/InterviewState'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      x-implementation-status: implemented
+      tags: [Candidate interviews]
+      security: [{accountBearer: []}]
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: {type: integer, maximum: 9223372036854775807, minimum: 1, title: Application Id}
+      summary: Consulter la question actuelle et la progression
+      description: Retourne uniquement la question actuelle de l'entretien appartenant au candidat. Une réponse terminée ne contient aucune question actuelle.
+      responses:
+        '200':
+          description: Successful Response
+          content: {application/json: {schema: {$ref: '#/components/schemas/InterviewState'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /candidates/me/applications/{application_id}/interview/answers:
+    post:
+      x-implementation-status: implemented
+      tags: [Candidate interviews]
+      security: [{accountBearer: []}]
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema: {type: integer, maximum: 9223372036854775807, minimum: 1, title: Application Id}
+      summary: Soumettre la réponse au tour actuel
+      description: Valide la réponse pour la version exacte de la question et avance une seule fois. Une répétition identique est idempotente; une réponse différente ou un tour périmé est en conflit.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/InterviewAnswerRequest'}}}
+      responses:
+        '200':
+          description: Successful Response
+          content: {application/json: {schema: {$ref: '#/components/schemas/InterviewState'}}}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -2510,6 +2578,61 @@ components:
         status: {type: string}
         consent_at: {type: string, format: date-time, nullable: true}
         submitted_at: {type: string, format: date-time, nullable: true}
+    CandidateQuestion:
+      type: object
+      additionalProperties: false
+      required: [question_id, version, prompt, answer_type]
+      properties:
+        question_id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1, maximum: 2147483647}
+        prompt: {type: string, minLength: 1, maxLength: 4000}
+        answer_type: {type: string, enum: [single_choice, free_text]}
+        options:
+          anyOf:
+          - type: array
+            items: {$ref: '#/components/schemas/QuestionOption'}
+          - type: 'null'
+    InterviewState:
+      type: object
+      additionalProperties: false
+      required: [attempt_id, application_id, status, answered_count, total_questions, current_turn_id, current_question]
+      properties:
+        attempt_id: {type: string, format: uuid}
+        application_id: {type: integer, exclusiveMinimum: 0}
+        status: {type: string, enum: [in_progress, completed]}
+        answered_count: {type: integer, minimum: 0}
+        total_questions: {type: integer, minimum: 1}
+        current_turn_id: {type: [string, 'null'], format: uuid}
+        current_turn_number: {type: [integer, 'null'], minimum: 1}
+        current_question:
+          anyOf:
+          - $ref: '#/components/schemas/CandidateQuestion'
+          - type: 'null'
+    InterviewAnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [turn_id, answer]
+      properties:
+        turn_id: {type: string, format: uuid}
+        answer:
+          oneOf:
+          - $ref: '#/components/schemas/SingleChoiceSubmission'
+          - $ref: '#/components/schemas/FreeTextSubmission'
+          discriminator: {propertyName: type}
+    SingleChoiceSubmission:
+      type: object
+      additionalProperties: false
+      required: [type, option_id]
+      properties:
+        type: {type: string, const: single_choice}
+        option_id: {type: string, pattern: '^[a-z][a-z0-9_]{0,63}$'}
+    FreeTextSubmission:
+      type: object
+      additionalProperties: false
+      required: [type, text]
+      properties:
+        type: {type: string, const: free_text}
+        text: {type: string, minLength: 1, maxLength: 10000}
     ApplicationCreate:
       type: object
       additionalProperties: false

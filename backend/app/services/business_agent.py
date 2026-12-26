@@ -18,7 +18,7 @@ from app.services.conversation_context import build_chat_messages
 
 _READS = (
     "list_my_applications", "get_pre_registration_options", "get_my_application",
-    "list_available_appointment_slots", "list_my_appointments",
+    "list_available_appointment_slots", "list_my_appointments", "get_current_interview_question",
 )
 _SYSTEM = (
     "You guide an authenticated SmartCampus candidate through pre-registration or appointment booking. "
@@ -27,7 +27,9 @@ _SYSTEM = (
     "Never ask for a name, email, credentials, consent or private academic values in chat; direct the candidate to the secure form. "
     "Never claim that any draft, submission or booking was saved. Only a separate confirmed server receipt proves that. "
     "Do not invent programme codes, campaign dates, slots or application IDs. "
-    "Do not include links or document citation markers. Keep the answer short in the user's language."
+    "Do not include links or document citation markers. Keep the answer short in the user's language. "
+    "For interview questions, show only the verified current question and choices; direct the candidate to the interview page to submit an answer. "
+    "Never collect interview answers in chat or claim that interview progress changed."
 )
 
 
@@ -61,6 +63,19 @@ def _answer(name: str, data: dict, intent: str, step: GuidedStep | None) -> str:
     elif name == "list_my_appointments":
         answer = (f"{len(data['items'])} rendez-vous trouvé(s) dans cette page."
                   if data["items"] else "Aucun rendez-vous n'est enregistré dans cette page.")
+    elif name == "get_current_interview_question":
+        if data["status"] == "completed":
+            answer = "Votre entretien est terminé. Aucun score ni rapport n'est disponible ici."
+        elif data["current_question"] is None:
+            answer = "Aucune question actuelle n'est disponible. Ouvrez l'entretien depuis votre espace candidat."
+        else:
+            current = data["current_question"]
+            answer = f"Question {data['current_turn_number']} sur {data['total_questions']} : {current['prompt']}"
+            if current.get("options"):
+                answer += "\n" + "\n".join(
+                    f"{option['id']} — {option['text']}" for option in current["options"]
+                )
+            answer += "\nRépondez depuis la page de l'entretien dans votre espace candidat."
     elif name == "search_programs":
         items = data.get("items", [])
         answer = (f"J'ai trouvé {items[0]['name']} ({items[0]['code']}) dans le catalogue."
@@ -116,6 +131,7 @@ def respond(conn: Connection, question: str, history: Sequence[Mapping[str, str]
             "list_my_applications": "List the candidate's owned applications and statuses.",
             "get_pre_registration_options": "Check a verified programme and currently usable campaigns.",
             "get_my_application": "Check one owned application, status and missing fields.",
+            "get_current_interview_question": "Read only the current question for the candidate's owned interview application.",
             "list_available_appointment_slots": "List available slots for one eligible owned application.",
             "list_my_appointments": "List the candidate's existing appointments.",
         }[name], "parameters": agent_security.SCOPED_TOOLS[name].args_model.model_json_schema(),

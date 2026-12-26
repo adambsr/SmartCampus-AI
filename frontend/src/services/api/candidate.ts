@@ -40,11 +40,35 @@ export type GuidedProposal =
   | { tool_name: 'reserve_appointment'; arguments: { application_id: number; slot_id: number } }
 
 export type ConversationSummary = { id: string; visitor_session_id: string; status: string; created_at: string }
+export type InterviewQuestion = {
+  question_id: string
+  version: number
+  prompt: string
+  answer_type: 'single_choice' | 'free_text'
+  options: { id: string; text: string }[] | null
+}
+export type InterviewState = {
+  attempt_id: string
+  application_id: number
+  status: 'in_progress' | 'completed'
+  answered_count: number
+  total_questions: number
+  current_turn_id: string | null
+  current_turn_number: number | null
+  current_question: InterviewQuestion | null
+}
+export type InterviewAnswer =
+  | { type: 'single_choice'; option_id: string }
+  | { type: 'free_text'; text: string }
 const applicationPath = '/api/v1/candidates/me/applications'
 
 export const candidateApi = {
   profile: (signal?: AbortSignal) => apiClient.getAuthenticated<CandidateDossier>('/api/v1/candidates/me', signal),
   applications: (signal?: AbortSignal) => apiClient.getAuthenticated<{ items: Application[] }>(applicationPath, signal),
+  startOrResumeInterview: (id: number) => apiClient.postAuthenticated<InterviewState>(`${applicationPath}/${id}/interview`),
+  interview: (id: number, signal?: AbortSignal) => apiClient.getAuthenticated<InterviewState>(`${applicationPath}/${id}/interview`, signal),
+  answerInterview: (id: number, turnId: string, answer: InterviewAnswer) =>
+    apiClient.postAuthenticated<InterviewState>(`${applicationPath}/${id}/interview/answers`, { turn_id: turnId, answer }),
   application: (id: number, signal?: AbortSignal) => apiClient.getAuthenticated<ApplicationDetail>(`${applicationPath}/${id}`, signal),
   createApplication: (selection: ApplicationSelection) => apiClient.postAuthenticated<ApplicationDetail>(applicationPath, selection),
   saveApplication: (id: number, draft: ApplicationDraftUpdate) => apiClient.patchAuthenticated<ApplicationDetail>(`${applicationPath}/${id}`, draft),
