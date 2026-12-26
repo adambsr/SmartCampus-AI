@@ -77,9 +77,10 @@ class OllamaChatModel:
 
     def generate_private_json(
         self, messages: Sequence["ChatMessage"], schema: dict, timeout: float,
+        *, endpoint=None,
     ) -> str:
         """Send a bounded structured request only to the dedicated local service."""
-        url = self.settings.equivalence_ollama_url
+        url = endpoint or self.settings.equivalence_ollama_url
         model = self.settings.llm_model
         if url is None or "cloud" in model.casefold():
             raise AppError("LLM_UNAVAILABLE", "Private extraction is unavailable.", 503)

@@ -57,7 +57,7 @@ export function InterviewerAppointments() {
       <ul className="sc-simple-list">{page.items.map((slot) => <li key={slot.id}>
         <div><strong>{slot.institution_code}</strong><p>{appointmentTime(slot)}</p></div>
         {slot.appointment
-          ? <div><span>Rendez-vous confirmé</span> <Link to={`/staff/dossiers/${slot.appointment.candidate_id}`}>Dossier candidat</Link></div>
+          ? <div><span>Rendez-vous confirmé</span> <Link to={`/staff/dossiers/${slot.appointment.candidate_id}`}>Dossier candidat</Link> <Link to={`/staff/interview-evaluations/applications/${slot.appointment.application_id}`}>Évaluation d’entretien</Link></div>
           : <span>Sans réservation</span>}
       </li>)}</ul>
     </LoadState>

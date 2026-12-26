@@ -86,7 +86,8 @@ export default function CandidateInterviewPage() {
           <progress max={state.total_questions} value={state.answered_count} />
         </div>
         {state.status === 'completed' ? <div className="sc-interview-complete" role="status">
-          <h2>Entretien terminé</h2><p>Vos réponses ont été enregistrées. Aucun résultat d’évaluation n’est encore disponible.</p>
+          <h2>Entretien terminé</h2><p>Vos réponses ont été enregistrées.</p>
+          <Link className="sc-button secondary" to={`/candidate/interviews/${id}/report`}>Consulter mon rapport de compétences</Link>
         </div> : question && <form onSubmit={submit} className="sc-interview-question">
           <p className="sc-eyebrow">Question {state.current_turn_number} sur {state.total_questions}</p>
           <h2>{question.prompt}</h2>

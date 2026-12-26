@@ -24,6 +24,8 @@ tags:
 - name: Revue des équivalences
 - name: Interview question bank
 - name: Candidate interviews
+- name: Interview evaluation
+- name: Candidate interview report
 security:
 - accountBearer: []
 paths:
@@ -1997,6 +1999,818 @@ paths:
                 $ref: '#/components/schemas/Error'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /interviewers/me/applications/{application_id}/interview-evaluations:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Request an evaluation of an assigned completed interview
+      operationId: request_for_interviewer_api_v1_interviewers_me_applications__application_id__interview_evaluations_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+      - Interview evaluation
+      summary: Read the latest assigned interview evaluation
+      operationId: latest_for_interviewer_api_v1_interviewers_me_applications__application_id__interview_evaluations_get
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/review:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Record an interviewer review acknowledgment
+      operationId: review_for_interviewer_api_v1_interviewers_me_applications__application_id__interview_evaluations__evaluation_id__review_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/retry:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Retry For Interviewer
+      operationId: retry_for_interviewer_api_v1_interviewers_me_applications__application_id__interview_evaluations__evaluation_id__retry_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/regenerate:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Regenerate For Interviewer
+      operationId: regenerate_for_interviewer_api_v1_interviewers_me_applications__application_id__interview_evaluations__evaluation_id__regenerate_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/applications/{application_id}/interview-evaluations:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Request an evaluation of a completed interview
+      operationId: request_for_admin_api_v1_admin_applications__application_id__interview_evaluations_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/interview-evaluations:
+    get:
+      tags:
+      - Interview evaluation
+      summary: List interview evaluations across institutions
+      operationId: list_evaluations_api_v1_admin_interview_evaluations_get
+      security:
+      - accountBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - pending
+            - running
+            - completed
+            - failed
+            type: string
+          - type: 'null'
+          title: Status
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluationList'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/interview-evaluations/{evaluation_id}:
+    get:
+      tags:
+      - Interview evaluation
+      summary: Read a detailed interview evaluation
+      operationId: get_evaluation_api_v1_admin_interview_evaluations__evaluation_id__get
+      security:
+      - accountBearer: []
+      parameters:
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/interview-evaluations/{evaluation_id}/retry:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Retry a failed evaluation as a new generation
+      operationId: retry_evaluation_api_v1_admin_interview_evaluations__evaluation_id__retry_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/interview-evaluations/{evaluation_id}/regenerate:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Regenerate a completed evaluation as a new generation
+      operationId: regenerate_evaluation_api_v1_admin_interview_evaluations__evaluation_id__regenerate_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/interview-evaluations/{evaluation_id}/review:
+    post:
+      tags:
+      - Interview evaluation
+      summary: Record that an authorized staff member reviewed the report
+      operationId: review_evaluation_api_v1_admin_interview_evaluations__evaluation_id__review_post
+      security:
+      - accountBearer: []
+      parameters:
+      - name: evaluation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Evaluation Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Interview or evaluation state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /candidates/me/applications/{application_id}/interview-evaluation:
+    get:
+      tags:
+      - Candidate interview report
+      summary: Read the candidate-safe interview evaluation
+      operationId: candidate_report_api_v1_candidates_me_applications__application_id__interview_evaluation_get
+      security:
+      - accountBearer: []
+      parameters:
+      - name: application_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          title: Application Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CandidateInterviewEvaluation'
+        '400':
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Authorized interview or report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Account authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Staff or candidate access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     accountBearer:
@@ -3642,6 +4456,569 @@ components:
       type: "object"
       required: ["target_year", "tracks"]
       title: "TargetYearOptions"
+    CandidateInterviewEvaluation:
+      properties:
+        evaluation_id:
+          type: string
+          format: uuid
+          title: Evaluation Id
+        attempt_id:
+          type: string
+          format: uuid
+          title: Attempt Id
+        application_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Application Id
+        generation:
+          type: integer
+          minimum: 1.0
+          title: Generation
+        completed_at:
+          type: string
+          format: date-time
+          title: Completed At
+        question_results:
+          items:
+            $ref: '#/components/schemas/CandidateQuestionResult'
+          type: array
+          title: Question Results
+        level_summary:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Level Summary
+        strengths:
+          items:
+            type: string
+            maxLength: 1200
+            minLength: 1
+          type: array
+          title: Strengths
+        difficulties:
+          items:
+            type: string
+            maxLength: 1200
+            minLength: 1
+          type: array
+          title: Difficulties
+        motivation_observations:
+          items:
+            type: string
+            maxLength: 1200
+            minLength: 1
+          type: array
+          title: Motivation Observations
+        support_suggestions:
+          items:
+            type: string
+            maxLength: 1200
+            minLength: 1
+          type: array
+          title: Support Suggestions
+      additionalProperties: false
+      type: object
+      required:
+      - evaluation_id
+      - attempt_id
+      - application_id
+      - generation
+      - completed_at
+      - question_results
+      - level_summary
+      - strengths
+      - difficulties
+      - motivation_observations
+      - support_suggestions
+      title: CandidateInterviewEvaluation
+    CandidateQuestionResult:
+      properties:
+        sequence:
+          type: integer
+          minimum: 1.0
+          title: Sequence
+        earned_points:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Earned Points
+        max_points:
+          type: integer
+          minimum: 1.0
+          title: Max Points
+        status:
+          type: string
+          enum:
+          - assessed
+          - unassessable
+          title: Status
+        feedback:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Feedback
+      additionalProperties: false
+      type: object
+      required:
+      - sequence
+      - earned_points
+      - max_points
+      - status
+      - feedback
+      title: CandidateQuestionResult
+    CriterionResult:
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Code
+        competency_code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Competency Code
+        description:
+          type: string
+          title: Description
+        score:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Score
+        max_points:
+          type: integer
+          maximum: 100.0
+          minimum: 1.0
+          title: Max Points
+        assessment:
+          type: string
+          enum:
+          - met
+          - partially_met
+          - not_met
+          - unassessable
+          title: Assessment
+        explanation:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Explanation
+        evidence:
+          items:
+            $ref: '#/components/schemas/Evidence'
+          type: array
+          title: Evidence
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - competency_code
+      - description
+      - score
+      - max_points
+      - assessment
+      - explanation
+      - evidence
+      title: CriterionResult
+    EvaluationList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/StaffEvaluationListItem'
+          type: array
+          title: Items
+        total:
+          type: integer
+          minimum: 0.0
+          title: Total
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      - total
+      title: EvaluationList
+    EvaluationSummary:
+      properties:
+        level_summary:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Level Summary
+        strengths:
+          items:
+            $ref: '#/components/schemas/SummaryFinding'
+          type: array
+          title: Strengths
+        difficulties:
+          items:
+            $ref: '#/components/schemas/SummaryFinding'
+          type: array
+          title: Difficulties
+        motivation_observations:
+          items:
+            $ref: '#/components/schemas/SummaryFinding'
+          type: array
+          title: Motivation Observations
+        support_suggestions:
+          items:
+            $ref: '#/components/schemas/SummaryFinding'
+          type: array
+          title: Support Suggestions
+      additionalProperties: false
+      type: object
+      required:
+      - level_summary
+      - strengths
+      - difficulties
+      - motivation_observations
+      - support_suggestions
+      title: EvaluationSummary
+    Evidence:
+      properties:
+        turn_id:
+          type: string
+          format: uuid
+          title: Turn Id
+        quote:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Quote
+      additionalProperties: false
+      type: object
+      required:
+      - turn_id
+      - quote
+      title: Evidence
+    InterviewEvaluationReport:
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+          title: Attempt Id
+        application_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Application Id
+        generation:
+          type: integer
+          minimum: 1.0
+          title: Generation
+        question_results:
+          items:
+            $ref: '#/components/schemas/QuestionResult'
+          type: array
+          minItems: 1
+          title: Question Results
+        summary:
+          $ref: '#/components/schemas/EvaluationSummary'
+      additionalProperties: false
+      type: object
+      required:
+      - attempt_id
+      - application_id
+      - generation
+      - question_results
+      - summary
+      title: InterviewEvaluationReport
+    QuestionResult:
+      properties:
+        turn_id:
+          type: string
+          format: uuid
+          title: Turn Id
+        sequence:
+          type: integer
+          minimum: 1.0
+          title: Sequence
+        question_id:
+          type: string
+          format: uuid
+          title: Question Id
+        question_version:
+          type: integer
+          minimum: 1.0
+          title: Question Version
+        prompt:
+          type: string
+          title: Prompt
+        answer_type:
+          type: string
+          enum:
+          - single_choice
+          - free_text
+          title: Answer Type
+        candidate_answer:
+          anyOf:
+          - oneOf:
+            - $ref: '#/components/schemas/SingleChoiceSubmission'
+            - $ref: '#/components/schemas/FreeTextSubmission'
+            discriminator:
+              propertyName: type
+              mapping:
+                free_text: '#/components/schemas/FreeTextSubmission'
+                single_choice: '#/components/schemas/SingleChoiceSubmission'
+          - type: 'null'
+          title: Candidate Answer
+        reference_answer:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference Answer
+        correct_option_id:
+          anyOf:
+          - type: string
+            pattern: ^[a-z][a-z0-9_]{0,63}$
+          - type: 'null'
+          title: Correct Option Id
+        answer_assessment:
+          type: string
+          enum:
+          - correct
+          - incorrect
+          - partially_correct
+          - incomplete
+          - irrelevant
+          - missing
+          - unassessable
+          title: Answer Assessment
+        status:
+          type: string
+          enum:
+          - assessed
+          - unassessable
+          title: Status
+        earned_points:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Earned Points
+        max_points:
+          type: integer
+          minimum: 1.0
+          title: Max Points
+        feedback:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Feedback
+        criteria:
+          items:
+            $ref: '#/components/schemas/CriterionResult'
+          type: array
+          title: Criteria
+      additionalProperties: false
+      type: object
+      required:
+      - turn_id
+      - sequence
+      - question_id
+      - question_version
+      - prompt
+      - answer_type
+      - candidate_answer
+      - answer_assessment
+      - status
+      - earned_points
+      - max_points
+      - feedback
+      - criteria
+      title: QuestionResult
+    StaffEvaluation:
+      properties:
+        evaluation_id:
+          type: string
+          format: uuid
+          title: Evaluation Id
+        attempt_id:
+          type: string
+          format: uuid
+          title: Attempt Id
+        application_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Application Id
+        candidate_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Candidate Id
+        candidate_name:
+          type: string
+          title: Candidate Name
+        institution_code:
+          type: string
+          title: Institution Code
+        generation:
+          type: integer
+          minimum: 1.0
+          title: Generation
+        status:
+          type: string
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+          title: Status
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        started_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Started At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        requested_by:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Requested By
+        evaluator:
+          type: string
+          const: ollama
+          title: Evaluator
+        model:
+          type: string
+          title: Model
+        evaluator_version:
+          type: string
+          title: Evaluator Version
+        failure_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Failure Code
+        reviewed_by:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Reviewed By
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+        report:
+          anyOf:
+          - $ref: '#/components/schemas/InterviewEvaluationReport'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - evaluation_id
+      - attempt_id
+      - application_id
+      - candidate_id
+      - candidate_name
+      - institution_code
+      - generation
+      - status
+      - requested_at
+      - started_at
+      - completed_at
+      - requested_by
+      - evaluator
+      - model
+      - evaluator_version
+      title: StaffEvaluation
+    StaffEvaluationListItem:
+      properties:
+        evaluation_id:
+          type: string
+          format: uuid
+          title: Evaluation Id
+        attempt_id:
+          type: string
+          format: uuid
+          title: Attempt Id
+        application_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Application Id
+        candidate_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Candidate Id
+        candidate_name:
+          type: string
+          title: Candidate Name
+        institution_code:
+          type: string
+          title: Institution Code
+        generation:
+          type: integer
+          minimum: 1.0
+          title: Generation
+        status:
+          type: string
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+          title: Status
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        reviewed_by:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Reviewed By
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+      additionalProperties: false
+      type: object
+      required:
+      - evaluation_id
+      - attempt_id
+      - application_id
+      - candidate_id
+      - candidate_name
+      - institution_code
+      - generation
+      - status
+      - requested_at
+      - completed_at
+      title: StaffEvaluationListItem
+    SummaryFinding:
+      properties:
+        text:
+          type: string
+          maxLength: 1200
+          minLength: 1
+          title: Text
+        evidence:
+          items:
+            $ref: '#/components/schemas/Evidence'
+          type: array
+          minItems: 1
+          title: Evidence
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      - evidence
+      title: SummaryFinding
+
   responses:
     Conflict:
       description: Conflit avec l’état de la ressource ou avec une valeur déjà enregistrée

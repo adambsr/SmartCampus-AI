@@ -54,4 +54,12 @@ These prompts describe the approved visual system. Use synthetic names, program 
 
 > Design a French SmartCampus AI candidate interview page using the existing candidate shell, lavender-white canvas `#faf8ff`, deep blue `#00288e`, teal `#006a61`, white cards, Plus Jakarta Sans headings and Inter body. Show one current question only, an accessible single-choice radio group or free-text answer area, progress count and a clear submit action. Include loading, recoverable API error with retry, and completed interview states. Keep all controls at least 44 px high, body text at least 16 px, visible keyboard focus, and a balanced layout at desktop and 390 px mobile widths. Do not show future questions, reference answers, scores, rubrics, or reports. Use synthetic content.
 
-These prompts describe the existing approved visual identity. The professor decision of 2026-11-27 supersedes actor wording in original Stitch references; this authorization refactor requires no redesign or new screens.
+## 14. Candidate interview report (SA-80)
+
+> Design a French SmartCampus AI candidate-safe competency report using the existing candidate shell and established lavender-white, deep-blue and teal visual system. Show a concise level summary, per-question earned/max points and feedback, evidence-supported strengths, difficulties and support suggestions. Include loading, report pending/not available, and error/retry states. At desktop and 390 px mobile, keep 16 px body text, accessible contrast and keyboard focus. Do not show rubric descriptions, answer keys, reference answers, internal evidence quotes, staff review metadata, or an overall numeric score. Use synthetic content.
+
+## 15. Staff interview evaluation report (SA-80)
+
+> Design a French staff report in the existing SmartCampus AI staff shell. Show candidate and application context, evaluation status, each pinned question, candidate answer, per-criterion points and maximum, concise rationale and evidence quotes, summary findings, and reviewer acknowledgment. Show queued/running/failed states and retry/regenerate actions where applicable. Preserve the established staff visual system and responsive 390 px layout. Do not show an admissions decision or overall numeric score; review only records reviewer and timestamp. Use synthetic candidate data.
+
+These prompts describe the existing approved visual identity. The professor decision of 2026-11-27 supersedes actor wording in original Stitch references; SA-79 and SA-80 screens preserve the current system.

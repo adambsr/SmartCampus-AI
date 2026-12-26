@@ -6,12 +6,14 @@ import CandidateDashboardPage from './pages/CandidateDashboardPage'
 import CandidateEquivalencePage from './pages/CandidateEquivalencePage'
 import CandidateConversationPage from './pages/CandidateConversationPage'
 import CandidateInterviewPage from './pages/CandidateInterviewPage'
+import CandidateInterviewReportPage from './pages/CandidateInterviewReportPage'
 import AuthPage from './pages/AuthPage'
 import GuestChatPage from './pages/GuestChatPage'
 import StaffDashboardPage from './pages/StaffDashboardPage'
 import StaffDossierPage from './pages/StaffDossierPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import AdminEquivalenceReportsPage from './pages/AdminEquivalenceReportsPage'
+import StaffInterviewEvaluationsPage from './pages/StaffInterviewEvaluationsPage'
 import { AuthProvider } from './components/shared/AuthProvider'
 import { useAuth } from './components/shared/AuthContext'
 
@@ -42,6 +44,7 @@ function App() {
           <Route path="/candidate" element={<ProtectedRoute><CandidateDashboardPage /></ProtectedRoute>} />
           <Route path="/candidate/equivalences/:id" element={<ProtectedRoute><CandidateEquivalencePage /></ProtectedRoute>} />
           <Route path="/candidate/interviews/:applicationId" element={<ProtectedRoute><CandidateInterviewPage /></ProtectedRoute>} />
+          <Route path="/candidate/interviews/:applicationId/report" element={<ProtectedRoute><CandidateInterviewReportPage /></ProtectedRoute>} />
           <Route path="/candidate/conversations/:id" element={<ProtectedRoute><CandidateConversationPage /></ProtectedRoute>} />
           <Route path="/staff" element={<ProtectedRoute role="staff"><StaffDashboardPage /></ProtectedRoute>} />
           <Route path="/staff/dossiers" element={<ProtectedRoute role="dossier"><StaffDossierPage /></ProtectedRoute>} />
@@ -49,6 +52,9 @@ function App() {
           <Route path="/staff/users" element={<ProtectedRoute role="admin"><AdminUsersPage /></ProtectedRoute>} />
           <Route path="/staff/equivalences" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
           <Route path="/staff/equivalences/:reportId" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
+          <Route path="/staff/interview-evaluations" element={<ProtectedRoute role="staff"><StaffInterviewEvaluationsPage /></ProtectedRoute>} />
+          <Route path="/staff/interview-evaluations/applications/:applicationId" element={<ProtectedRoute role="staff"><StaffInterviewEvaluationsPage /></ProtectedRoute>} />
+          <Route path="/staff/interview-evaluations/:evaluationId" element={<ProtectedRoute role="staff"><StaffInterviewEvaluationsPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

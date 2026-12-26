@@ -149,3 +149,23 @@ test('refreshing the same turn preserves the answer draft', async ({ page }) => 
   await page.getByRole('button', { name: 'Terminer l’entretien' }).click()
   expect(submitted).toEqual({ turn_id: firstTurnId, answer: { type: 'single_choice', option_id: 'stack' } })
 })
+
+test('candidate report renders safe points and feedback only', async ({ page }) => {
+  await page.route('**/api/v1/**', async (route) => {
+    if (await authenticate(route)) return
+    const url = new URL(route.request().url())
+    if (url.pathname.endsWith('/interview-evaluation')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+      evaluation_id: '77777777-7777-4777-8777-777777777777', attempt_id: attemptId, application_id: 15, generation: 1,
+      completed_at: '2026-12-26T10:00:00Z', question_results: [{ sequence: 1, earned_points: 2, max_points: 3,
+        status: 'assessed', feedback: 'Votre réponse explique bien le principe.' }], level_summary: 'Les bases sont acquises.',
+      strengths: ['Vous décrivez clairement le principe.'], difficulties: ['Précisez davantage les limites.'], motivation_observations: [], support_suggestions: ['Revoir les cas limites.'],
+    }) })
+    return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'missing', details: [] } }) })
+  })
+  await page.goto('/candidate/interviews/15/report')
+  await expect(page.getByRole('heading', { name: 'Votre rapport d’entretien' })).toBeVisible()
+  await expect(page.getByText('2 / 3')).toBeVisible()
+  await expect(page.getByText('Votre réponse explique bien le principe.')).toBeVisible()
+  await expect(page.getByText('correct_option_id')).toHaveCount(0)
+  await expect(page.getByText('reference_answer')).toHaveCount(0)
+})
