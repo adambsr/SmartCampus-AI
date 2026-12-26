@@ -1,5 +1,6 @@
 """Durable SA-80 evaluation queue, report access, and staff review acknowledgments."""
 
+import json
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
@@ -90,7 +91,7 @@ def _get_record(conn: Connection, evaluation_id: UUID, *, lock: bool = False) ->
 
 
 def _staff_model(row: dict) -> StaffEvaluation:
-    report = InterviewEvaluationReport.model_validate(row["report"]) if row["report"] is not None else None
+    report = _validated_report(row["report"])
     return StaffEvaluation(
         evaluation_id=row["evaluation_id"], attempt_id=row["attempt_id"], application_id=row["application_id"],
         candidate_id=row["candidate_id"], candidate_name=row["candidate_name"],
@@ -100,6 +101,13 @@ def _staff_model(row: dict) -> StaffEvaluation:
         evaluator_version=row["evaluator_version"], failure_code=row["failure_code"],
         reviewed_by=row["reviewed_by"], reviewed_at=row["reviewed_at"], report=report,
     )
+
+
+def _validated_report(raw: object) -> InterviewEvaluationReport | None:
+    if raw is None:
+        return None
+    payload = raw if isinstance(raw, (str, bytes, bytearray)) else json.dumps(raw, ensure_ascii=False)
+    return InterviewEvaluationReport.model_validate_json(payload)
 
 
 def _latest(conn: Connection, attempt_id: UUID) -> dict | None:
@@ -231,7 +239,9 @@ def get_candidate_report(conn: Connection, *, actor: dict, application_id: int) 
     ).fetchone()
     if row is None or row["status"] != "completed" or row["report"] is None:
         raise AppError("INTERVIEW_EVALUATION_NOT_FOUND", "The completed evaluation was not found.", 404)
-    report = InterviewEvaluationReport.model_validate(row["report"])
+    report = _validated_report(row["report"])
+    if report is None:
+        raise AppError("INTERVIEW_EVALUATION_NOT_FOUND", "The completed evaluation was not found.", 404)
     return CandidateInterviewEvaluation(
         evaluation_id=row["evaluation_id"], attempt_id=row["attempt_id"], application_id=application_id,
         generation=row["generation"], completed_at=row["completed_at"],

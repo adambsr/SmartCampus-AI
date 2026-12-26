@@ -4,7 +4,7 @@
 
 SA-80 evaluator tests use mocked structured JSON responses. They cover scoring, rubric completeness, score bounds, malformed output, unsupported evidence, unassessable answers, provider failures, exact question-version provenance, queue processing, retries, and report access. They do not require Ollama or model weights.
 
-PostgreSQL integration tests are opt-in and must use only the repository's disposable loopback PostgreSQL setup. They create an isolated random schema and apply the migration chain through `0023_interview_evaluation_append_only`; they must never use Neon or another shared database.
+PostgreSQL integration tests automatically start the repository's disposable loopback PostgreSQL container. They create an isolated random schema and apply the migration chain through `0023_interview_eval_history`; they must never use Neon or another shared database.
 
 ## Deployment prerequisite: live Ollama verification
 

@@ -1,4 +1,4 @@
-"""SA-75 contract and opt-in endpoint tests on disposable local PostgreSQL."""
+"""SA-75 contract and endpoint tests on disposable local PostgreSQL."""
 
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -53,14 +53,12 @@ def test_booking_contract_uses_authenticated_routes_and_strict_confirmation():
 
 
 @pytest.fixture
-def local_api(monkeypatch):
-    if os.environ.get("SMARTCAMPUS_RUN_LOCAL_MIGRATION_TESTS") != "1":
-        pytest.skip("Disposable local PostgreSQL verification requires opt-in.")
-    url = os.environ.get("SMARTCAMPUS_LOCAL_MIGRATION_URL", "")
+def local_api(monkeypatch, disposable_postgres_url):
+    url = disposable_postgres_url
     target = conninfo_to_dict(url)
     if (target.get("host") not in ("127.0.0.1", "::1") or not target.get("port") or not target.get("dbname")
             or {"hostaddr", "service", "options"} & target.keys()):
-        pytest.fail("Provide an explicit disposable PostgreSQL loopback URL.")
+        pytest.fail("The automatic disposable PostgreSQL fixture did not provide a loopback-only URL.")
     for key in os.environ:
         if key.startswith("PG"):
             monkeypatch.delenv(key)

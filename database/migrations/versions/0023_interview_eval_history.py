@@ -4,7 +4,7 @@ from alembic import op
 
 from migrations.sql_file import run_sql_file
 
-revision = "0023_interview_evaluation_append_only"
+revision = "0023_interview_eval_history"
 down_revision = "0022_interview_evaluation"
 branch_labels = None
 depends_on = None
@@ -20,5 +20,5 @@ def downgrade() -> None:
     op.execute("DROP FUNCTION prevent_interview_evaluation_history_truncate()")
     op.execute("DROP TRIGGER interview_evaluation_review_append_only ON interview_evaluation_review")
     op.execute("DROP FUNCTION prevent_interview_evaluation_review_change()")
-    op.execute("DROP TRIGGER interview_evaluation_completed_no_delete ON interview_evaluation")
-    op.execute("DROP FUNCTION prevent_completed_interview_evaluation_delete()")
+    op.execute("DROP TRIGGER interview_evaluation_no_delete ON interview_evaluation")
+    op.execute("DROP FUNCTION prevent_interview_evaluation_delete()")

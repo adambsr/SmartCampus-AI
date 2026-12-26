@@ -19,8 +19,8 @@ def test_interview_evaluation_migration_follows_interview_delivery(monkeypatch):
     scripts = ScriptDirectory.from_config(config)
     revision = scripts.get_revision("0022_interview_evaluation")
     assert revision.down_revision == "0021_interview_delivery"
-    assert scripts.get_revision("0023_interview_evaluation_append_only").down_revision == "0022_interview_evaluation"
-    assert scripts.get_current_head() == "0023_interview_evaluation_append_only"
+    assert scripts.get_revision("0023_interview_eval_history").down_revision == "0022_interview_evaluation"
+    assert scripts.get_current_head() == "0023_interview_eval_history"
     command.upgrade(config, "0021_interview_delivery:0022_interview_evaluation", sql=True)
     generated = output.getvalue()
     assert "CREATE TABLE interview_evaluation" in generated
@@ -38,9 +38,10 @@ def test_append_only_migration_protects_completed_reports_and_reviews(monkeypatc
     root = Path(__file__).resolve().parents[1]
     output = StringIO()
     config = Config(str(root / "alembic.ini"), output_buffer=output)
-    command.upgrade(config, "0022_interview_evaluation:0023_interview_evaluation_append_only", sql=True)
+    command.upgrade(config, "0022_interview_evaluation:0023_interview_eval_history", sql=True)
     generated = output.getvalue()
-    assert "CREATE TRIGGER interview_evaluation_completed_no_delete" in generated
+    assert "CREATE TRIGGER interview_evaluation_no_delete" in generated
+    assert "RAISE EXCEPTION 'Interview evaluation generations are append-only'" in generated
     assert "CREATE TRIGGER interview_evaluation_review_append_only" in generated
     assert "CREATE TRIGGER interview_evaluation_no_truncate" in generated
     assert "CREATE TRIGGER interview_evaluation_review_no_truncate" in generated

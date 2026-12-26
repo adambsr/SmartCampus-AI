@@ -1,17 +1,15 @@
 BEGIN;
 
-CREATE FUNCTION prevent_completed_interview_evaluation_delete() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION prevent_interview_evaluation_delete() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF OLD.status = 'completed' THEN
-        RAISE EXCEPTION 'Completed interview evaluations are append-only' USING ERRCODE = '23000';
-    END IF;
+    RAISE EXCEPTION 'Interview evaluation generations are append-only' USING ERRCODE = '23000';
     RETURN OLD;
 END;
 $$;
 
-CREATE TRIGGER interview_evaluation_completed_no_delete
+CREATE TRIGGER interview_evaluation_no_delete
     BEFORE DELETE ON interview_evaluation
-    FOR EACH ROW EXECUTE FUNCTION prevent_completed_interview_evaluation_delete();
+    FOR EACH ROW EXECUTE FUNCTION prevent_interview_evaluation_delete();
 
 CREATE FUNCTION prevent_interview_evaluation_review_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

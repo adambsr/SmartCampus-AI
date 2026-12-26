@@ -25,7 +25,7 @@ def evaluation_api(delivery_api):
     from alembic.config import Config
 
     root = Path(__file__).resolve().parents[2]
-    command.upgrade(Config(str(root / "database/alembic.ini")), "0023_interview_evaluation_append_only")
+    command.upgrade(Config(str(root / "database/alembic.ini")), "0023_interview_eval_history")
     return delivery_api
 
 
@@ -76,7 +76,7 @@ def report_for_turn(*, turn, question, application_id, attempt_id, generation):
 
 def test_worker_claim_retry_stale_recovery_version_provenance_and_append_only_history(evaluation_api, monkeypatch):
     api = evaluation_api
-    monkeypatch.setattr("app.services.interview_evaluations.get_settings", lambda: settings())
+    monkeypatch.setattr("app.api.v1.endpoints.interview_evaluations.get_settings", lambda: settings())
     candidate_id, candidate_headers, application_id, attempt_id = complete_interview(api, monkeypatch)
     admin_id, admin_headers = account(api, "admin")
     request_path = f"/api/v1/admin/applications/{application_id}/interview-evaluations"
@@ -86,6 +86,8 @@ def test_worker_claim_retry_stale_recovery_version_provenance_and_append_only_hi
     repeated = api.client.post(request_path, headers=admin_headers)
     assert repeated.status_code == 202 and UUID(repeated.json()["evaluation_id"]) == first_id
     assert api.client.post(request_path, headers=candidate_headers).status_code == 403
+    with pytest.raises(psycopg.Error):
+        api.db.execute("DELETE FROM interview_evaluation WHERE id=%s", (first_id,))
 
     # Create a newer bank revision after the attempt; report provenance must remain pinned.
     first_turn = api.db.execute(
@@ -113,6 +115,10 @@ def test_worker_claim_retry_stale_recovery_version_provenance_and_append_only_hi
     assert interview_evaluations.process_one(api.db, settings(), model=object()) == first_id
     first = api.client.get(f"/api/v1/admin/interview-evaluations/{first_id}", headers=admin_headers).json()
     assert first["status"] == "failed" and first["failure_code"] == "LLM_TIMEOUT"
+    with pytest.raises(psycopg.Error):
+        api.db.execute("DELETE FROM interview_evaluation WHERE id=%s", (first_id,))
+    with pytest.raises(psycopg.Error):
+        api.db.execute("DELETE FROM interview_attempt WHERE id=%s", (attempt_id,))
     retry = api.client.post(f"/api/v1/admin/interview-evaluations/{first_id}/retry", headers=admin_headers)
     assert retry.status_code == 202 and retry.json()["generation"] == 2
     second_id = UUID(retry.json()["evaluation_id"])
@@ -131,6 +137,8 @@ def test_worker_claim_retry_stale_recovery_version_provenance_and_append_only_hi
         claims = list(pool.map(lambda _index: claim(), range(2)))
     owned = [item for item in claims if item is not None]
     assert len(owned) == 1 and owned[0][0] == second_id
+    with pytest.raises(psycopg.Error):
+        api.db.execute("DELETE FROM interview_evaluation WHERE id=%s", (second_id,))
     api.db.execute("UPDATE interview_evaluation SET started_at=statement_timestamp() - interval '31 minutes' WHERE id=%s", (second_id,))
     assert interview_evaluations.requeue_stale(api.db, older_than_minutes=30) == [second_id]
     assert api.db.execute("SELECT status FROM interview_evaluation WHERE id=%s", (second_id,)).fetchone()["status"] == "pending"
@@ -143,7 +151,9 @@ def test_worker_claim_retry_stale_recovery_version_provenance_and_append_only_hi
                                generation=kwargs["generation"])
     monkeypatch.setattr("app.services.interview_evaluations.interview_evaluator.evaluate", success)
     assert interview_evaluations.process_one(api.db, settings(), model=object()) == second_id
-    completed = api.client.get(f"/api/v1/admin/interview-evaluations/{second_id}", headers=admin_headers).json()
+    completed_response = api.client.get(f"/api/v1/admin/interview-evaluations/{second_id}", headers=admin_headers)
+    assert completed_response.status_code == 200, completed_response.text
+    completed = completed_response.json()
     assert completed["status"] == "completed"
     assert completed["report"]["question_results"][0]["question_version"] == first_turn["question_version"]
     assert completed["report"]["question_results"][0]["prompt"] == pinned.prompt

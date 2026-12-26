@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "eslint .",
+    "test:e2e": "node scripts/run-playwright.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
