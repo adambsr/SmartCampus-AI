@@ -9,13 +9,14 @@ from psycopg import Connection
 from app.core.errors import AppError
 from app.schemas.agent_actions import ActionOutcome, ActionPreview, ActorContext
 from app.schemas.appointment import AppointmentConfirm
+from app.schemas.interview import InterviewState
 from app.schemas.guided_actions import (
     ApplicationArgs, ApplicationItem, ApplicationList, ApplicationPageArgs, ApplicationRead,
     AppointmentItem, AppointmentList, BookArgs, CreateDraftArgs, PageArgs, ProgramArgs,
     ProgramOptions, SlotItem, SlotList, SubmitArgs, UpdateDraftArgs,
 )
 from app.schemas.pre_registration import ApplicationCreate, ApplicationDraftUpdate, ApplicationSubmit
-from app.services import accounts, admission, appointments, pre_registration, programs
+from app.services import accounts, admission, appointments, interviews, pre_registration, programs
 from app.services.agent_security import ProtectedTool, ScopedReadTool
 
 
@@ -89,6 +90,10 @@ def _get_application(conn: Connection, actor: ActorContext, args: ApplicationArg
         missing_fields=[issue.field for issue in detail.submission_issues],
         bookable=detail.status == "submitted" and detail.submitted_at is not None and detail.consent_at is not None,
     )
+
+
+def _current_interview(conn: Connection, actor: ActorContext, args: ApplicationArgs) -> InterviewState:
+    return interviews.get_current(conn, actor=actor.account, application_id=args.application_id)
 
 
 def _slots(conn: Connection, actor: ActorContext, args: ApplicationPageArgs) -> SlotList:
@@ -272,6 +277,10 @@ BUSINESS_TOOLS = {
                                                     "Options de préinscription vérifiées.", _options),
     "get_my_application": ScopedReadTool(ApplicationArgs, _CANDIDATE, ApplicationRead,
                                           "État de candidature vérifié.", _get_application),
+    "get_current_interview_question": ScopedReadTool(
+        ApplicationArgs, _CANDIDATE, InterviewState,
+        "Question actuelle de l’entretien consultée.", _current_interview,
+    ),
     "list_available_appointment_slots": ScopedReadTool(ApplicationPageArgs, _CANDIDATE, SlotList,
                                                        "Créneaux actuellement disponibles.", _slots),
     "list_my_appointments": ScopedReadTool(PageArgs, _CANDIDATE, AppointmentList,

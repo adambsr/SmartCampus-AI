@@ -44,7 +44,7 @@ These are design findings, not claims that the current UI was fixed. Desktop and
 - Show loading, empty, error, and success states where applicable. Use explicit field labels, visible focus, keyboard-operable dialogs, adequate contrast, and reduced-motion support. Preserve scroll position and focus sensibly through state changes.
 - Keep independent data sections independent so one failed request does not obscure successful sections. Avoid unnecessary request waterfalls and duplicate fetching when implementing later.
 - Use synthetic names, program examples, IDs, codes, and tokens in Stitch. Never include real credentials or candidate data.
-- Do not present SA-5's future profile editing, document, or audio routes as working features. No simulated assistant answer, recommendation, application submission, QCM, appointment, or interview action.
+- Do not present SA-5's future profile editing, document, or audio routes as working features. Do not simulate assistant answers, recommendations, application submission, QCM, or appointment actions. SA-79 interview behavior uses only its authenticated candidate API.
 
 ## Screen inventory and functional boundaries
 
@@ -56,7 +56,8 @@ These are design findings, not claims that the current UI was fixed. Desktop and
 | **Redesign** `/register` | Public candidate signup with full name, email, password. | Validation, duplicate email, submitting, success, and possible later transfer offer; registration creates candidates only. |
 | **Redesign** `/activate` | Invited staff token and first password. | Invalid, expired, or used token; submitting and success; manually delivered code, no automated email claim. |
 | **Redesign** `/chat` | Visitor starts a session, chooses a supported conversation language, reads and stores text messages. | No session, restore, empty transcript, sending, expired session, and error. State clearly that AI replies are unavailable. |
-| **Redesign** `/candidate` | Candidate's own read-only profile, application statuses, and transferred conversation list. | Independent loading, empty, and error for each section; no edit, application submission, or QCM action. |
+| **Redesign** `/candidate` | Candidate's own profile, application statuses, transferred conversation list, and links for interview-scheduled applications. | Independent loading, empty, and error for each section; interview entry appears only for interview_scheduled applications. |
+| **Create** `/candidate/interviews/:applicationId` | Candidate starts or resumes one owned interview attempt and submits one answer at a time through the authenticated SA-79 API. | Loading, current question and progress, single-choice/free-text submission, recoverable error, and completion. Show only the current question; no future questions, answer keys, scores, or report. |
 | **Redesign** candidate conversation detail | Candidate retrieves and appends text to a transferred conversation. | Loading, empty, send failure, closed conversation; no simulated assistant reply. |
 | **Create** catalog and program detail | Public search, institution/level/field/language filters, pagination, pathways, admission rules, campaigns, eligibility, and published tariffs. | Search empty/error, unknown program, unpublished eligibility, unconfirmed or unpublished fees; cite returned source URLs; no apply button. |
 | **Create** staff dossier | Interviewer or admin reads only the candidate profile returned by authorized `GET /candidates/{id}`; interviewer access requires interview_scheduled and admin access spans IIT/ISB. | Direct numeric ID lookup, loading, 403, 404; no staff candidate list, recommendation, interview action, document control, or edit. |
@@ -68,15 +69,16 @@ Conversation transfer additionally needs a **candidate consent dialog or panel**
 
 - Connect later implementation only to endpoints actually present in the backend. The implemented scope includes public catalog, admission, eligibility, tariffs, and campaigns; scoped staff dossier reads; admin account management; auth; visitor text sessions and messages; candidate read-only account/application data; and consent-based transfer.
 - The SA-5 OpenAPI file includes planned profile editing, documents, and audio routes that the backend does not implement. Do not infer availability from the contract alone.
+- SA-79 is an explicit exception to the former exclusion of interview actions: the dedicated candidate page may start/resume an eligible interview and submit answers through authenticated endpoints. Chat remains read-only for interview state.
 - Preserve existing role checks, visitor credentials, account authentication, and transfer semantics. Interviewer access requires interview_scheduled; admin dossier access spans institutions; frontend role presentation does not replace authorization.
 - The global interface remains French until real translation exists. A conversation language choice can be shown in chat because it affects conversation content, not page translation. Allow Arabic and Arabizi messages in the transcript.
 - Candidate applications remain status-only until submission APIs exist. Staff dossier entry uses numeric ID because there is no staff list/search API.
 
 ## Stitch review and later implementation gate
 
-Generate the 12 desktop and 390 px mobile screen/dialog sets from `STITCH_PROMPTS.md`. Review landing and staff as refinements of the stored exports. Reject outputs that alter their brand identity, lose the landing two-column hero or staff shell, introduce tiny type or mobile overflow, or suggest unsupported features. Review loading, empty, error, consent, and admin token states as part of the same design batch.
+The existing Stitch batch remains the visual reference for the brand system. SA-79 uses the candidate shell, tokens, typography, cards, and controls; the former blanket export gate does not block this user-authorized implementation. The SA-79 prompt documents desktop and mobile states. Preserve the established identity and reject tiny type, mobile overflow, or unsupported results.
 
-After the user supplies approved Stitch exports, implement shared tokens/components in the existing React/Vite/shadcn-style stack and connect only implemented APIs. Then compare rendered desktop and mobile views with approved exports and verify role redirects, API success/error/empty/loading states, catalog semantics, guest and candidate text chat, explicit transfer consent, staff 403/404, admin conflicts, focus, keyboard use, text readability, typecheck, lint, and build. **This file does not authorize implementation of the new screens before those exports arrive.**
+Use the existing React/Vite/shadcn-style stack and connect only implemented APIs. Compare the interview page at desktop and 390 px widths against this system; verify loading, errors, answer progression, keyboard focus, readability, and completion. This SA-79 screen is authorized without a new visual system or separate Stitch export prerequisite.
 
 ## Approved actor simplification 2026 11 27
 

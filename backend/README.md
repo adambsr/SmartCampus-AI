@@ -39,6 +39,8 @@ The API is served at http://127.0.0.1:8000. The FastAPI CLI discovers the root
 
 ## Routes and documentation
 
+- Candidate interview start/resume and current progress: `POST` and `GET /api/v1/candidates/me/applications/{application_id}/interview`.
+- Candidate interview answers: `POST /api/v1/candidates/me/applications/{application_id}/interview/answers`.
 - `GET /` — preserved FastAPI CLI starter response
 - `GET /api/v1/health` — health check
 - `/api/v1/institutions` and `/api/v1/programs` — institution list, catalog search, and program detail
@@ -134,6 +136,13 @@ assistant replies. Migration
 `0007_guest_account_link` is applied to the configured Neon database. Other
 database environments must apply it before enabling transfer. See
 `../docs/sa29-guest-account-link.md`.
+
+SA-79 uses `INTERVIEW_QUESTION_COUNT` and the three `INTERVIEW_*_QUESTION_COUNT`
+settings to select the configured bank mix; defaults are six questions, two per
+difficulty. Counts must sum to the total. The candidate service reads all pages
+of the SA-78 bank, pins exact question versions on turns, and never sends answer
+keys or rubrics in candidate responses. See the
+[SA-79 handoff](../docs/Sprint%202/sa79-interview.md).
 
 ## SA-36 visitor chat
 

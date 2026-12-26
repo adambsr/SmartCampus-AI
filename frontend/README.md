@@ -42,6 +42,7 @@ npm run preview   # serve the production bundle locally
 | `/register` | Public | Candidate registration |
 | `/activate` | Public | Staff account activation using an invitation token |
 | `/candidate` | Candidate | Candidate profile, applications, linked conversations, and transfer consent |
+| `/candidate/interviews/:applicationId` | Candidate | Start or resume an owned interview-scheduled application, answer one question at a time, and track progress |
 | `/candidate/conversations/:id` | Candidate | Read and continue an associated conversation |
 | `/staff` | Interviewer or admin | Staff workspace and candidate dossier lookup |
 | `/staff/dossiers` and `/staff/dossiers/:id` | Interviewer or admin | Candidate dossier lookup and read-only dossier |
@@ -50,6 +51,8 @@ npm run preview   # serve the production bundle locally
 Protected routes enforce account roles in the frontend and rely on backend authorization for data access. Candidate registration and staff activation use the authentication API. Admin invitations are displayed once for manual delivery; the application does not send invitation email.
 
 ## API and data behavior
+
+Candidate interviews use the authenticated API and return only the current candidate-safe question. Interview answers and progress are not sent through chat, and SA-79 does not expose evaluation scores or reports.
 
 Typed API clients are in `src/services/api/`. The catalog screens load real program, admission, eligibility, campaign, and tariff responses. Candidate and staff screens use the profile, application, conversation, dossier, and admin APIs. Empty or unpublished backend data is shown as such; illustrative Stitch values are not used as production data.
 
@@ -76,4 +79,4 @@ Lucide React supplies interface icons. Tailwind CSS is configured through its Vi
 
 ## Simplified actors and release dependency
 
-The active account roles are candidate, interviewer and admin. Administrateur can read any candidate profile using the existing dossier lookup; Responsable entretiens et rendez-vous requires an interview_scheduled application. Both are independent actors. Only admin manages professional accounts, selecting interviewer/admin with no institution assignment. No private transcripts, summaries, QCM or future scheduling/reporting modules are exposed. Default Neon already has 0008_simplify_roles applied, confirmed by read-only verification on 2026-11-27. Other environments require approved migration application before deploying this release. See SA-17 for the disabled legacy-account review policy.
+The active account roles are candidate, interviewer and admin. Administrateur can read any candidate profile using the existing dossier lookup; Responsable entretiens et rendez-vous requires an interview_scheduled application. Both are independent actors. Only admin manages professional accounts, selecting interviewer/admin with no institution assignment. Interview attempts and answers remain candidate-owned; interviewers do not receive candidate answer content through the dossier API. SA-79 exposes no scores or reports. Default Neon already has 0008_simplify_roles applied, confirmed by read-only verification on 2026-11-27. Other environments require approved migration application before deploying this release. See SA-17 for the disabled legacy-account review policy.

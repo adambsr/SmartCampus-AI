@@ -79,6 +79,9 @@ export default function CandidateDashboardPage() {
               {item.status === 'submitted' && <button type="button" className="sc-button" onClick={() => setBooking(item)}>
                 Prendre rendez-vous
               </button>}
+              {item.status === 'interview_scheduled' && <Link className="sc-button" to={`/candidate/interviews/${item.id}`}>
+                Passer ou reprendre l’entretien
+              </Link>}
             </div>
           </li>)}</ul>
         </LoadState>
