@@ -29,7 +29,8 @@ InterviewAnswer = Annotated[SingleChoiceSubmission | FreeTextSubmission, Field(d
 
 
 class InterviewAnswerRequest(InterviewModel):
-    turn_id: UUID
+    # JSON clients necessarily send UUIDs as strings; keep the rest of the payload strict.
+    turn_id: UUID = Field(strict=False)
     answer: InterviewAnswer
 
 

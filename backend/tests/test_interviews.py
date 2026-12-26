@@ -96,9 +96,9 @@ def interview_api(monkeypatch):
             control.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
 
 
-def add_question(api, difficulty, prompt=None):
+def add_question(api, difficulty, prompt=None, program_code="IIT"):
     payload = QuestionCreate(
-        program_code="IIT", prompt=prompt or f"Synthetic {difficulty} question {uuid4()}",
+        program_code=program_code, prompt=prompt or f"Synthetic {difficulty} question {uuid4()}",
         difficulty=difficulty, **CHOICE,
     )
     from app.services.interview_questions import create_question
@@ -129,6 +129,20 @@ def test_interview_contract_schemas_are_strict_and_candidate_safe():
     assert runtime["paths"][path + "/answers"]["post"]["security"] == [{"accountBearer": []}]
     with pytest.raises(ValidationError):
         settings(interview_question_count=7)
+
+
+def test_interview_delivery_migration_rolls_back_and_reapplies(interview_api):
+    from alembic import command
+    from alembic.config import Config
+
+    api = interview_api
+    root = Path(__file__).resolve().parents[2]
+    config = Config(str(root / "database/alembic.ini"))
+    command.downgrade(config, "0020_interview_question_bank")
+    assert api.db.execute("SELECT version_num FROM alembic_version").fetchone()["version_num"] == "0020_interview_question_bank"
+    assert api.db.execute("SELECT to_regclass('interview_attempt') AS table_name").fetchone()["table_name"] is None
+    command.upgrade(config, "0021_interview_delivery")
+    assert api.db.execute("SELECT to_regclass('interview_attempt') AS table_name").fetchone()["table_name"] == "interview_attempt"
 
 
 def test_read_adapter_uses_server_actor_and_application_scope(monkeypatch):
@@ -177,10 +191,10 @@ def test_candidate_ownership_and_interview_scheduled_eligibility(interview_api, 
     seed_mix(api)
     _, owner, app_id = candidate_application(api)
     _, other, _ = candidate_application(api)
-    _, _, submitted_id = candidate_application(api, status="submitted")
+    _, submitted_headers, submitted_id = candidate_application(api, status="submitted")
     assert api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=other).status_code == 404
-    ineligible = api.client.post(f"{APPLICATIONS}/{submitted_id}/interview", headers=owner)
-    assert ineligible.status_code == 409
+    ineligible = api.client.post(f"{APPLICATIONS}/{submitted_id}/interview", headers=submitted_headers)
+    assert ineligible.status_code == 409, ineligible.text
     assert ineligible.json()["error"]["code"] == "APPLICATION_NOT_ELIGIBLE"
     assert api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=owner).status_code == 201
 
@@ -266,7 +280,7 @@ def test_answer_validation_idempotency_and_stale_turn(interview_api, monkeypatch
     assert invalid.status_code == 422
     answer = {"turn_id": turn_id, "answer": {"type": "single_choice", "option_id": "first"}}
     submitted = api.client.post(path + "/answers", headers=headers, json=answer)
-    assert submitted.status_code == 200 and submitted.json()["answered_count"] == 1
+    assert submitted.status_code == 200 and submitted.json()["answered_count"] == 1, submitted.text
     retry = api.client.post(path + "/answers", headers=headers, json=answer)
     assert retry.status_code == 200 and retry.json() == submitted.json()
     conflict = api.client.post(path + "/answers", headers=headers,
@@ -311,11 +325,37 @@ def test_turn_foreign_key_rejects_missing_question_version(interview_api, monkey
     seed_mix(api)
     _, headers, app_id = candidate_application(api)
     state = api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=headers).json()
+    unrelated_question = add_question(api, "beginner", program_code="ISB")
     from psycopg.errors import ForeignKeyViolation
     with pytest.raises(ForeignKeyViolation):
         api.db.execute(
             "INSERT INTO interview_turn (id, attempt_id, sequence_number, question_id, question_version) VALUES (%s, %s, 99, %s, 999)",
-            (uuid4(), state["attempt_id"], state["current_question"]["question_id"]),
+            (uuid4(), state["attempt_id"], unrelated_question.question_id),
+        )
+    api.db.rollback()
+
+
+def test_composite_foreign_key_rejects_version_from_another_question(interview_api, monkeypatch):
+    api = interview_api
+    monkeypatch.setattr(interviews, "get_settings", lambda: settings())
+    bank = seed_mix(api)
+    _, headers, app_id = candidate_application(api)
+    state = api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=headers).json()
+    first = add_question(api, "beginner", program_code="ISB")
+    second = add_question(api, "beginner", program_code="ISB")
+    # Version 2 exists, but only for the second question.
+    api.db.execute(
+        """INSERT INTO interview_question_version (question_id, version, prompt, difficulty, answer, criteria)
+           SELECT question_id, 2, 'Synthetic second revision', difficulty, answer, criteria
+           FROM interview_question_version WHERE question_id = %s AND version = 1""",
+        (second.question_id,),
+    )
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        api.db.execute(
+            """INSERT INTO interview_turn
+               (id, attempt_id, sequence_number, question_id, question_version)
+               VALUES (%s, %s, 99, %s, %s)""",
+            (uuid4(), state["attempt_id"], first.question_id, 2),
         )
     api.db.rollback()
 
@@ -342,6 +382,58 @@ def test_concurrent_start_creates_one_attempt(interview_api, monkeypatch):
     assert api.db.execute("SELECT count(*) FROM interview_attempt WHERE application_id = %s", (app_id,)).fetchone()["count"] == 1
 
 
+def test_concurrent_identical_answer_submissions_are_idempotent(interview_api, monkeypatch):
+    api = interview_api
+    monkeypatch.setattr(interviews, "get_settings", lambda: settings())
+    seed_mix(api)
+    _, headers, app_id = candidate_application(api)
+    state = api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=headers).json()
+    path = f"{APPLICATIONS}/{app_id}/interview/answers"
+    payload = {"turn_id": state["current_turn_id"], "answer": {"type": "single_choice", "option_id": "first"}}
+    barrier = Barrier(2)
+
+    def request():
+        with TestClient(api.app, raise_server_exceptions=False) as client:
+            barrier.wait(timeout=10)
+            return client.post(path, headers=headers, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(executor.map(lambda _: request(), range(2)))
+    assert [response.status_code for response in responses] == [200, 200]
+    assert responses[0].json() == responses[1].json()
+    assert api.db.execute(
+        "SELECT count(*) FROM interview_turn WHERE attempt_id = %s AND answered_at IS NOT NULL",
+        (state["attempt_id"],),
+    ).fetchone()["count"] == 1
+
+
+def test_concurrent_conflicting_answer_submissions_preserve_one_answer(interview_api, monkeypatch):
+    api = interview_api
+    monkeypatch.setattr(interviews, "get_settings", lambda: settings())
+    seed_mix(api)
+    _, headers, app_id = candidate_application(api)
+    state = api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=headers).json()
+    path = f"{APPLICATIONS}/{app_id}/interview/answers"
+    payloads = [
+        {"turn_id": state["current_turn_id"], "answer": {"type": "single_choice", "option_id": option}}
+        for option in ("first", "second")
+    ]
+    barrier = Barrier(2)
+
+    def request(payload):
+        with TestClient(api.app, raise_server_exceptions=False) as client:
+            barrier.wait(timeout=10)
+            return client.post(path, headers=headers, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(executor.map(request, payloads))
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    stored = api.db.execute(
+        "SELECT answer FROM interview_turn WHERE id = %s", (state["current_turn_id"],),
+    ).fetchone()["answer"]
+    assert stored in (payload["answer"] for payload in payloads)
+
+
 def test_read_only_agent_adapter_uses_policy_hook_and_safe_model(monkeypatch):
     tool = agent_security.SCOPED_TOOLS["get_current_interview_question"]
     assert tool.roles == frozenset({"candidate"})
@@ -355,3 +447,56 @@ def test_read_only_agent_adapter_uses_policy_hook_and_safe_model(monkeypatch):
     result = agent_security.dispatch(None, None, "get_current_interview_question", {"application_id": 1},
                                      "call-interview", {"get_current_interview_question"}, set())
     assert result.call_id == "call-interview" and result.status == "denied"
+
+
+def test_read_only_agent_adapter_dispatches_owned_candidate_question(interview_api, monkeypatch):
+    from app.schemas.agent_actions import ActorContext
+
+    api = interview_api
+    monkeypatch.setattr(interviews, "get_settings", lambda: settings())
+    seed_mix(api)
+    candidate_id, headers, app_id = candidate_application(api)
+    other_id, other_headers, other_app_id = candidate_application(api)
+    interview = api.client.post(f"{APPLICATIONS}/{app_id}/interview", headers=headers)
+    assert interview.status_code == 201
+    other_interview = api.client.post(f"{APPLICATIONS}/{other_app_id}/interview", headers=other_headers)
+    assert other_interview.status_code == 201
+
+    conversation_id = uuid4()
+    visitor_id = uuid4()
+    api.db.execute(
+        """INSERT INTO visitor_session
+           (id, created_at, last_activity_at, idle_expires_at, absolute_expires_at, refresh_token_hash)
+           VALUES (%s, now(), now(), now() + interval '30 minutes', now() + interval '1 day', %s)""",
+        (visitor_id, uuid4().hex),
+    )
+    api.db.execute(
+        "INSERT INTO conversation (id, visitor_session_id, user_id, channel, created_at) VALUES (%s, %s, %s, 'text', now())",
+        (conversation_id, visitor_id, candidate_id),
+    )
+    actor = ActorContext("candidate", candidate_id, uuid4(), conversation_id)
+    context = agent_security.TurnContext(actor, lambda _conn, _lock: actor)
+    tool_name = "get_current_interview_question"
+    monkeypatch.setattr(agent_security, "get_settings", lambda: settings(guided_actions_enabled=True))
+    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda: frozenset({tool_name}))
+
+    result = agent_security.dispatch(api.db, context, tool_name, {"application_id": app_id},
+                                     "model-call-79-positive", {tool_name}, set())
+    assert isinstance(result, agent_security.ToolExecutionResult)
+    assert result.status == "ok" and result.call_id == "model-call-79-positive"
+    assert result.data["application_id"] == app_id
+    assert result.data["current_question"] == interview.json()["current_question"]
+    assert "reference_answer" not in result.model_dump_json()
+    assert "correct_option_id" not in result.model_dump_json()
+    assert "criteria" not in result.model_dump_json()
+
+    # Identity is absent from the strict tool schema and cannot be supplied by the model.
+    injected = agent_security.dispatch(api.db, context, tool_name,
+                                       {"application_id": app_id, "candidate_id": other_id},
+                                       "model-call-79-injected", {tool_name}, set())
+    assert injected.status == "error" and injected.error_code == "INVALID_ARGUMENTS"
+
+    # A valid application argument for another candidate still fails in the ownership-scoped service.
+    denied = agent_security.dispatch(api.db, context, tool_name, {"application_id": other_app_id},
+                                     "model-call-79-other", {tool_name}, set())
+    assert denied.status == "denied" and denied.call_id == "model-call-79-other"
