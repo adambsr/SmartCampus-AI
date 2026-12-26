@@ -22,9 +22,181 @@ tags:
 - name: Documents officiels
 - name: Équivalence candidat
 - name: Revue des équivalences
+- name: Interview question bank
 security:
 - accountBearer: []
 paths:
+  /admin/interview-questions:
+    get:
+      x-implementation-status: implemented
+      tags:
+      - Interview question bank
+      summary: List Questions
+      security:
+      - accountBearer: []
+      parameters:
+      - name: program_code
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 100
+          - type: 'null'
+          title: Program Code
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - beginner
+            - intermediate
+            - advanced
+            type: string
+          - type: 'null'
+          title: Difficulty
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 50
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      x-implementation-status: implemented
+      tags:
+      - Interview question bank
+      summary: Create Question
+      security:
+      - accountBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/interview-questions/{question_id}:
+    get:
+      x-implementation-status: implemented
+      tags:
+      - Interview question bank
+      summary: Get Question
+      security:
+      - accountBearer: []
+      parameters:
+      - name: question_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Question Id
+      - name: version
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 2147483647
+            minimum: 1
+          - type: 'null'
+          title: Version
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/interview-questions/{question_id}/versions:
+    post:
+      x-implementation-status: implemented
+      tags:
+      - Interview question bank
+      summary: Revise Question
+      security:
+      - accountBearer: []
+      parameters:
+      - name: question_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Question Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRevision'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionVersion'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /auth/register:
     post:
       x-implementation-status: implemented
@@ -1818,6 +1990,260 @@ components:
         type: string
         format: uuid
   schemas:
+    QuestionList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/QuestionVersion'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      title: QuestionList
+    QuestionVersion:
+      properties:
+        prompt:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Prompt
+        difficulty:
+          type: string
+          enum:
+          - beginner
+          - intermediate
+          - advanced
+          title: Difficulty
+        answer:
+          oneOf:
+          - $ref: '#/components/schemas/SingleChoiceAnswer'
+          - $ref: '#/components/schemas/FreeTextAnswer'
+          title: Answer
+          discriminator:
+            propertyName: type
+            mapping:
+              free_text: '#/components/schemas/FreeTextAnswer'
+              single_choice: '#/components/schemas/SingleChoiceAnswer'
+        criteria:
+          items:
+            $ref: '#/components/schemas/ScoringCriterion'
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Criteria
+        question_id:
+          type: string
+          format: uuid
+          title: Question Id
+        program_code:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Program Code
+        version:
+          type: integer
+          maximum: 2147483647.0
+          minimum: 1.0
+          title: Version
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        max_points:
+          type: integer
+          title: Max Points
+          readOnly: true
+      additionalProperties: false
+      type: object
+      required:
+      - prompt
+      - difficulty
+      - answer
+      - criteria
+      - question_id
+      - program_code
+      - version
+      - created_at
+      - max_points
+      title: QuestionVersion
+    SingleChoiceAnswer:
+      properties:
+        type:
+          type: string
+          const: single_choice
+          title: Type
+        options:
+          items:
+            $ref: '#/components/schemas/QuestionOption'
+          type: array
+          maxItems: 10
+          minItems: 2
+          title: Options
+        correct_option_id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Correct Option Id
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - options
+      - correct_option_id
+      title: SingleChoiceAnswer
+    QuestionOption:
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Id
+        text:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Text
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - text
+      title: QuestionOption
+    FreeTextAnswer:
+      properties:
+        type:
+          type: string
+          const: free_text
+          title: Type
+        reference_answer:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Reference Answer
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - reference_answer
+      title: FreeTextAnswer
+    ScoringCriterion:
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Code
+        competency_code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+          title: Competency Code
+        description:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Description
+        max_points:
+          type: integer
+          maximum: 100.0
+          minimum: 1.0
+          title: Max Points
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - competency_code
+      - description
+      - max_points
+      title: ScoringCriterion
+    QuestionCreate:
+      properties:
+        prompt:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Prompt
+        difficulty:
+          type: string
+          enum:
+          - beginner
+          - intermediate
+          - advanced
+          title: Difficulty
+        answer:
+          oneOf:
+          - $ref: '#/components/schemas/SingleChoiceAnswer'
+          - $ref: '#/components/schemas/FreeTextAnswer'
+          title: Answer
+          discriminator:
+            propertyName: type
+            mapping:
+              free_text: '#/components/schemas/FreeTextAnswer'
+              single_choice: '#/components/schemas/SingleChoiceAnswer'
+        criteria:
+          items:
+            $ref: '#/components/schemas/ScoringCriterion'
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Criteria
+        program_code:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Program Code
+      additionalProperties: false
+      type: object
+      required:
+      - prompt
+      - difficulty
+      - answer
+      - criteria
+      - program_code
+      title: QuestionCreate
+    QuestionRevision:
+      properties:
+        prompt:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Prompt
+        difficulty:
+          type: string
+          enum:
+          - beginner
+          - intermediate
+          - advanced
+          title: Difficulty
+        answer:
+          oneOf:
+          - $ref: '#/components/schemas/SingleChoiceAnswer'
+          - $ref: '#/components/schemas/FreeTextAnswer'
+          title: Answer
+          discriminator:
+            propertyName: type
+            mapping:
+              free_text: '#/components/schemas/FreeTextAnswer'
+              single_choice: '#/components/schemas/SingleChoiceAnswer'
+        criteria:
+          items:
+            $ref: '#/components/schemas/ScoringCriterion'
+          type: array
+          maxItems: 10
+          minItems: 1
+          title: Criteria
+        base_version:
+          type: integer
+          maximum: 2147483647.0
+          minimum: 1.0
+          title: Base Version
+      additionalProperties: false
+      type: object
+      required:
+      - prompt
+      - difficulty
+      - answer
+      - criteria
+      - base_version
+      title: QuestionRevision
     DossierCreate:
       properties:
         target_program_code: {type: string, maxLength: 40, minLength: 2, title: Target Program Code}
