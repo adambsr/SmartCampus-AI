@@ -2001,6 +2001,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
   /interviewers/me/applications/{application_id}/interview-evaluations:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Request an evaluation of an assigned completed interview
@@ -2066,6 +2067,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     get:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Read the latest assigned interview evaluation
@@ -2132,6 +2134,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/review:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Record an interviewer review acknowledgment
@@ -2205,6 +2208,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/retry:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Retry For Interviewer
@@ -2278,6 +2282,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /interviewers/me/applications/{application_id}/interview-evaluations/{evaluation_id}/regenerate:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Regenerate For Interviewer
@@ -2351,6 +2356,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/applications/{application_id}/interview-evaluations:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Request an evaluation of a completed interview
@@ -2417,6 +2423,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/interview-evaluations:
     get:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: List interview evaluations across institutions
@@ -2499,6 +2506,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/interview-evaluations/{evaluation_id}:
     get:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Read a detailed interview evaluation
@@ -2558,6 +2566,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/interview-evaluations/{evaluation_id}/retry:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Retry a failed evaluation as a new generation
@@ -2623,6 +2632,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/interview-evaluations/{evaluation_id}/regenerate:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Regenerate a completed evaluation as a new generation
@@ -2688,6 +2698,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/interview-evaluations/{evaluation_id}/review:
     post:
+      x-implementation-status: implemented
       tags:
       - Interview evaluation
       summary: Record that an authorized staff member reviewed the report
@@ -2753,6 +2764,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /candidates/me/applications/{application_id}/interview-evaluation:
     get:
+      x-implementation-status: implemented
       tags:
       - Candidate interview report
       summary: Read the candidate-safe interview evaluation

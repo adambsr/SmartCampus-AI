@@ -18,7 +18,7 @@ def test_interview_delivery_follows_the_question_bank(monkeypatch):
     scripts = ScriptDirectory.from_config(config)
     revision = scripts.get_revision("0021_interview_delivery")
     assert revision.down_revision == "0020_interview_question_bank"
-    assert scripts.get_revision(scripts.get_current_head()).down_revision == "0021_interview_delivery"
+    assert scripts.get_revision("0022_interview_evaluation").down_revision == "0021_interview_delivery"
     command.upgrade(config, "0020_interview_question_bank:0021_interview_delivery", sql=True)
     generated = output.getvalue()
     assert "CREATE TABLE interview_attempt" in generated
