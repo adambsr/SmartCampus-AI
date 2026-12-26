@@ -60,6 +60,20 @@ export type InterviewState = {
 export type InterviewAnswer =
   | { type: 'single_choice'; option_id: string }
   | { type: 'free_text'; text: string }
+
+export type CandidateInterviewEvaluation = {
+  evaluation_id: string
+  attempt_id: string
+  application_id: number
+  generation: number
+  completed_at: string
+  question_results: { sequence: number; earned_points: number | null; max_points: number; status: 'assessed' | 'unassessable'; feedback: string }[]
+  level_summary: string
+  strengths: string[]
+  difficulties: string[]
+  motivation_observations: string[]
+  support_suggestions: string[]
+}
 const applicationPath = '/api/v1/candidates/me/applications'
 
 export const candidateApi = {
@@ -69,6 +83,8 @@ export const candidateApi = {
   interview: (id: number, signal?: AbortSignal) => apiClient.getAuthenticated<InterviewState>(`${applicationPath}/${id}/interview`, signal),
   answerInterview: (id: number, turnId: string, answer: InterviewAnswer) =>
     apiClient.postAuthenticated<InterviewState>(`${applicationPath}/${id}/interview/answers`, { turn_id: turnId, answer }),
+  interviewEvaluation: (id: number, signal?: AbortSignal) =>
+    apiClient.getAuthenticated<CandidateInterviewEvaluation>(`${applicationPath}/${id}/interview-evaluation`, signal),
   application: (id: number, signal?: AbortSignal) => apiClient.getAuthenticated<ApplicationDetail>(`${applicationPath}/${id}`, signal),
   createApplication: (selection: ApplicationSelection) => apiClient.postAuthenticated<ApplicationDetail>(applicationPath, selection),
   saveApplication: (id: number, draft: ApplicationDraftUpdate) => apiClient.patchAuthenticated<ApplicationDetail>(`${applicationPath}/${id}`, draft),
