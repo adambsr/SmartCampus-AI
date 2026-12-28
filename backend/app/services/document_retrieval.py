@@ -58,6 +58,7 @@ def applicable_tariff_headings(
                JOIN institution i ON i.id = d.institution_id
                LEFT JOIN program p ON p.id = d.program_id
                WHERE d.publication_status = 'published' AND d.status <> 'archived'
+                 AND d.agent_retrieval_enabled
                  AND c.embedding IS NOT NULL AND c.embedding_model = %s AND i.code = upper(%s)
                  AND (%s::text IS NULL OR p.code = upper(%s))
                  AND (%s::text[] IS NULL OR d.document_type::text = ANY(%s))

@@ -26,9 +26,88 @@ tags:
 - name: Candidate interviews
 - name: Interview evaluation
 - name: Candidate interview report
+- name: Agent policy
 security:
 - accountBearer: []
 paths:
+  /admin/agent-policy/tools:
+    get:
+      x-implementation-status: implemented
+      tags: [Agent policy]
+      summary: List registered agent tools and their administrative settings
+      responses:
+        '200':
+          description: Agent tools and deployment availability
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AgentToolPolicies'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '503':
+          description: Agent policy unavailable
+  /admin/agent-policy/tools/{tool_name}:
+    put:
+      x-implementation-status: implemented
+      tags: [Agent policy]
+      summary: Update the administrative setting of a registered tool
+      parameters:
+      - {in: path, name: tool_name, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AgentPolicyUpdate'}
+      responses:
+        '200':
+          description: Updated tool policy
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AgentToolPolicy'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '503':
+          description: Agent policy unavailable
+  /admin/agent-policy/sources:
+    get:
+      x-implementation-status: implemented
+      tags: [Agent policy]
+      summary: List official documents and their agent retrieval settings
+      parameters:
+      - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+      - {in: query, name: offset, schema: {type: integer, minimum: 0, default: 0}}
+      responses:
+        '200':
+          description: Page of official document settings
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AgentSourcePolicies'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /admin/agent-policy/sources/{document_id}:
+    put:
+      x-implementation-status: implemented
+      tags: [Agent policy]
+      summary: Update the retrieval setting of an official document
+      parameters:
+      - {in: path, name: document_id, required: true, schema: {type: integer, format: int64, minimum: 1}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AgentPolicyUpdate'}
+      responses:
+        '200':
+          description: Updated document setting
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AgentSourcePolicy'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /admin/interview-questions:
     get:
       x-implementation-status: implemented
@@ -2884,6 +2963,37 @@ components:
         type: string
         format: uuid
   schemas:
+    AgentPolicyUpdate:
+      type: object
+      additionalProperties: false
+      required: [enabled]
+      properties:
+        enabled: {type: boolean}
+    AgentToolPolicy:
+      type: object
+      required: [name, enabled, deployment_enabled]
+      properties:
+        name: {type: string}
+        enabled: {type: boolean}
+        deployment_enabled: {type: boolean}
+    AgentToolPolicies:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AgentToolPolicy'}}
+    AgentSourcePolicy:
+      type: object
+      required: [document_id, title, published, enabled]
+      properties:
+        document_id: {type: integer, format: int64}
+        title: {type: string}
+        published: {type: boolean}
+        enabled: {type: boolean}
+    AgentSourcePolicies:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AgentSourcePolicy'}}
     QuestionList:
       properties:
         items:

@@ -15,8 +15,8 @@ from app.core.errors import AppError
 from app.db.session import require_idle_connection
 from app.schemas.agent_actions import ActorContext, ActionOutcome, ActionPreview, LockMode, PreparedAction
 from app.schemas.agent_tools import ToolExecutionResult, ToolResult
-from app.services import catalog_tools
-from app.core.config import get_settings
+from app.services import agent_policy, catalog_tools
+from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
 Authenticate = Callable[[Connection, LockMode], ActorContext]
@@ -57,12 +57,26 @@ SA76_TOOL_NAMES = frozenset({
 })
 
 
-def enabled_tool_names() -> frozenset[str]:
-    """SA-67 can narrow this server-owned set. Registration and role policy remain mandatory."""
+GUIDED_TOOL_NAMES = SA76_TOOL_NAMES | {"get_current_interview_question"}
+
+
+def registered_tool_names() -> frozenset[str]:
+    return catalog_tools.PUBLIC_TOOL_NAMES | frozenset(SCOPED_TOOLS)
+
+
+def tool_deployment_enabled(name: str, settings: Settings) -> bool:
+    if name in catalog_tools.PUBLIC_TOOL_NAMES:
+        return settings.catalogue_tools_enabled
+    return name not in GUIDED_TOOL_NAMES or settings.guided_actions_enabled
+
+
+def enabled_tool_names(conn: Connection | None = None, *, lock: bool = False) -> frozenset[str]:
+    """Apply deployment restrictions and the current administrative policy."""
     private = frozenset(SCOPED_TOOLS)
     if not get_settings().guided_actions_enabled:
-        private -= SA76_TOOL_NAMES
-    return catalog_tools.PUBLIC_TOOL_NAMES | private
+        private -= GUIDED_TOOL_NAMES
+    configured = agent_policy.disabled_tool_names(conn, lock=lock) if conn is not None else frozenset()
+    return (catalog_tools.PUBLIC_TOOL_NAMES | private) - configured
 
 
 def audit(event: str, actor: ActorContext | None, name: str, code: str = "", action_id: Any = None) -> None:
@@ -100,10 +114,11 @@ def _scoped_args(tool: ScopedReadTool | ProtectedTool, arguments: dict) -> BaseM
     return tool.args_model.model_validate_json(json.dumps(arguments), strict=True)
 
 
-def protected_spec(actor: ActorContext, name: str, version: int) -> ProtectedTool:
+def protected_spec(conn: Connection, actor: ActorContext, name: str, version: int) -> ProtectedTool:
     tool = SCOPED_TOOLS.get(name)
     if (not isinstance(tool, ProtectedTool) or name in catalog_tools.PUBLIC_TOOL_NAMES
-            or name not in enabled_tool_names() or actor.role != "candidate" or actor.role not in tool.roles):
+            or actor.role != "candidate" or actor.role not in tool.roles
+            or name not in enabled_tool_names(conn, lock=True)):
         raise AppError("TOOL_DENIED", "The protected action is unavailable.", 403)
     if tool.version != version:
         raise AppError("ACTION_STATE_CHANGED", "The action contract has changed. Request a new proposal.", 409)
@@ -112,7 +127,7 @@ def protected_spec(actor: ActorContext, name: str, version: int) -> ProtectedToo
 
 def revalidate(conn: Connection, actor: ActorContext, name: str, version: int,
                arguments: dict, expected: ActionPreview) -> tuple[ProtectedTool, BaseModel]:
-    tool = protected_spec(actor, name, version)
+    tool = protected_spec(conn, actor, name, version)
     try:
         args = _scoped_args(tool, arguments)
     except (ValidationError, TypeError, ValueError):
@@ -120,7 +135,7 @@ def revalidate(conn: Connection, actor: ActorContext, name: str, version: int,
     current = tool.preview(conn, actor, args, True)
     if current != expected:
         raise AppError("ACTION_STATE_CHANGED", "The action details have changed. Request a new proposal.", 409)
-    if protected_spec(actor, name, version) is not tool:
+    if protected_spec(conn, actor, name, version) is not tool:
         raise AppError("ACTION_STATE_CHANGED", "The action contract has changed. Request a new proposal.", 409)
     return tool, args
 
@@ -157,7 +172,7 @@ def dispatch(conn: Connection, context: TurnContext | None, name: str, arguments
         with conn.transaction() if conn is not None else nullcontext():
             if context is not None:
                 actor = check_context(conn, context, write=isinstance(scoped, ProtectedTool))
-            if name not in enabled_tool_names():
+            if name not in enabled_tool_names(conn, lock=isinstance(scoped, ProtectedTool)):
                 audit("denied", actor, name, "TOOL_DENIED")
                 return _denied(call_id, name)
             if public is not None:

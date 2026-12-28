@@ -167,8 +167,12 @@ def respond(conn: Connection, question: str, *, history: Sequence[Mapping[str, s
                 if error.name not in {"app.schemas.agent_tools", "app.services.catalog_tools"}:
                     raise
                 raise AppError("CATALOGUE_TOOLS_DISABLED", "Catalogue tools are unavailable.", 503) from None
-            return catalogue_agent.respond(conn, question, recent_history, settings, tokenizer,
-                                           tariff_arguments=catalogue_tariff, context=context)
+            try:
+                return catalogue_agent.respond(conn, question, recent_history, settings, tokenizer,
+                                               tariff_arguments=catalogue_tariff, context=context)
+            except AppError as error:
+                if error.code != "CATALOGUE_TOOLS_DISABLED":
+                    raise
 
     unsafe = re.search(r"\[\d+\]|€|\b(?:EUR|TND|DT|euros?|dinars?)\b", decision.text, re.I)
     if not unsafe:

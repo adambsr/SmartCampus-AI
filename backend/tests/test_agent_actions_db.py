@@ -79,7 +79,7 @@ def actions(local_api, monkeypatch):
     from alembic.config import Config
 
     api = local_api
-    command.upgrade(Config(str(Path(__file__).resolve().parents[2] / "database/alembic.ini")), "0019_agent_action_confirmation")
+    command.upgrade(Config(str(Path(__file__).resolve().parents[2] / "database/alembic.ini")), "head")
     monkeypatch.setitem(api.app.dependency_overrides, get_settings, lambda: api.settings)
 
     class Pool:
@@ -211,7 +211,7 @@ def test_disabled_tool_is_rechecked_before_execution(actions, monkeypatch):
     api = actions
     _, headers, path, app_id = candidate(api)
     action = propose(api, path, headers, f"submit:{app_id}")
-    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda: frozenset())
+    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda *_args, **_kwargs: frozenset())
     response = decision(api.client, path, headers, action)
     assert response.status_code == 403
     assert stored(api, action)["status"] == "cancelled" and app_status(api, app_id) == "draft"
@@ -225,7 +225,7 @@ def test_tool_disabled_during_business_revalidation(actions, monkeypatch):
 
     def disable_during_preview(conn, actor, args, lock):
         preview = original.preview(conn, actor, args, lock)
-        monkeypatch.setattr(agent_security, "enabled_tool_names", lambda: frozenset())
+        monkeypatch.setattr(agent_security, "enabled_tool_names", lambda *_args, **_kwargs: frozenset())
         return preview
 
     monkeypatch.setitem(agent_security.SCOPED_TOOLS, "test_submit", replace(original, preview=disable_during_preview))

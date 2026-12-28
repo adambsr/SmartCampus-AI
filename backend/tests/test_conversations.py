@@ -205,7 +205,15 @@ class FakeConnection:
             return Cursor(rows=[
                 row for key, row in self.documents.items()
                 if key in params[0] and row["publication_status"] == "published" and row["status"] != "archived"
+                and ("agent_retrieval_enabled" not in query or row.get("agent_retrieval_enabled", True))
             ])
+        if query.startswith("select id from source_document"):
+            return Cursor(rows=[
+                {"id": key} for key, row in self.documents.items()
+                if key in params[0] and not row.get("agent_retrieval_enabled", True)
+            ])
+        if query.startswith("select disabled_tools from agent_tool_policy"):
+            return Cursor({"disabled_tools": []})
         if query.startswith("select id, document_id, document_version from document_chunk"):
             return Cursor(rows=[row for key, row in self.chunks.items() if key in params[0]])
         raise AssertionError(f"Unexpected SQL in fake connection: {query}")
@@ -614,6 +622,28 @@ def test_source_snapshot_survives_transfer_and_reindexing(api, monkeypatch):
     db.documents[source.document_id]["publication_status"] = "withdrawn"
     assert read_sources() == [{**source.model_dump(), "source_url": None}]
     assert db.message_rows[-1]["grounding"]["sources"] == [source.model_dump()]
+
+
+def test_disabled_source_reply_stays_visible_but_is_removed_from_model_history(api, monkeypatch):
+    client, db, _ = api
+    visitor = _new_session(client)
+    conversation = _new_conversation(client, visitor)
+    path = f"/api/v1/conversations/{conversation['id']}"
+    source = _source(db, 3, url="https://iit.tn/atlas")
+    answer = grounded_answers.GroundedAnswer(status="answered", answer="Le 14 septembre [3].", sources=[source])
+    monkeypatch.setattr(agent, "respond", lambda *args, **kwargs: answer)
+    assert _post_message(client, path, visitor).status_code == 201
+
+    db.documents[source.document_id]["agent_retrieval_enabled"] = False
+
+    def respond(conn, question, *, history, context):
+        assert [message["role"] for message in history] == ["user"]
+        return "Précisez la formation."
+
+    monkeypatch.setattr(agent, "respond", respond)
+    assert _post_message(client, path, visitor).status_code == 201
+    messages = client.get(path, headers=_headers(visitor)).json()["messages"]
+    assert messages[1]["grounding"]["sources"] == [source.model_dump()]
 
 
 def test_transfer_during_inference_revokes_visitor_write(api, monkeypatch):

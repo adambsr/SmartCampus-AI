@@ -117,7 +117,12 @@ def search_chunks(
         raise AppError("INVALID_QUERY_EMBEDDING", str(exc), 422) from None
     if not 1 <= limit <= 50:
         raise AppError("INVALID_SEARCH_LIMIT", "limit must be between 1 and 50.", 422)
-    where = ["d.publication_status = 'published'", "d.status <> 'archived'", "c.embedding IS NOT NULL"]
+    where = [
+        "d.publication_status = 'published'",
+        "d.status <> 'archived'",
+        "d.agent_retrieval_enabled",
+        "c.embedding IS NOT NULL",
+    ]
     params: list[Any] = [query]
     if institution:
         where.append("i.code = upper(%s)")
