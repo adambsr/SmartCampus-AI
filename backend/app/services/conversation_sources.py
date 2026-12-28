@@ -35,13 +35,15 @@ def public_source_url(value: str | None) -> str | None:
     return value
 
 
-def current_documents(conn: Connection, document_ids: set[int], *, lock: bool = False) -> dict:
+def current_documents(conn: Connection, document_ids: set[int], *, for_agent: bool = False) -> dict:
     if not document_ids:
         return {}
     sql = """SELECT id, version, source_url FROM source_document
-             WHERE id = ANY(%s) AND publication_status = 'published' AND status <> 'archived'
-             ORDER BY id"""
-    if lock:
+             WHERE id = ANY(%s) AND publication_status = 'published' AND status <> 'archived'"""
+    if for_agent:
+        sql += " AND agent_retrieval_enabled"
+    sql += " ORDER BY id"
+    if for_agent:
         sql += " FOR SHARE"
     return {row["id"]: row for row in conn.execute(sql, (sorted(document_ids),)).fetchall()}
 
@@ -49,7 +51,7 @@ def current_documents(conn: Connection, document_ids: set[int], *, lock: bool = 
 def lock_current_sources(conn: Connection, sources: Sequence[GroundedSource]) -> dict:
     if not sources:
         return {}
-    documents = current_documents(conn, {source.document_id for source in sources}, lock=True)
+    documents = current_documents(conn, {source.document_id for source in sources}, for_agent=True)
     chunks = conn.execute(
         """SELECT id, document_id, document_version FROM document_chunk
            WHERE id = ANY(%s) ORDER BY id FOR SHARE""",

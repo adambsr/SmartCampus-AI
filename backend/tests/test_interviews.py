@@ -440,7 +440,7 @@ def test_read_only_agent_adapter_uses_policy_hook_and_safe_model(monkeypatch):
     assert "correct_option_id" not in tool.result_model.model_fields
     disabled = settings(guided_actions_enabled=True)
     monkeypatch.setattr(agent_security, "get_settings", lambda: disabled)
-    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda: frozenset())
+    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda *_args, **_kwargs: frozenset())
     actor = {"role": "candidate", "id": 7}
     result = agent_security.dispatch(None, None, "get_current_interview_question", {"application_id": 1},
                                      "call-interview", {"get_current_interview_question"}, set())
@@ -476,7 +476,7 @@ def test_read_only_agent_adapter_dispatches_owned_candidate_question(interview_a
     context = agent_security.TurnContext(actor, lambda _conn, _lock: actor)
     tool_name = "get_current_interview_question"
     monkeypatch.setattr(agent_security, "get_settings", lambda: settings(guided_actions_enabled=True))
-    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda: frozenset({tool_name}))
+    monkeypatch.setattr(agent_security, "enabled_tool_names", lambda *_args, **_kwargs: frozenset({tool_name}))
 
     result = agent_security.dispatch(api.db, context, tool_name, {"application_id": app_id},
                                      "model-call-79-positive", {tool_name}, set())

@@ -16,7 +16,7 @@ from app.db.session import POOL_MAX_SIZE, require_idle_connection
 from app.schemas.agent_actions import PreparedAction
 from app.schemas.guided_actions import GuidedAnswer
 from app.schemas.grounded_answer import GroundedAnswer
-from app.services import agent, agent_actions, agent_security, conversation_sources
+from app.services import agent, agent_actions, agent_policy, agent_security, conversation_sources
 
 
 _generation_slots = BoundedSemaphore(POOL_MAX_SIZE - 1)
@@ -223,6 +223,14 @@ def send_message(
             ensure_active_conversation(conn, conversation_id=conversation_id, owner_id=actor.owner_id)
             messages = recent_messages(conn, conversation_id=conversation_id, limit=max(1, settings.llm_history_turns * 2))
             private_ids = agent_actions.private_message_ids(conn, actor) if actor.role == "candidate" else set()
+            cited_ids = {
+                message["id"]: {source["document_id"] for source in message["grounding"]["sources"]}
+                for message in messages if settings.llm_history_turns and message.get("grounding")
+            }
+            disabled_sources = agent_policy.disabled_source_ids(
+                conn, {source_id for ids in cited_ids.values() for source_id in ids},
+            )
+            private_ids.update(message_id for message_id, ids in cited_ids.items() if ids & disabled_sources)
     latest_id = messages[0]["id"] if messages else None
     history = [
         {

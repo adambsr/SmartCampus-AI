@@ -137,7 +137,8 @@ def respond(conn: Connection, question: str, history: Sequence[Mapping[str, str]
             tariff_arguments: dict[str, str] | None = None,
             context: agent_security.TurnContext | None = None) -> str | GroundedAnswer:
     route_tools = {"get_tariffs"} if tariff_arguments else _READ_TOOLS - {"get_tariffs"}
-    enabled = route_tools.intersection(allowed, TOOLS, agent_security.enabled_tool_names())
+    require_idle_connection(conn)
+    enabled = route_tools.intersection(allowed, TOOLS, agent_security.enabled_tool_names(conn))
     if not enabled:
         raise AppError("CATALOGUE_TOOLS_DISABLED", "Catalogue tools are unavailable.", 503)
 

@@ -120,10 +120,11 @@ def respond(conn: Connection, question: str, history: Sequence[Mapping[str, str]
             tokenizer: Tokenizer | None, context: agent_security.TurnContext, intent: str) -> GuidedAnswer:
     if not settings.guided_actions_enabled or context.actor.role != "candidate":
         raise AppError("TOOL_DENIED", "Candidate actions are unavailable.", 403)
-    enabled = set(_READS).intersection(agent_security.enabled_tool_names())
+    available_tools = agent_security.enabled_tool_names(conn)
+    enabled = set(_READS).intersection(available_tools)
     if settings.catalogue_tools_enabled:
         enabled.update({"search_programs", "get_program", "get_admission_requirements"}
-                       & agent_security.enabled_tool_names())
+                       & available_tools)
     if not enabled:
         return GuidedAnswer("Les démarches guidées sont temporairement indisponibles.")
     definitions = [{"type": "function", "function": {
@@ -182,5 +183,11 @@ def respond(conn: Connection, question: str, history: Sequence[Mapping[str, str]
     if not verified:
         return GuidedAnswer("Précisez la formation ou la candidature concernée pour que je vérifie les démarches possibles.")
     step = _guide(intent, verified)
+    if step is not None:
+        step_tool = {"create_draft": "create_or_resume_draft", "update_draft": "update_application_draft"}.get(
+            step.kind, step.kind,
+        )
+        if step_tool not in available_tools:
+            step = None
     name, _args, data = verified[-1]
     return GuidedAnswer(_answer(name, data, intent, step), step)

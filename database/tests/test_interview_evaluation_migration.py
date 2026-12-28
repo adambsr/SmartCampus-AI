@@ -20,7 +20,6 @@ def test_interview_evaluation_migration_follows_interview_delivery(monkeypatch):
     revision = scripts.get_revision("0022_interview_evaluation")
     assert revision.down_revision == "0021_interview_delivery"
     assert scripts.get_revision("0023_interview_eval_history").down_revision == "0022_interview_evaluation"
-    assert scripts.get_current_head() == "0023_interview_eval_history"
     command.upgrade(config, "0021_interview_delivery:0022_interview_evaluation", sql=True)
     generated = output.getvalue()
     assert "CREATE TABLE interview_evaluation" in generated

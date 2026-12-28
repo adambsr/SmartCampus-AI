@@ -67,6 +67,11 @@ class _Connection:
     info = _Info()
 
 
+@pytest.fixture(autouse=True)
+def default_agent_policy(monkeypatch):
+    monkeypatch.setattr(agent_security.agent_policy, "disabled_tool_names", lambda *_args, **_kwargs: frozenset())
+
+
 def test_mocked_business_model_selects_verified_options_and_guides_form(monkeypatch):
     settings = Settings(_env_file=None, guided_actions_enabled=True, llm_context_tokens=32768,
                         account_jwt_secret=SecretStr("synthetic-local-secret-0123456789"))
