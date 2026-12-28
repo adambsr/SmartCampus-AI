@@ -26,3 +26,15 @@ Le backend revérifie les citations avant de sauvegarder une nouvelle réponse. 
 ## Vérification
 
 Les trois scénarios SA-67 ont réussi sur PostgreSQL 18 avec pgvector dans un conteneur jetable. Ils couvrent l’accès administratif, le refus d’une confirmation en attente, le verrouillage de la politique pendant l’exécution et la désactivation puis la réactivation d’une source sans réindexation. Les 130 tests de régression ciblés et les 110 tests de base de données hors ligne ont également réussi. La suite hors ligne a ignoré 23 tests qui requièrent une base de données.
+
+### Intégration avec Ollama sur Kaggle et Neon de test
+
+La base Neon de test a été migrée de `0018_equivalence_report` à `0024_agent_policy`. Le test a utilisé `qwen3.5:9b` pour les réponses et `qwen3-embedding:0.6b` pour les vecteurs de 1 024 dimensions. La recherche était limitée à un document synthétique.
+
+| État de la source | Résultat dans une nouvelle conversation |
+| --- | --- |
+| Autorisée | Réponse correcte avec une citation du document. |
+| Désactivée | `insufficient_evidence` sans citation. La citation de la conversation initiale est restée visible. |
+| Réactivée | Réponse correcte avec la même citation, sans réindexation. |
+
+Les données synthétiques ont été supprimées et leur absence a été vérifiée. La passerelle Kaggle a retourné `400` pour une requête contenant le champ `tools`. La vérification des appels d’outils avec Ollama en direct reste à faire.
