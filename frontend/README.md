@@ -56,9 +56,11 @@ Candidate interviews use the authenticated API and return only the current candi
 
 Typed API clients are in `src/services/api/`. The catalog screens load real program, admission, eligibility, campaign, and tariff responses. Candidate and staff screens use the profile, application, conversation, dossier, and admin APIs. Empty or unpublished backend data is shown as such; illustrative Stitch values are not used as production data.
 
+Programme details link to candidate pre-registration through login or registration while preserving the selected programme. The tariff view labels unconfirmed sourced amounts and shows only payment fields provided by the catalog API; detailed schedules and payment methods remain unavailable until verified data has a suitable contract. Candidate pre-registration reviews the saved dossier and asks for explicit consent before submission. Booking displays the server receipt and refreshes availability after a slot conflict.
+
 Visitor session credentials remain in tab `sessionStorage`. A signed-in candidate can explicitly consent to transfer the entire visitor session and its conversations to their account. Transfer invalidates that visitor session. The visitor chat displays each saved user message and assistant reply. See [SA-29 conversation transfer](../docs/sa29-guest-account-link.md).
 
-The frontend does not access the database directly. Configure backend secrets and database settings in the backend environment file as described in the [backend guide](../backend/README.md). Default Neon was confirmed at migration `0008_simplify_roles` (repository head) by authorized read-only verification on 2026-11-27. Other database environments require their own approved migration application; SA-29 transfer requires at least 0007_guest_account_link; the frontend does not apply migrations.
+The frontend does not access the database directly. Configure backend secrets and database settings in the backend environment file as described in the [backend guide](../backend/README.md). Default Neon was confirmed at migration `0008_simplify_roles` by authorized read-only verification on 2026-11-27; its current revision requires a new read-only check before deployment. Other database environments require their own approved migration application; SA-29 transfer requires at least 0007_guest_account_link; the frontend does not apply migrations.
 
 ## Design and structure
 
