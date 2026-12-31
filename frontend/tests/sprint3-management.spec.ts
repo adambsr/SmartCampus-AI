@@ -21,3 +21,20 @@ test('orientation asks missing information then links an explained recommendatio
   await expect(page.getByText('En lien avec votre intérêt pour le logiciel.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Préparer une préinscription' })).toHaveAttribute('href', '/candidate?program=IIT-TEST')
 })
+
+test('document administration confirms withdrawal and preserves version downloads', async ({ page }) => {
+  await actor(page, 'admin')
+  let withdrawals = 0
+  const doc = { id: 7, title: 'Règlement pilote', institution: 'IIT', document_type: 'regulation', version: 2, publication_status: 'published', processing_status: 'active', program_code: null, language: 'fr', academic_year: null, source_url: null, has_file: true, updated_at: '2026-12-31T10:00:00Z', files: [{ version: 1, original_name: 'reglement.pdf', uploaded_at: '2026-12-30T10:00:00Z', size_bytes: 100 }] }
+  await page.route('**/api/v1/admin/documents/**', (r) => {
+    if (r.request().url().endsWith('/withdraw')) { withdrawals++; doc.publication_status = 'withdrawn' }
+    return r.fulfill({ json: doc })
+  })
+  await page.goto('/staff/documents/7')
+  await expect(page.getByRole('button', { name: 'Télécharger la version 1' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retirer la publication' }).click()
+  expect(withdrawals).toBe(0)
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmer', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Publier', exact: true })).toBeVisible()
+  expect(withdrawals).toBe(1)
+})

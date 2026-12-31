@@ -13,4 +13,10 @@ Implémentation séquentielle SA-87, SA-93, SA-94, SA-96, SA-86 et SA-97 sur `fe
 
 ## Recette IA réelle — Khaled
 
+## SA-93 — documents
+
+`frontend/src/pages/AdminDocumentsPage.tsx` et le client `frontend/src/services/api/management.ts` utilisent les API SA-41/42 pour la liste filtrée/paginée, l'import PDF/DOCX, l'édition, les versions, téléchargements historiques et publication/retrait confirmés. Aucun nouveau stockage ni migration. Vérification : 20 tests API, dont le cycle documentaire réel sur PostgreSQL/pgvector jetable à `0024`, réussis ; deux scénarios navigateur cumulés réussis, typecheck et lint réussis.
+
+## Recette IA réelle — Khaled
+
 Activer les outils catalogue dans le déploiement pilote puis vérifier une conversation propriétaire avec niveau manquant, un bac Math intéressé par le logiciel, une filière incompatible et une source indisponible. Contrôler l'appel réel de `recommend_programs`, les raisons et sources retournées, puis désactiver l'outil via SA-67 et vérifier le refus. La passerelle doit accepter le champ `tools` ; l'ancienne passerelle Kaggle avait retourné HTTP 400 pour ce champ. Aucun modèle n'est installé par ce chantier.
