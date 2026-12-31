@@ -54,7 +54,7 @@ class RegistrationConnection(FakeConnection):
         if query.startswith("select id from app_user") and query.endswith("for update"):
             user = self.users.get(params[0])
             return Cursor(user if user and user["is_active"] and user["role"] == "candidate" else None)
-        if query.startswith("select id, institution_id, is_active from program"):
+        if query.startswith("select id, institution_id, is_active"):
             return Cursor(self.programs.get(params[0].upper()))
         if query.startswith("select id from admission_campaign"):
             return Cursor(next((row for row in self.campaigns.values()

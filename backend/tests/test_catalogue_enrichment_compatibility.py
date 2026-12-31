@@ -52,7 +52,7 @@ class SnapshotConnection:
             return Cursor([{**{k: i[k] for k in ("code", "name", "city", "website")},
                             "program_count": sum(p["institution_id"] == i["id"] and p["is_active"] for p in data["programs"])}
                            for i in data["institutions"]])
-        if query.startswith("select id from program") or query.startswith("select id, institution_id, is_active from program"):
+        if query.startswith("select id from program") or query.startswith("select id, institution_id, is_active"):
             return Cursor([{k: p[k] for k in ("id", "institution_id", "is_active")}
                            for p in data["programs"] if p["code"] == params[0].upper()
                            and ("level = 'ingenieur'" not in query or p["level"] == "ingenieur")])

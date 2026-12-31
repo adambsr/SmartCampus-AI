@@ -57,3 +57,19 @@ test('indexing displays a real failed job and retry queues it', async ({ page })
   await expect(page.getByText('Traitement n° 8 · En attente')).toBeVisible()
   expect(retried).toBe(true)
 })
+
+test('catalogue creates a source-backed draft through the admin API', async ({ page }) => {
+  await actor(page, 'admin')
+  let body: Record<string, unknown> | null = null
+  await page.route('**/api/v1/admin/catalogue/**', (r) => {
+    if (r.request().method() === 'POST') { body = r.request().postDataJSON(); return r.fulfill({ json: { ...body, id: 9, code: 'IIT-PILOTE', revision: 1, admission: null, tariffs: [], specializations: [], pathways: [], study_plans: [] } }) }
+    return r.fulfill({ json: { ...body, id: 9, code: 'IIT-PILOTE', revision: 1, admission: null, tariffs: [], specializations: [], pathways: [], study_plans: [] } })
+  })
+  await page.goto('/staff/catalogue/new')
+  await page.getByLabel('Code stable de la formation').fill('IIT-PILOTE')
+  await page.getByLabel('Nom de la formation').fill('Formation pilote')
+  await page.getByLabel('Source officielle', { exact: true }).fill('https://iit.tn/pilote/')
+  await page.getByRole('button', { name: 'Créer le brouillon' }).click()
+  await expect(page.getByRole('heading', { name: 'Informations publiées' })).toBeVisible()
+  expect(body).toMatchObject({ code: 'IIT-PILOTE', publication_status: 'draft', source_url: 'https://iit.tn/pilote/' })
+})

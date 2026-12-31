@@ -2849,6 +2849,28 @@ paths:
     $ref: './SA-5_Sprint3.json#/paths/~1candidates~1me~1orientation'
   /programs/{code}/tariffs:
     $ref: './SA-5_Sprint3.json#/paths/~1programs~1{code}~1tariffs'
+  /admin/catalogue/programs:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs'
+  /admin/catalogue/programs/{code}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}'
+  /admin/catalogue/programs/{code}/admission:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1admission'
+  /admin/catalogue/programs/{code}/specializations:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1specializations'
+  /admin/catalogue/programs/{code}/pathways:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1pathways'
+  /admin/catalogue/programs/{code}/tariffs:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1tariffs'
+  /admin/catalogue/programs/{code}/study-plans:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1study-plans'
+  /admin/catalogue/institutions/{institution}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}'
+  /admin/catalogue/institutions/{institution}/campaigns:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1campaigns'
+  /admin/catalogue/institutions/{institution}/fee-rules:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules'
+  /admin/catalogue/institutions/{institution}/fee-rules/{rule_id}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules~1{rule_id}'
 components:
   securitySchemes:
     accountBearer:

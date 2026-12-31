@@ -4,6 +4,7 @@ from typing import Any
 from psycopg import Connection
 
 from app.core.errors import AppError
+from app.services.catalogue_visibility import visible
 
 LEVELS = ("prepa", "licence", "ingenieur", "mastere", "mba", "architecture")
 
@@ -15,8 +16,8 @@ _SUMMARY = """
 
 def list_institutions(conn: Connection) -> list[dict[str, Any]]:
     return conn.execute(
-        """SELECT i.code, i.name, i.city, i.website,
-                  count(p.id) FILTER (WHERE p.is_active) AS program_count
+        f"""SELECT i.code, i.name, i.city, i.website,
+                  count(p.id) FILTER (WHERE {visible("p", active=True)}) AS program_count
            FROM institution i LEFT JOIN program p ON p.institution_id = i.id
            GROUP BY i.id ORDER BY i.code"""
     ).fetchall()
@@ -33,7 +34,7 @@ def list_programs(
     limit: int = 50,
     offset: int = 0,
 ) -> dict[str, Any]:
-    where = ["p.is_active"]
+    where = [visible("p", active=True)]
     params: dict[str, Any] = {}
     if institution:
         where.append("i.code = upper(%(institution)s)")
@@ -67,7 +68,7 @@ def get_program(conn: Connection, code: str) -> dict[str, Any]:
                    p.description, COALESCE(p.career_outcomes, '{{}}') AS career_outcomes,
                    COALESCE(p.key_modules, '{{}}') AS key_modules
             FROM program p JOIN institution i ON i.id = p.institution_id
-            WHERE p.code = upper(%s) AND p.is_active""",
+            WHERE p.code = upper(%s) AND {visible("p", active=True)}""",
         (code,),
     ).fetchone()
     if row is None:
@@ -79,13 +80,13 @@ def get_program(conn: Connection, code: str) -> dict[str, Any]:
         (pid,),
     ).fetchall()
     row["leads_to"] = conn.execute(
-        """SELECT p.code, p.name, w.condition FROM pathway w
-           JOIN program p ON p.id = w.to_program_id WHERE w.from_program_id = %s ORDER BY p.code""",
+        f"""SELECT p.code, p.name, w.condition FROM pathway w
+           JOIN program p ON p.id = w.to_program_id WHERE w.from_program_id = %s AND {visible("p", active=True)} ORDER BY p.code""",
         (pid,),
     ).fetchall()
     row["reachable_from"] = conn.execute(
-        """SELECT p.code, p.name, w.condition FROM pathway w
-           JOIN program p ON p.id = w.from_program_id WHERE w.to_program_id = %s ORDER BY p.code""",
+        f"""SELECT p.code, p.name, w.condition FROM pathway w
+           JOIN program p ON p.id = w.from_program_id WHERE w.to_program_id = %s AND {visible("p", active=True)} ORDER BY p.code""",
         (pid,),
     ).fetchall()
     return row

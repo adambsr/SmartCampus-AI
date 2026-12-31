@@ -15,6 +15,7 @@ from app.schemas.pre_registration import (
     ApplicationSubmit,
 )
 from app.services import admission
+from app.services.catalogue_visibility import visible
 
 _PROFILE_FIELDS = ("current_level", "bac_section", "last_diploma", "last_diploma_specialty")
 _BACKGROUND_FIELDS = {
@@ -28,10 +29,10 @@ _SELECTION_CONSTRAINTS = {
 }
 _EMAIL = TypeAdapter(EmailStr)
 
-_APPLICATION = """
+_APPLICATION = f"""
     SELECT a.id, a.program_id, a.campaign_id, a.status::text AS status,
            a.consent_at, a.submitted_at, p.code AS program_code, p.name AS program_name,
-           p.is_active AS program_active, p.institution_id, i.code AS institution_code,
+           ({visible("p", active=True)}) AS program_active, p.institution_id, i.code AS institution_code,
            c.academic_year AS campaign_academic_year, c.institution_id AS campaign_institution_id,
            c.status::text AS campaign_status, c.opens_at, c.closes_at,
            EXISTS (SELECT 1 FROM admission_campaign WHERE institution_id = p.institution_id) AS has_campaigns,
@@ -72,7 +73,7 @@ def _owned_application(
 
 def _program(conn: Connection, code: str) -> dict[str, Any]:
     program = conn.execute(
-        "SELECT id, institution_id, is_active FROM program WHERE code = upper(%s)", (code,),
+        "SELECT id, institution_id, is_active, " + visible("") + " AS publication_available FROM program WHERE code = upper(%s)", (code,),
     ).fetchone()
     if program is None:
         raise AppError("PROGRAM_NOT_FOUND", "The program was not found.", 404)
@@ -80,7 +81,7 @@ def _program(conn: Connection, code: str) -> dict[str, Any]:
 
 
 def _require_active_program(program: dict[str, Any]) -> None:
-    if not program["is_active"]:
+    if not program["is_active"] or not program.get("publication_available", True):
         raise AppError("PROGRAM_NOT_FOUND", "The program is unavailable.", 404)
 
 
