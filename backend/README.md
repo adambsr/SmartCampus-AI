@@ -2,6 +2,8 @@
 
 SmartCampus AI backend built with FastAPI, Psycopg, PyJWT, and Alembic. It serves the catalog and admissions APIs, visitor sessions and conversations, account authentication, candidate reads, and admin user provisioning.
 
+Sprint 3 adds candidate orientation through SA-66, document indexing summaries, administrator catalogue/payment services, and scoped staff candidate tracking. Deploy migrations `0025_catalogue_management` and `0026_payment_schedules` before this version. The legacy tariff table and programme IDs are preserved. Detailed fees use exact three-decimal money and explicit verification/publication. The guarded import defaults to offline validation and imports official transcriptions only as review drafts. See the [management handoff](../docs/Sprint%203/sa87-sa93-sa94-sa96-sa86-sa97-management-handoff.md) for the exact migration/import commands, permissions, test evidence and real-Ollama acceptance scenarios. These instructions do not authorize changes to a shared database.
+
 ## Requirements
 
 - Python 3.11 or newer

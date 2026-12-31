@@ -422,12 +422,8 @@ def get_candidate_profile(
     elif role == "admin":
         scope_sql, params = "", ()
     elif role == "interviewer":
-        scope_sql = """AND EXISTS (
-            SELECT 1 FROM application a
-            LEFT JOIN appointment ap ON ap.application_id = a.id
-            LEFT JOIN appointment_slot s ON s.id = ap.slot_id
-            WHERE a.user_id = u.id AND a.status = 'interview_scheduled'
-            AND (ap.id IS NULL OR s.interviewer_id = %s))"""
+        from app.services.staff_scope import candidate_scope
+        scope_sql = 'AND ' + candidate_scope(role)
         params = (actor["id"],)
     else:
         raise AppError(code="FORBIDDEN", message="This role cannot access candidate dossiers.", status_code=403)

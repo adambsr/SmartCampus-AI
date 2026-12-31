@@ -59,3 +59,26 @@ uv run python -m scripts.import_payment_schedules --dry-run --authorize-database
 ```
 
 Ces commandes n’autorisent aucune écriture sur Neon dans ce chantier. La révision attendue est exactement `0026_payment_schedules`. L’import ne publie rien. L’original PDF des frais n’est pas fourni dans le dépôt : les transcriptions ne suffisent pas à lever les réserves officielles. Le modèle permet néanmoins de gérer et afficher intégralement des échéanciers vérifiés ; les limitations restantes concernent les données et leur confirmation.
+
+## SA-97 — suivi des candidats
+
+- API : `api/v1/endpoints/staff_candidates.py`, modèles `schemas/staff_tracking.py`, services `services/staff_tracking.py` et `services/staff_scope.py` sous `backend/app`.
+- `GET /staff/candidates` filtre avant comptage/pagination par recherche nom/e-mail/ID, établissement, formation, statut de candidature, dates du rendez-vous et état de l’entretien. `GET /staff/candidates/{id}/activity` donne les démarches autorisées, rendez-vous, progression et liens vers les rapports existants.
+- Interface : `StaffCandidatesPage.tsx`, `CandidateActivity.tsx`, intégration dans `StaffDossierPage.tsx` et navigation. Le profil reste consultable par URL numérique directe.
+- Admin : profils candidats IIT/ISB, y compris sans candidature. Interviewer : règle existante `interview_scheduled`, avec propriété du créneau lorsqu’une réservation existe ; les dossiers historiques non réservés conservent la règle précédente. La règle est partagée avec la lecture individuelle du profil. Chaque activité est filtrée séparément ; aucun historique privé de conversation, corrigé ou secret n’est retourné par ces nouveaux endpoints.
+- Vérification réelle : dossier avec candidatures réservées par deux interviewers et un brouillon privé ; l’interviewer ne voit que sa candidature, les filtres et totaux excluent l’autre périmètre, l’admin voit les trois démarches et les candidats sans candidature. Un accès direct hors périmètre renvoie 404.
+
+## Résultats consolidés et recette reproductible
+
+- 62 tests de régression ciblés réussis : migrations, rendez-vous/concurrence, préinscription, politique SA-67, réponses sourcées, propositions guidées et suivi.
+- 43 autres tests réussis : orientations API, catalogue, barèmes/import idempotent, documents/indexation, suivi, équivalence et évaluations. Les fixtures exécutant le backend courant migrent désormais à `head` ; les tests historiques de migration restent explicites.
+- Contrat OpenAPI maintenu/runtime : un test additionnel réussi, avec résolution des références du fragment. Les deux lots backend ci-dessus se recoupent sur le suivi et ne constituent pas un total de tests uniques.
+- Frontend : typecheck, lint, build de production et 16 scénarios Playwright réussis ; les six scénarios de gestion ont été réexécutés avec succès après les derniers ajustements de focus et de rendu mobile. Les réponses IA des tests navigateur sont déterministes ; cela ne prouve pas l’inférence réelle.
+- Navigateur avec vrai backend/base jetable : connexion admin, création d’une formation en brouillon, import PDF et publication avec job réellement en attente ; listes documents/catalogue/barèmes/candidats et dashboard à 1440 et 390 px sans erreur de page, alerte API ni débordement horizontal. Inscription candidat, clarification et recommandation d’un programme synthétique avec conditions bac Math vérifiées par le moteur SA-66 sans LLM.
+- PostgreSQL jetable migré de zéro jusqu’à `0024`, puis `0025` et `0026`. Test additionnel de retour à `0024` et réapplication à head avec IDs de programmes, candidature et tarif non confirmé préservés. Aucune connexion ni écriture Neon.
+
+Pour SA-100/101/102, sur une nouvelle base jetable migrée à head : créer des comptes synthétiques admin, deux interviewers et deux candidats ; créer un programme sourcé et ses conditions ; vérifier brouillon→publication→retrait dans API publique et orientation. Importer les 67 fiches en revue puis répéter le dry run. Créer séparément un barème entièrement synthétique vérifié avec trois décimales et échéances date/événement, le publier puis vérifier catalogue et outil `get_tariffs`. Importer un PDF lisible, publier, lancer `uv run python -m scripts.run_indexer --once`, contrôler jobs et passages, remplacer le fichier, retirer puis republier ; tester panne et relance sans doublons. Réserver des créneaux par des candidats distincts et vérifier listes, filtres et refus inter-comptes. Les fixtures des tests sont synthétiques et ne sont pas un seed de déploiement.
+
+Restent à Khaled : génération réelle d’embeddings, retrieval/citations après changement de version, explication multilingue et appel réel des outils par Ollama. Les poids et Ollama n’ont pas été installés. Les réserves financières exigent une source officielle et validation humaine, pas une correction implicite par le modèle.
+
+Nettoyage effectué : services locaux arrêtés, fichier PDF synthétique identifié par empreinte supprimé, conteneur PostgreSQL jetable arrêté et supprimé automatiquement. Les données synthétiques de ce conteneur ne constituent pas des données de déploiement.

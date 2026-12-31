@@ -14,6 +14,7 @@ test('orientation asks missing information then links an explained recommendatio
   await page.goto('/candidate/orientation')
   await page.getByRole('button', { name: 'Recevoir mes recommandations' }).click()
   await expect(page.getByText('Quelle est votre section du bac ?')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Précisions nécessaires' })).toBeFocused()
   await page.getByLabel('Niveau ou diplôme actuel').selectOption('bac')
   await page.getByLabel('Section du baccalauréat').fill('Math')
   await page.getByLabel('Domaines qui vous intéressent').fill('logiciel')
@@ -88,5 +89,26 @@ test('candidate catalogue renders verified exact payment schedules and unknown m
   await expect(page.getByRole('heading', { name: 'Échéanciers détaillés vérifiés' })).toBeVisible()
   await expect(page.getByText('Avant les examens S2', { exact: false })).toBeVisible()
   await expect(page.getByText('Moyens de paiement : non précisés dans la source.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('staff tracking searches within returned scope and opens a dossier', async ({ page }) => {
+  await actor(page, 'interviewer')
+  let query = ''
+  await page.route('**/api/v1/staff/candidates?**', (r) => {
+    query = new URL(r.request().url()).searchParams.get('q') ?? ''
+    return r.fulfill({ json: { total: 1, items: [{ id: 3, full_name: 'Candidate Pilote', email: 'pilote@example.test', current_level: 'Bac', application_count: 1, latest_application_id: 15, latest_application_status: 'interview_scheduled', next_appointment: null }] } })
+  })
+  await page.route('**/api/v1/candidates/3', (r) => r.fulfill({ json: { id: 3, full_name: 'Candidate Pilote', email: 'pilote@example.test', preferred_language: 'fr' } }))
+  await page.route('**/api/v1/staff/candidates/3/activity', (r) => r.fulfill({ json: { candidate_id: 3, applications: [{ id: 15, program_code: 'IIT-PILOTE', program_name: 'Formation pilote', institution: 'IIT', status: 'interview_scheduled', submitted_at: null, appointment: { id: 8, starts_at: '2027-01-10T10:00:00Z' }, interview_status: 'completed', evaluation_status: 'completed', report_url: '/staff/interview-evaluations/applications/15' }] } }))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/staff/dossiers')
+  await page.getByLabel('Nom, e-mail ou identifiant').fill('Pilote')
+  await page.getByRole('button', { name: 'Rechercher les dossiers' }).click()
+  await expect(page.getByText('1 candidat(s) accessible(s)')).toBeVisible()
+  expect(query).toBe('Pilote')
+  await page.getByRole('link', { name: 'Ouvrir le dossier' }).click()
+  await expect(page.getByRole('heading', { name: 'Candidatures, rendez-vous et entretiens' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Consulter le suivi du rapport' })).toHaveAttribute('href', '/staff/interview-evaluations/applications/15')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })

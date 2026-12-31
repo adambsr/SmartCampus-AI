@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { CandidateShell } from '../components/shared/CandidateShell'
 import { apiClient } from '../services/api/client'
@@ -13,6 +13,10 @@ export default function CandidateOrientationPage() {
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const resultHeading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    if (result) resultHeading.current?.focus()
+  }, [result])
   function field(key: string, label: string, maxLength: number) {
     return <label>{label}<input maxLength={maxLength} value={profile[key] ?? ''} onChange={(e) => setProfile({ ...profile, [key]: e.target.value })} /></label>
   }
@@ -31,7 +35,7 @@ export default function CandidateOrientationPage() {
       {field('field_of_interest', 'Domaines qui vous intéressent', 200)}{field('goals', 'Objectifs professionnels ou d’études', 500)}
       <label>Établissement souhaité<select value={profile.institution ?? ''} onChange={(e) => setProfile({ ...profile, institution: e.target.value })}><option value="">IIT et ISB</option><option>IIT</option><option>ISB</option></select></label>
       <button className="sc-button" disabled={busy}>{busy ? 'Recherche…' : 'Recevoir mes recommandations'}</button>{error && <p role="alert" className="sc-error">{error}</p>}</form>
-    {result && <section aria-live="polite"><h2>{result.status === 'clarification_needed' ? 'Précisions nécessaires' : 'Résultats de l’orientation'}</h2><p>{result.message}</p>{result.questions?.length > 0 && <ul>{result.questions.map((q) => <li key={q}>{q}</li>)}</ul>}
+    {result && <section aria-live="polite"><h2 ref={resultHeading} tabIndex={-1} style={{ scrollMarginTop: 160 }}>{result.status === 'clarification_needed' ? 'Précisions nécessaires' : 'Résultats de l’orientation'}</h2><p>{result.message}</p>{result.questions?.length > 0 && <ul>{result.questions.map((q) => <li key={q}>{q}</li>)}</ul>}
       {result.data?.recommendations?.map((item) => <article className="sc-panel" key={item.program_code}><p className="sc-eyebrow">{item.institution} · {item.admission === 'listed' ? 'Parcours référencé' : 'Conditions à confirmer'}</p><h3>{item.name}</h3><ul>{item.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>{result.sources.filter((s) => s.program_code === item.program_code && /^https?:\/\//i.test(s.url ?? '')).map((source) => <p key={source.url}><a href={source.url!} target="_blank" rel="noreferrer">{source.label}</a></p>)}<div className="sc-actions"><Link className="sc-button secondary" to={`/programs/${encodeURIComponent(item.program_code)}`}>Consulter la formation</Link><Link className="sc-button" to={candidateProgramPath(item.program_code)}>Préparer une préinscription</Link></div></article>)}</section>}
   </CandidateShell>
 }

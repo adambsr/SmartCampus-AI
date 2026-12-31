@@ -25,7 +25,7 @@ def evaluation_api(delivery_api):
     from alembic.config import Config
 
     root = Path(__file__).resolve().parents[2]
-    command.upgrade(Config(str(root / "database/alembic.ini")), "0023_interview_eval_history")
+    command.upgrade(Config(str(root / "database/alembic.ini")), "head")
     return delivery_api
 
 

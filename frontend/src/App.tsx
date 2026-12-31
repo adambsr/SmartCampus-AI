@@ -12,6 +12,7 @@ import AuthPage from './pages/AuthPage'
 import GuestChatPage from './pages/GuestChatPage'
 import StaffDashboardPage from './pages/StaffDashboardPage'
 import StaffDossierPage from './pages/StaffDossierPage'
+import StaffCandidatesPage from './pages/StaffCandidatesPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import AdminDocumentsPage from './pages/AdminDocumentsPage'
 import AdminCataloguePage from './pages/AdminCataloguePage'
@@ -52,7 +53,7 @@ function App() {
           <Route path="/candidate/interviews/:applicationId/report" element={<ProtectedRoute><CandidateInterviewReportPage /></ProtectedRoute>} />
           <Route path="/candidate/conversations/:id" element={<ProtectedRoute><CandidateConversationPage /></ProtectedRoute>} />
           <Route path="/staff" element={<ProtectedRoute role="staff"><StaffDashboardPage /></ProtectedRoute>} />
-          <Route path="/staff/dossiers" element={<ProtectedRoute role="dossier"><StaffDossierPage /></ProtectedRoute>} />
+          <Route path="/staff/dossiers" element={<ProtectedRoute role="dossier"><StaffCandidatesPage /></ProtectedRoute>} />
           <Route path="/staff/dossiers/:id" element={<ProtectedRoute role="dossier"><StaffDossierPage /></ProtectedRoute>} />
           <Route path="/staff/users" element={<ProtectedRoute role="admin"><AdminUsersPage /></ProtectedRoute>} />
           <Route path="/staff/documents" element={<ProtectedRoute role="admin"><AdminDocumentsPage /></ProtectedRoute>} />
