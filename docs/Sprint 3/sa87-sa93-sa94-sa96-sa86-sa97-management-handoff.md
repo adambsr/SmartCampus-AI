@@ -30,3 +30,32 @@ Le résumé d’indexation est ajouté à `DocumentSummary` et calculé dans la 
 - Migration additive `0025_catalogue_management` après `0024` : publication et validité, révisions, attribution, journal de modifications et provenance des campagnes. Les écritures administratives commencent en brouillon ; les valeurs par défaut SQL préservent la compatibilité des importeurs internes historiques. La visibilité historique est conservée, sans confirmer les tarifs.
 - Les lectures publiques, l’orientation et la préinscription partagent `catalogue_visible`, avec dates évaluées en Tunisie. Un dossier historique conserve sa référence même si la formation est retirée. Les éditions périmées renvoient 409. Les plans vérifiés sont immuables via l’API ; une nouvelle empreinte source conserve et remplace l’ancien plan.
 - Vérification : migration 0024→0025 réussie sur base jetable ; 42 tests catalogue/préinscription/outils/compatibilité réussis, puis test additionnel d’immutabilité des plans réussi ; quatre scénarios navigateur cumulés réussis ; typecheck et lint réussis.
+
+## SA-86 — barèmes détaillés
+
+- Migration `0026_payment_schedules` : `fee_schedule`, associations explicites aux programmes, échéanciers et tranches. Les tarifs historiques ne sont ni supprimés ni confirmés. Montants `NUMERIC(14,3)` / `Decimal`, chaînes décimales dans les API. Données originales, empreintes, réserves et note de vérification sont conservées.
+- Backend : `schemas/payment.py`, `services/payments.py`, `api/v1/endpoints/admin_payments.py`. Interface : `AdminPaymentsPage.tsx`, `PaymentSchedules.tsx`. Le contrat `/programs/{code}/tariffs` ajoute `payment_schedules` ; les outils catalogue et le rendu financier déterministe consomment le même contrat.
+- Publication soumise à vérification, devise confirmée, associations explicites, source, catégorie, concordance des totaux et des tranches, dates ou événements. Les données liées à un document retiré ou remplacé sont exclues ; la politique SA-67 est appliquée lors de leur usage agentique.
+- Importeur `backend/scripts/import_payment_schedules.py` : validation hors ligne par défaut, dry run en lecture seule, application transactionnelle liée aux empreintes de source et de cible. Aucun chargement de `.env`. Une nouvelle source contradictoire est refusée ; aucune réécriture automatique de barème revu.
+- Vérification locale effective : 67 fiches et 138 échéanciers importés en brouillons à examiner, sans association automatique. Deuxième dry run : 0 modification en attente, 67 inchangés. Les 41 devises présumées, le conflit de montant et les trois échéanciers aux dates douteuses sont conservés. 36 tests financiers/catalogue réussis ; cinq scénarios navigateur cumulés réussis, dont le rendu mobile des décimales exactes.
+
+### Déploiement ultérieur explicitement autorisé
+
+Depuis la racine, après vérification privée de `DATABASE_URL`, point de restauration et autorisation de migration de la cible :
+
+```powershell
+uv run --no-project --with-requirements database/requirements.txt alembic -c database/alembic.ini current
+uv run --no-project --with-requirements database/requirements.txt alembic -c database/alembic.ini upgrade 0026_payment_schedules
+uv run --no-project --with-requirements database/requirements.txt alembic -c database/alembic.ini current
+```
+
+Depuis `backend`, en fournissant `DATABASE_URL` dans l’environnement du processus (sans l’imprimer) :
+
+```powershell
+uv run python -m scripts.import_payment_schedules --offline-check
+uv run python -m scripts.import_payment_schedules --dry-run --authorize-database-read --actor-id <ADMIN_ID>
+uv run python -m scripts.import_payment_schedules --apply --authorize-database-read --authorize-database-write --actor-id <ADMIN_ID> --expected-source-sha256 <SOURCE_SHA256_DU_DRY_RUN> --expected-target-sha256 <TARGET_SHA256_DU_DRY_RUN>
+uv run python -m scripts.import_payment_schedules --dry-run --authorize-database-read --actor-id <ADMIN_ID>
+```
+
+Ces commandes n’autorisent aucune écriture sur Neon dans ce chantier. La révision attendue est exactement `0026_payment_schedules`. L’import ne publie rien. L’original PDF des frais n’est pas fourni dans le dépôt : les transcriptions ne suffisent pas à lever les réserves officielles. Le modèle permet néanmoins de gérer et afficher intégralement des échéanciers vérifiés ; les limitations restantes concernent les données et leur confirmation.

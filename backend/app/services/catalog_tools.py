@@ -13,6 +13,7 @@ campaigns, and official dates have not been published.
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
+from datetime import date
 from typing import Any
 
 from psycopg import Connection
@@ -46,6 +47,8 @@ def _plain(value: Any) -> Any:
     """Decimals as strings (money and averages keep their exact value), recursively."""
     if isinstance(value, Decimal):
         return str(value)
+    if isinstance(value, date):
+        return value.isoformat()
     if isinstance(value, dict):
         return {k: _plain(v) for k, v in value.items()}
     if isinstance(value, list):
@@ -120,7 +123,7 @@ def check_eligibility(conn: Connection, args: EligibilityArgs) -> ToolResult:
 
 
 def get_tariffs(conn: Connection, args: TariffArgs) -> ToolResult:
-    fees = admission.get_tariffs(conn, args.program_code, args.academic_year)
+    fees = admission.get_tariffs(conn, args.program_code, args.academic_year, for_agent=True)
     code = fees["program_code"]
     if not fees["published"]:
         return ToolResult(tool="get_tariffs", status="insufficient_evidence", data=_plain(fees),
@@ -132,7 +135,8 @@ def get_tariffs(conn: Connection, args: TariffArgs) -> ToolResult:
     message = ("Tarifs officiels." if confirmed else
                "Tarifs affichés sur le site officiel, pas encore confirmés par le service des admissions.")
     urls = {t["source_url"] for t in fees["tariffs"] if t["source_url"]} | {
-        r["source_url"] for r in fees["fee_rules"] if r["source_url"]}
+        r["source_url"] for r in fees["fee_rules"] if r["source_url"]} | {
+        s['source_url'] for s in fees.get('payment_schedules', []) if s['source_url']}
     return ToolResult(tool="get_tariffs", status="ok", message=message, data=_plain(fees),
                       sources=[_source(f"Tarifs {code}", code, url) for url in sorted(urls)]
                       or [_source(f"Tarifs {code}", code, None)])

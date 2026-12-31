@@ -2871,6 +2871,10 @@ paths:
     $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules'
   /admin/catalogue/institutions/{institution}/fee-rules/{rule_id}:
     $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules~1{rule_id}'
+  /admin/payment-schedules:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1payment-schedules'
+  /admin/payment-schedules/{schedule_id}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1payment-schedules~1{schedule_id}'
 components:
   securitySchemes:
     accountBearer:

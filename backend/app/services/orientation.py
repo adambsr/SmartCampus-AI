@@ -13,6 +13,7 @@ from psycopg import Connection
 from app.schemas.agent_tools import CandidateProfile, RecommendArgs, ToolResult, ToolSource
 from app.services.admission import normalize_background
 from app.services.catalogue_visibility import visible
+from app.services.payments import public_condition
 from app.services.equivalence_matching import Similarity, tokens
 
 # Entry levels (admission_requirement.entry_level) a candidate can apply to from each level.
@@ -85,8 +86,12 @@ def _catalogue(conn: Connection, institution: str | None) -> list[_Program]:
                   COALESCE(p.key_modules, '{{}}') AS key_modules, COALESCE(p.career_outcomes, '{{}}') AS career_outcomes,
                   p.source_url, r.id AS requirement_id, r.entry_level::text AS entry_level,
                   COALESCE(r.selection_steps, '{{}}') AS selection_steps, r.min_average, r.source_url AS admission_url,
-                  (SELECT count(*) FROM tariff t WHERE t.program_id = p.id AND {visible("t")}) AS tariff_count,
-                  COALESCE((SELECT bool_and(t.is_confirmed) FROM tariff t WHERE t.program_id = p.id AND {visible("t")}), false)
+                  ((SELECT count(*) FROM tariff t WHERE t.program_id = p.id AND {visible("t")}) +
+                   (SELECT count(*) FROM fee_schedule f JOIN fee_schedule_program m ON m.schedule_id=f.id
+                    WHERE m.program_id=p.id AND {public_condition(for_agent=True)})) AS tariff_count,
+                  COALESCE((SELECT bool_and(t.is_confirmed) FROM tariff t WHERE t.program_id = p.id AND {visible("t")}),
+                    EXISTS(SELECT 1 FROM fee_schedule f JOIN fee_schedule_program m ON m.schedule_id=f.id
+                    WHERE m.program_id=p.id AND {public_condition(for_agent=True)}))
                     AS tariff_confirmed,
                   ARRAY(SELECT q.code FROM pathway w JOIN program q ON q.id = w.to_program_id
                         WHERE w.from_program_id = p.id AND {visible("q", active=True)} ORDER BY q.code) AS leads_to

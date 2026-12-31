@@ -99,6 +99,8 @@ class SnapshotConnection:
                 rows = [r for r in rows if r["institution_code"] == params["institution"].upper()]
             return Cursor([{**{k: r[k] for k in ("academic_year", "opens_at", "closes_at", "status")},
                             "institution": r["institution_code"]} for r in rows])
+        if "from fee_schedule" in query:
+            return Cursor([])
         if "from tariff" in query:
             return Cursor([{**{k: r[k] for k in ("academic_year", "student_category", "currency", "period", "installments", "is_confirmed", "notes", "source_url")},
                             "amount": Decimal(str(r["amount"])),

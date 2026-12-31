@@ -73,3 +73,20 @@ test('catalogue creates a source-backed draft through the admin API', async ({ p
   await expect(page.getByRole('heading', { name: 'Informations publiées' })).toBeVisible()
   expect(body).toMatchObject({ code: 'IIT-PILOTE', publication_status: 'draft', source_url: 'https://iit.tn/pilote/' })
 })
+
+test('candidate catalogue renders verified exact payment schedules and unknown methods', async ({ page }) => {
+  await page.route('**/api/v1/**', (r) => {
+    const path = new URL(r.request().url()).pathname
+    if (path.endsWith('/auth/refresh')) return r.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED' } } })
+    if (path.endsWith('/tariffs')) return r.fulfill({ json: { published: true, tariffs: [], fee_rules: [], payment_schedules: [{ id: 1, academic_year: '2026-2027', year_of_study: 1, student_category: 'international', variant: 'Pilote', registration: '800.000', tuition: '1234.567', annual_total: '2034.567', currency: 'EUR', source_title: 'Document synthétique', source_page: 1, source_url: 'https://iit.tn/pilote/', plans: [{ name: 'semester', installments: [{ number: 1, amount: '1234.567', due_event: 'Avant les examens S2' }] }] }] } })
+    if (path.endsWith('/admission')) return r.fulfill({ json: { entry_level: 'bac', accepted_backgrounds: { bac_section: [], prepa_track: [], licence_specialty: [], diploma: [] }, required_documents: [], selection_steps: [] } })
+    if (path.endsWith('/campaigns')) return r.fulfill({ json: [] })
+    return r.fulfill({ json: { code: 'IIT-PILOTE', name: 'Formation pilote', institution: 'IIT', institution_name: 'IIT', level: 'licence', teaching_language: 'fr', career_outcomes: [], key_modules: [], specializations: [], leads_to: [], reachable_from: [] } })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/programs/IIT-PILOTE')
+  await expect(page.getByRole('heading', { name: 'Échéanciers détaillés vérifiés' })).toBeVisible()
+  await expect(page.getByText('Avant les examens S2', { exact: false })).toBeVisible()
+  await expect(page.getByText('Moyens de paiement : non précisés dans la source.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})

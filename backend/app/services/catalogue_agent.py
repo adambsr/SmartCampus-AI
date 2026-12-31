@@ -129,6 +129,19 @@ def _tariff_answer(result: _Result) -> str:
             f"{result.data['program_code']} · {tariff['academic_year']} · {category} · "
             f"{tariff['amount']} {tariff['currency']} {period} ({confirmation})"
         )
+    for schedule in result.data.get('payment_schedules', []):
+        rows.append(f"{result.data['program_code']} · {schedule['academic_year']} · année {schedule['year_of_study']} · "
+                    f"{category_labels[schedule['student_category']]} · {schedule['variant']} : "
+                    f"inscription {schedule['registration']} {schedule['currency']}, scolarité {schedule['tuition']} {schedule['currency']}, "
+                    f"total annuel {schedule['annual_total']} {schedule['currency']}.")
+        for plan in schedule['plans']:
+            rows.append(f"Échéancier {plan['name']} (hors inscription) :")
+            for installment in plan['installments']:
+                due = installment.get('due_date') or installment.get('due_event') or 'échéance non précisée'
+                rows.append(f"Tranche {installment['number']} : {installment['amount']} {schedule['currency']} · {due}.")
+        if schedule.get('conditions'):
+            rows.append(schedule['conditions'])
+        rows.append('Moyens de paiement : ' + (', '.join(schedule['payment_methods']) if schedule.get('payment_methods') else 'non précisés dans la source.'))
     return "\n".join(rows)
 
 

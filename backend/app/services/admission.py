@@ -96,8 +96,10 @@ def check_eligibility(conn: Connection, code: str, kind: str, value: str) -> dic
                        else "Not in the published list of accepted backgrounds.")}
 
 
-def get_tariffs(conn: Connection, code: str, academic_year: str | None = None) -> dict[str, Any]:
+def get_tariffs(conn: Connection, code: str, academic_year: str | None = None, *, for_agent=False) -> dict[str, Any]:
+    from app.services.payments import public_schedules
     prog = _program(conn, code)
+    schedules = public_schedules(conn, prog['id'], academic_year, for_agent=for_agent)
     params: dict[str, Any] = {"pid": prog["id"]}
     sql = """SELECT academic_year, student_category::text AS student_category, amount, currency,
                     period::text AS period, installments,
@@ -113,11 +115,12 @@ def get_tariffs(conn: Connection, code: str, academic_year: str | None = None) -
         "SELECT rule, percent, source_url FROM fee_rule WHERE institution_id = %s AND " + visible("") + " ORDER BY id",
         (prog["institution_id"],),
     ).fetchall()
-    if not tariffs:
+    if not tariffs and not schedules:
         message = "No fee is published for this program; ask the admissions office."
     elif all(t["is_confirmed"] for t in tariffs):
         message = "Official fees."
     else:
         message = "Fees as shown on the website, not yet confirmed by the admissions office."
-    return {"program_code": prog["code"], "program_name": prog["name"], "published": bool(tariffs),
-            "tariffs": tariffs, "fee_rules": rules, "message": message}
+    return {"program_code": prog["code"], "program_name": prog["name"], "published": bool(tariffs or schedules),
+            "tariffs": tariffs, "fee_rules": rules, "message": message,
+            "payment_schedules": [s.model_dump() for s in schedules]}

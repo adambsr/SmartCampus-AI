@@ -15,6 +15,7 @@ import StaffDossierPage from './pages/StaffDossierPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 import AdminDocumentsPage from './pages/AdminDocumentsPage'
 import AdminCataloguePage from './pages/AdminCataloguePage'
+import AdminPaymentsPage from './pages/AdminPaymentsPage'
 import AdminEquivalenceReportsPage from './pages/AdminEquivalenceReportsPage'
 import StaffInterviewEvaluationsPage from './pages/StaffInterviewEvaluationsPage'
 import { AuthProvider } from './components/shared/AuthProvider'
@@ -59,6 +60,7 @@ function App() {
           <Route path="/staff/catalogue" element={<ProtectedRoute role="admin"><AdminCataloguePage /></ProtectedRoute>} />
           <Route path="/staff/catalogue/new" element={<ProtectedRoute role="admin"><AdminCataloguePage create /></ProtectedRoute>} />
           <Route path="/staff/catalogue/:code" element={<ProtectedRoute role="admin"><AdminCataloguePage /></ProtectedRoute>} />
+          <Route path="/staff/payments" element={<ProtectedRoute role="admin"><AdminPaymentsPage /></ProtectedRoute>} />
           <Route path="/staff/equivalences" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
           <Route path="/staff/equivalences/:reportId" element={<ProtectedRoute role="admin"><AdminEquivalenceReportsPage /></ProtectedRoute>} />
           <Route path="/staff/interview-evaluations" element={<ProtectedRoute role="staff"><StaffInterviewEvaluationsPage /></ProtectedRoute>} />
