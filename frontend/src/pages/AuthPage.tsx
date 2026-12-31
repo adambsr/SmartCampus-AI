@@ -4,12 +4,23 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../components/shared/AuthContext'
 import { activate } from '../services/api/auth'
 import { ApiError } from '../services/api/api-error'
+import { safeAuthNext } from '../lib/candidate-journey'
 import './auth.css'
 
 type Mode = 'login' | 'register' | 'activate'
 
 function errorText(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Une erreur inattendue est survenue.'
+  if (!(error instanceof ApiError)) return 'Une erreur inattendue est survenue.'
+  const labels: Record<string, string> = {
+    VALIDATION_ERROR: 'Vérifiez les informations saisies.',
+    INVALID_CREDENTIALS: 'Adresse e-mail ou mot de passe incorrect.',
+    EMAIL_ALREADY_REGISTERED: 'Cette adresse e-mail possède déjà un compte.',
+    LOGIN_RATE_LIMITED: 'Trop de tentatives de connexion. Réessayez plus tard.',
+    REGISTRATION_RATE_LIMITED: 'Trop de tentatives de création de compte. Réessayez plus tard.',
+    ACCOUNT_SESSION_INACTIVE: 'Cette session est inactive. Connectez-vous à nouveau.',
+    INVALID_INVITATION: 'Ce code d’invitation est invalide ou expiré.',
+  }
+  return labels[error.code] ?? 'Opération indisponible. Réessayez ou contactez le support.'
 }
 
 export default function AuthPage({ mode }: { mode: Mode }) {
@@ -27,9 +38,11 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const [activated, setActivated] = useState(false)
 
   if (loading) return <div className="auth-loading">Vérification de la session…</div>
-  if (account && mode !== 'activate') return <Navigate to={account.role === 'candidate' ? '/candidate' : '/staff'} replace />
+  const next = safeAuthNext(params.get('next'))
+  const candidateNext = next === '/staff' ? '/candidate' : next
+  const authQuery = candidateNext === '/candidate' ? '' : `?${new URLSearchParams({ next: candidateNext })}`
+  if (account && mode !== 'activate') return <Navigate to={account.role === 'candidate' ? candidateNext : '/staff'} replace />
 
-  const next = params.get('next') === '/staff' ? '/staff' : '/candidate'
   const title = mode === 'register' ? 'Créer un compte candidat' : mode === 'activate' ? 'Activation de compte sur invitation' : 'Connexion à votre espace'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -47,7 +60,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
       const user = mode === 'register'
         ? await signUp(email, fullName, password)
         : await signIn(email, password)
-      navigate(user.role === 'candidate' ? (next === '/staff' ? '/candidate' : next) : '/staff', { replace: true })
+      navigate(user.role === 'candidate' ? candidateNext : '/staff', { replace: true })
     } catch (caught) {
       setError(errorText(caught))
     } finally {
@@ -74,7 +87,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             <button type="submit" className="auth-submit" disabled={busy}>{busy ? 'Veuillez patienter…' : mode === 'register' ? 'Créer mon compte candidat' : mode === 'activate' ? 'Activer mon compte staff' : 'Se connecter à SmartCampus'} <ArrowRight size={17} /></button>
           </form>}
         <div className="auth-links">
-          {mode === 'login' ? <><p className="auth-divider">AUTRES ACCÈS</p><Link to="/register"><UserRoundPlus size={19} /> Créer un compte candidat</Link><Link to="/activate"><TicketCheck size={19} /> Activer un compte sur invitation</Link></> : <Link to="/login"><UserRound size={18} /> Déjà un compte ? Se connecter</Link>}
+          {mode === 'login' ? <><p className="auth-divider">AUTRES ACCÈS</p><Link to={`/register${authQuery}`}><UserRoundPlus size={19} /> Créer un compte candidat</Link><Link to="/activate"><TicketCheck size={19} /> Activer un compte sur invitation</Link></> : <Link to={`/login${authQuery}`}><UserRound size={18} /> Déjà un compte ? Se connecter</Link>}
         </div>
       </section>
     </div>

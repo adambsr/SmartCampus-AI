@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { ProtectedAction } from '../../services/api/visitor'
+import { applicationStatusLabel } from '../../services/api/candidate'
 
 const labels: Record<ProtectedAction['status'], string> = {
   pending: 'En attente de confirmation',
@@ -42,7 +43,8 @@ export function ProtectedActionCard({ action, busy, onDecision }: Readonly<{
     </div>}
     {receipt && <div role="status" className="sc-action-receipt">
       <p>Référence enregistrée : {receipt.resource_id}.
-        {receipt.application_status ? ` État de la candidature : ${receipt.application_status}.` : ''}
+        {receipt.application_status ? ` État de la candidature : ${applicationStatusLabel(receipt.application_status)}.` : ''}
+        {receipt.appointment_confirmed_at ? ` Confirmé le ${new Date(receipt.appointment_confirmed_at).toLocaleString('fr-FR', { timeZone: 'Africa/Tunis' })} (heure de Tunis).` : ''}
         {receipt.effect === 'existing' ? ' Dossier ou réservation déjà existant.' : ''}
       </p>
       {receipt.resource_kind === 'application' &&

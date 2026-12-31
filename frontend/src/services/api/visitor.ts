@@ -138,7 +138,7 @@ export function conversationSendError(error: unknown): string {
     case 'GROUNDED_SOURCES_CHANGED':
       return 'Les sources ont changé pendant la réponse. Réessayez.'
     default:
-      return error instanceof ApiError ? error.message : 'Impossible d’envoyer le message.'
+      return 'Impossible d’envoyer le message. Réessayez dans un instant.'
   }
 }
 

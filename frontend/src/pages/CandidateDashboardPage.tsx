@@ -11,6 +11,8 @@ import { useAuth } from '../components/shared/AuthContext'
 import { applicationStatusLabel, candidateApi, type Application, type ConversationSummary } from '../services/api/candidate'
 import { clearGuest, linkGuestSession, pendingGuest, validateGuestSession } from '../services/api/visitor'
 import type { CandidateDossier } from '../services/api/staff'
+import { appointmentTime, type Appointment } from '../services/api/appointments'
+import { ApiError } from '../services/api/api-error'
 
 type Part<T> = { data: T | null; loading: boolean; error: string }
 const pending = <T,>(): Part<T> => ({ data: null, loading: true, error: '' })
@@ -28,11 +30,13 @@ export default function CandidateDashboardPage() {
   const [transferNotice, setTransferNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
   const requestedApplication = Number(searchParams.get('application'))
-  const [registration, setRegistration] = useState<{ id: number | null } | null>(
-    Number.isSafeInteger(requestedApplication) && requestedApplication > 0 ? { id: requestedApplication } : null,
+  const requestedProgram = searchParams.get('program')
+  const [registration, setRegistration] = useState<{ id: number | null; programCode?: string } | null>(
+    Number.isSafeInteger(requestedApplication) && requestedApplication > 0 ? { id: requestedApplication }
+      : requestedProgram && /^[A-Za-z0-9-]{1,80}$/.test(requestedProgram) ? { id: null, programCode: requestedProgram } : null,
   )
   const [booking, setBooking] = useState<Application | null>(null)
-  const [bookingNotice, setBookingNotice] = useState('')
+  const [bookingReceipt, setBookingReceipt] = useState<Appointment | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     candidateApi.profile(controller.signal).then(({ data }) => setProfile({ data, loading: false, error: '' })).catch((e: unknown) => { if (!controller.signal.aborted) setProfile({ data: null, loading: false, error: e instanceof Error ? e.message : 'Profil indisponible.' }) })
@@ -59,7 +63,11 @@ export default function CandidateDashboardPage() {
           clearGuest(); setGuest(null); setShowConsent(false); setConversations({ data: data.items, loading: false, error: '' }); setTransferNotice('Vos conversations visiteur ont été transférées.'); return
         }
       } catch { /* retain the transfer error */ }
-      setTransferError(caught instanceof Error ? caught.message : 'Transfert impossible.')
+      setTransferError(caught instanceof ApiError && ['VISITOR_SESSION_EXPIRED', 'INVALID_VISITOR_REFRESH_TOKEN', 'INVALID_VISITOR_SESSION_TOKEN'].includes(caught.code)
+        ? 'La session visiteur a expiré. Le transfert de cette conversation est impossible.'
+        : caught instanceof ApiError && caught.code === 'VISITOR_SESSION_OWNERSHIP_MISMATCH'
+          ? 'La propriété de cette session visiteur n’a pas pu être vérifiée.'
+          : 'Transfert impossible. Réessayez après avoir vérifié votre session visiteur.')
     } finally { setTransferring(false) }
   }
   return <CandidateShell><p className="sc-eyebrow">Espace candidat</p><h1>Bonjour, {profile.data?.full_name || account?.full_name}</h1><p className="sc-page-intro">Consultez votre profil, vos candidatures et les conversations associées à votre compte.</p>{transferNotice && <p className="sc-success" role="status">{transferNotice}</p>}
@@ -86,7 +94,7 @@ export default function CandidateDashboardPage() {
           </li>)}</ul>
         </LoadState>
       </section></div>
-    {bookingNotice && <p className="sc-success" role="status">{bookingNotice}</p>}
+    {bookingReceipt && <p className="sc-success" role="status">Rendez-vous n° {bookingReceipt.id} confirmé pour la candidature n° {bookingReceipt.application_id} : {appointmentTime(bookingReceipt)} (heure de Tunis).</p>}
     <div id="my-appointments"><CandidateAppointments refresh={refresh} /></div>
     <CandidateEquivalences />
     <section className="sc-panel sc-candidate-conversations"><div className="sc-title-row"><h2>Mes conversations</h2>{guest?.conversation_id && <button className="sc-button secondary" onClick={() => setShowConsent(true)}>Conserver ma session visiteur</button>}</div><LoadState loading={conversations.loading} error={conversations.error} empty={conversations.data?.length === 0 ? 'Aucune conversation associée.' : undefined} retry={() => setRefresh((n) => n + 1)}><ul className="sc-simple-list">{conversations.data?.map((item) => <li key={item.id}><span>Conversation du {new Date(item.created_at).toLocaleString('fr-FR')}</span><Link to={`/candidate/conversations/${item.id}`}>Ouvrir <ArrowRight size={17} /></Link></li>)}</ul></LoadState></section>
@@ -94,12 +102,13 @@ export default function CandidateDashboardPage() {
     {registration && !showConsent && <PreRegistrationDialog
       key={registration.id ?? 'new'}
       id={registration.id}
-      close={() => { setRegistration(null); if (searchParams.has('application')) setSearchParams({}) }}
+      initialProgramCode={registration.programCode}
+      close={() => { setRegistration(null); if (searchParams.has('application') || searchParams.has('program')) setSearchParams({}) }}
       onSaved={() => setRefresh((value) => value + 1)}
     />}
-    {booking && !showConsent && <BookingDialog application={booking} close={() => setBooking(null)} onBooked={() => {
+    {booking && !showConsent && <BookingDialog application={booking} close={() => setBooking(null)} onChanged={() => setRefresh((value) => value + 1)} onBooked={(receipt) => {
       setBooking(null)
-      setBookingNotice('Rendez-vous confirmé.')
+      setBookingReceipt(receipt)
       setRefresh((value) => value + 1)
     }} />}
   </CandidateShell>

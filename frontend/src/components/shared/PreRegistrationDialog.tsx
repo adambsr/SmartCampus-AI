@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../services/api/api-error'
 import { applicationStatusLabel, candidateApi, type ApplicationDetail, type ApplicationProfile } from '../../services/api/candidate'
 import { catalogApi, type Campaign, type ProgramSummary } from '../../services/api/catalog'
@@ -47,9 +47,9 @@ async function loadPrograms(signal: AbortSignal) {
   }
 }
 
-type DialogProps = Readonly<{ id: number | null; close: () => void; onSaved: () => void }>
+type DialogProps = Readonly<{ id: number | null; initialProgramCode?: string; close: () => void; onSaved: () => void }>
 
-export default function PreRegistrationDialog({ id, close, onSaved }: DialogProps) {
+export default function PreRegistrationDialog({ id, initialProgramCode, close, onSaved }: DialogProps) {
   const [detail, setDetail] = useState<ApplicationDetail | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -68,19 +68,20 @@ export default function PreRegistrationDialog({ id, close, onSaved }: DialogProp
       setError('')
       setAttempt((value) => value + 1)
     }}>
-      <ApplicationEditor initial={detail} busy={busy} setBusy={setBusy} onSaved={onSaved} />
+      <ApplicationEditor initial={detail} initialProgramCode={initialProgramCode} busy={busy} setBusy={setBusy} onSaved={onSaved} />
     </LoadState>
   </Modal>
 }
 
-function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
+function ApplicationEditor({ initial, initialProgramCode, busy, setBusy, onSaved }: Readonly<{
   initial: ApplicationDetail | null
+  initialProgramCode?: string
   busy: boolean
   setBusy: (busy: boolean) => void
   onSaved: () => void
 }>) {
   const [application, setApplication] = useState(initial)
-  const [programCode, setProgramCode] = useState(initial?.program_code ?? '')
+  const [programCode, setProgramCode] = useState(initial?.program_code ?? initialProgramCode ?? '')
   const [year, setYear] = useState(initial?.campaign_academic_year ?? '')
   const [profile, setProfile] = useState<Partial<ApplicationProfile>>(initial?.profile ?? {})
   const [programs, setPrograms] = useState<ProgramSummary[] | null>(null)
@@ -90,9 +91,15 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
   const [catalogAttempt, setCatalogAttempt] = useState(0)
   const [campaignAttempt, setCampaignAttempt] = useState(0)
   const [consent, setConsent] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [error, setError] = useState('')
   const [issues, setIssues] = useState<ApiErrorDetail[]>([])
   const [notice, setNotice] = useState('')
+  useLayoutEffect(() => {
+    const modal = document.querySelector<HTMLElement>('.sc-modal')
+    modal?.scrollTo({ top: 0 })
+    if (reviewing) modal?.querySelector<HTMLElement>('#application-review-title')?.focus()
+  }, [reviewing])
   const editable = !application || application.status === 'draft'
   const program = programs?.find(({ code }) => code === programCode)
   const institution = program?.institution || (application?.program_code === programCode ? application.institution_code : '')
@@ -127,6 +134,7 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
 
   function resetFeedback() {
     setConsent(false)
+    setReviewing(false)
     setError('')
     setIssues([])
     setNotice('')
@@ -145,6 +153,7 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
 
   function applyResult(data: ApplicationDetail) {
     setApplication(data)
+    setReviewing(false)
     setProgramCode(data.program_code)
     setYear(data.campaign_academic_year ?? '')
     setProfile(data.profile)
@@ -161,8 +170,12 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
         onSaved()
       } else if (caught.code === 'APPLICATION_VALIDATION_FAILED' || caught.code === 'VALIDATION_ERROR' || caught.code === 'INVALID_CAMPAIGN') {
         setError('Vérifiez les champs indiqués.')
+      } else if (caught.code === 'PROGRAM_NOT_FOUND') {
+        setError('Cette formation n’est plus disponible. Choisissez une autre formation.')
+      } else if (caught.code === 'APPLICATION_CONFLICT') {
+        setError('Le dossier a changé. Actualisez la candidature avant de réessayer.')
       } else {
-        setError(caught.message)
+        setError('Enregistrement impossible. Réessayez après avoir actualisé la candidature.')
       }
     } else {
       setError('Enregistrement impossible. Réessayez.')
@@ -192,7 +205,7 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
   }
 
   async function submit() {
-    if (!application || busy || dirty || !consent) return
+    if (!application || busy || dirty || !reviewing || !consent) return
     setError('')
     setIssues([])
     setBusy(true)
@@ -200,6 +213,28 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
       const { data } = await candidateApi.submitApplication(application.id)
       applyResult(data)
       setConsent(false)
+    } catch (caught) {
+      setReviewing(false)
+      showError(caught)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function showReview() {
+    if (!application || busy || dirty) return
+    setError('')
+    setBusy(true)
+    try {
+      const { data } = await candidateApi.application(application.id)
+      applyResult(data)
+      if (data.status !== 'draft') {
+        setError('Ce dossier a changé. Actualisez la candidature avant de poursuivre.')
+      } else if (data.submission_issues.length > 0) {
+        setError('Complétez les champs indiqués avant de soumettre la demande.')
+      } else {
+        setReviewing(true)
+      }
     } catch (caught) {
       showError(caught)
     } finally {
@@ -215,6 +250,23 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
       {application.submitted_at && <div><dt>Date de soumission</dt><dd>{dateTimeLabel.format(new Date(application.submitted_at))}</dd></div>}
     </dl>
   }
+
+  if (reviewing && application) return <section className="sc-pre-registration-review">
+    <h3 id="application-review-title" tabIndex={-1}>Récapitulatif avant soumission</h3>
+    <dl className="sc-facts">
+      <div><dt>Formation</dt><dd>{application.program_name} · {application.institution_code}</dd></div>
+      <div><dt>Campagne</dt><dd>{application.campaign_academic_year || 'Aucune campagne configurée'}</dd></div>
+      <div><dt>Nom complet</dt><dd>{application.profile.full_name}</dd></div>
+      <div><dt>E-mail du compte</dt><dd>{application.profile.email}</dd></div>
+      <div><dt>Niveau d’études actuel</dt><dd>{application.profile.current_level}</dd></div>
+      {application.profile.bac_section && <div><dt>Section du baccalauréat</dt><dd>{application.profile.bac_section}</dd></div>}
+      {application.profile.last_diploma && <div><dt>Dernier diplôme</dt><dd>{application.profile.last_diploma}</dd></div>}
+      {application.profile.last_diploma_specialty && <div><dt>Spécialité du diplôme</dt><dd>{application.profile.last_diploma_specialty}</dd></div>}
+    </dl>
+    <label className="sc-check"><input type="checkbox" checked={consent} disabled={busy} onChange={(event) => setConsent(event.target.checked)} /> J’accepte l’utilisation de mes informations pour le traitement de cette demande de préinscription.</label>
+    {error && <p className="sc-error" role="alert">{error}</p>}
+    <div className="sc-actions"><button type="button" className="sc-button secondary" disabled={busy} onClick={() => { setConsent(false); setReviewing(false) }}>Retour au formulaire</button><button type="button" className="sc-button" disabled={busy || !consent} onClick={submit}>{busy ? 'Soumission…' : 'Confirmer et soumettre'}</button></div>
+  </section>
 
   const guidance = application?.eligibility_guidance
   return <form className="sc-form sc-pre-registration" onSubmit={save}>
@@ -283,18 +335,12 @@ function ApplicationEditor({ initial, busy, setBusy, onSaved }: Readonly<{
         {/^https?:\/\//i.test(guidance.source_url) && <a href={guidance.source_url} target="_blank" rel="noreferrer">Consulter la source officielle</a>}
       </aside>}
       {!dirty && !guidance && <p>Aucune condition publiée disponible pour la comparaison.</p>}
-      <label className="sc-check">
-        <input type="checkbox" checked={consent} disabled={busy || dirty}
-          aria-describedby="application-consent-feedback" onChange={(event) => setConsent(event.target.checked)} />
-        J’accepte l’utilisation de mes informations pour le traitement de cette demande de préinscription.
-      </label>
-      <span id="application-consent-feedback" className="sc-error">{fieldIssue('consent')}</span>
     </>}
     {error && <p className="sc-error" role="alert">{error}</p>}
     {notice && <p className="sc-success" role="status">{notice}</p>}
     <div className="sc-actions">
       <button type="submit" className={application ? 'sc-button secondary' : 'sc-button'} disabled={busy || !programCode || !dirty}>Enregistrer le brouillon</button>
-      {application && <button type="button" className="sc-button" disabled={busy || dirty || !consent} onClick={submit}>Soumettre la demande</button>}
+      {application && <button type="button" className="sc-button" disabled={busy || dirty} onClick={showReview}>Voir le récapitulatif</button>}
     </div>
   </form>
 }

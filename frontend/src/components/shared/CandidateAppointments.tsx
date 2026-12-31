@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ApiError } from '../../services/api/api-error'
-import { appointmentApi, appointmentError, appointmentTime } from '../../services/api/appointments'
+import { appointmentApi, appointmentError, appointmentTime, type Appointment } from '../../services/api/appointments'
 import type { Application } from '../../services/api/candidate'
 import { AppointmentPageNavigation } from './AppointmentPageNavigation'
 import { LoadState } from './LoadState'
@@ -14,7 +14,7 @@ export function CandidateAppointments({ refresh }: Readonly<{ refresh: number }>
     <LoadState loading={page.loading} error={page.error} retry={page.retry}
       empty={page.items.length === 0 ? 'Aucun rendez-vous confirmé.' : undefined}>
       <ul className="sc-simple-list">{page.items.map((appointment) => <li key={appointment.id}>
-        <div><strong>{appointment.institution_code}</strong><p>{appointmentTime(appointment)}</p></div>
+        <div><strong>{appointment.institution_code} · Rendez-vous n° {appointment.id}</strong><p>{appointmentTime(appointment)}</p><small>Candidature n° {appointment.application_id}</small></div>
         <span>Confirmé</span>
       </li>)}</ul>
     </LoadState>
@@ -22,10 +22,11 @@ export function CandidateAppointments({ refresh }: Readonly<{ refresh: number }>
   </section>
 }
 
-export function BookingDialog({ application, close, onBooked }: Readonly<{
+export function BookingDialog({ application, close, onBooked, onChanged }: Readonly<{
   application: Application
   close: () => void
-  onBooked: () => void
+  onBooked: (receipt: Appointment) => void
+  onChanged: () => void
 }>) {
   const load = useCallback((offset: number, signal: AbortSignal) =>
     appointmentApi.available(application.id, offset, signal), [application.id])
@@ -33,20 +34,21 @@ export function BookingDialog({ application, close, onBooked }: Readonly<{
   const [slotId, setSlotId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const selected = page.items.some(({ id }) => id === slotId)
+  const selectedSlot = page.items.find(({ id }) => id === slotId)
 
   async function confirm() {
-    if (slotId === null || !selected || busy) return
+    if (slotId === null || !selectedSlot || busy) return
     setBusy(true)
     setError('')
     try {
-      await appointmentApi.confirm(application.id, slotId)
-      onBooked()
+      const { data } = await appointmentApi.confirm(application.id, slotId)
+      onBooked(data)
     } catch (caught) {
       setError(appointmentError(caught, 'Confirmation impossible. Réessayez.'))
-      if (caught instanceof ApiError && (caught.code === 'SLOT_UNAVAILABLE' || caught.code === 'SLOT_NOT_FOUND')) {
+      if (caught instanceof ApiError && ['SLOT_UNAVAILABLE', 'SLOT_NOT_FOUND', 'APPOINTMENT_OVERLAP', 'APPLICATION_ALREADY_BOOKED', 'APPLICATION_NOT_BOOKABLE'].includes(caught.code)) {
         setSlotId(null)
         page.reloadFirst()
+        if (caught.code === 'APPLICATION_ALREADY_BOOKED' || caught.code === 'APPLICATION_NOT_BOOKABLE') onChanged()
       }
     } finally {
       setBusy(false)
@@ -69,9 +71,10 @@ export function BookingDialog({ application, close, onBooked }: Readonly<{
       </fieldset>
     </LoadState>
     <AppointmentPageNavigation {...page} hasNext={page.hasNext && !busy} hasPrevious={page.hasPrevious && !busy} />
+    {selectedSlot && <p role="status">Créneau choisi : {selectedSlot.institution_code} · {appointmentTime(selectedSlot)} (heure de Tunis).</p>}
     {error && <p className="sc-error" role="alert">{error}</p>}
     <div className="sc-actions">
-      <button type="button" className="sc-button" disabled={!selected || busy} onClick={confirm}>
+      <button type="button" className="sc-button" disabled={!selectedSlot || busy} onClick={confirm}>
         {busy ? 'Confirmation…' : 'Confirmer le rendez-vous'}
       </button>
     </div>

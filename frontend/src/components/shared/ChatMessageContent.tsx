@@ -21,12 +21,16 @@ function pages(source: GroundedSource): string | null {
 
 export function ChatMessageContent({ message }: { message: ChatMessage }) {
   const sources = message.grounding?.sources ?? []
-  if (!sources.length) return <p>{message.content}</p>
+  const status = message.grounding?.status
+  const statusLabel = status === 'clarification_needed' ? 'Précision demandée'
+    : status === 'insufficient_evidence' ? 'Sources insuffisantes' : null
+  if (!sources.length) return <>{statusLabel && <strong className="sc-grounding-state">{statusLabel}</strong>}<p>{message.content}</p></>
 
   const references = new Set(sources.map((source) => `[${source.reference}]`))
   const labelId = `chat-sources-${message.id}`
   const sourceId = (reference: string) => `${labelId}-${reference}`
   return <>
+    {statusLabel && <strong className="sc-grounding-state">{statusLabel}</strong>}
     <p>{message.content.split(citation).map((part, index) =>
       index % 2 === 1 && references.has(part)
         ? <a key={index} href={`#${sourceId(part.slice(1, -1))}`} aria-label={`Source ${part}`}>{part}</a>
