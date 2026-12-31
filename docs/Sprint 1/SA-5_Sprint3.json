@@ -1019,6 +1019,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "indexing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexingSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1036,6 +1046,157 @@
           "updated_at"
         ],
         "title": "DocumentSummary"
+      },
+      "IndexingSummary": {
+        "properties": {
+          "indexed_passages": {
+            "type": "integer",
+            "title": "Indexed Passages"
+          },
+          "latest_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexJob"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "indexed_passages"
+        ],
+        "title": "IndexingSummary"
+      },
+      "IndexJob": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "change_id": {
+            "type": "integer",
+            "title": "Change Id"
+          },
+          "change_type": {
+            "type": "string",
+            "title": "Change Type"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "index",
+              "remove"
+            ],
+            "title": "Action"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "indexed",
+                  "removed",
+                  "superseded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "chunks_stored": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunks Stored"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "change_id",
+          "change_type",
+          "action",
+          "status",
+          "attempts",
+          "created_at"
+        ],
+        "title": "IndexJob",
+        "description": "SA-49: one automatic indexing job of a document."
       },
       "Body_create_document_api_v1_admin_documents_post": {
         "properties": {
@@ -1227,6 +1388,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "indexing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexingSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created_at": {
             "type": "string",

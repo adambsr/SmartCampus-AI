@@ -20,3 +20,7 @@ Implémentation séquentielle SA-87, SA-93, SA-94, SA-96, SA-86 et SA-97 sur `fe
 ## Recette IA réelle — Khaled
 
 Activer les outils catalogue dans le déploiement pilote puis vérifier une conversation propriétaire avec niveau manquant, un bac Math intéressé par le logiciel, une filière incompatible et une source indisponible. Contrôler l'appel réel de `recommend_programs`, les raisons et sources retournées, puis désactiver l'outil via SA-67 et vérifier le refus. La passerelle doit accepter le champ `tools` ; l'ancienne passerelle Kaggle avait retourné HTTP 400 pour ce champ. Aucun modèle n'est installé par ce chantier.
+
+## SA-94 ? suivi vectoriel
+
+Le r?sum? d?indexation est ajout? ? `DocumentSummary` et calcul? dans la requ?te des documents, sans requ?te HTTP par ligne. `DocumentIndexing.tsx` lit les jobs et changements SA-48/49, relance via SA-50 et actualise les traitements actifs toutes les cinq secondes. Aucun pourcentage artificiel. Les r?sultats `superseded`, `removed` et `indexed` restent distincts. 29 tests documentaires/indexation r?ussis sur PostgreSQL jetable avec vrais extraction/d?coupage et embeddings d?terministes. La recette Ollama doit v?rifier embeddings r?els, retrieval de la nouvelle version et exclusion imm?diate apr?s retrait ou d?sactivation SA-67.

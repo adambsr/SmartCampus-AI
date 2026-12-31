@@ -27,6 +27,8 @@ test('document administration confirms withdrawal and preserves version download
   let withdrawals = 0
   const doc = { id: 7, title: 'Règlement pilote', institution: 'IIT', document_type: 'regulation', version: 2, publication_status: 'published', processing_status: 'active', program_code: null, language: 'fr', academic_year: null, source_url: null, has_file: true, updated_at: '2026-12-31T10:00:00Z', files: [{ version: 1, original_name: 'reglement.pdf', uploaded_at: '2026-12-30T10:00:00Z', size_bytes: 100 }] }
   await page.route('**/api/v1/admin/documents/**', (r) => {
+    if (r.request().url().endsWith('/index-jobs')) return r.fulfill({ json: { indexed_passages: 0, items: [] } })
+    if (r.request().url().endsWith('/changes')) return r.fulfill({ json: { items: [] } })
     if (r.request().url().endsWith('/withdraw')) { withdrawals++; doc.publication_status = 'withdrawn' }
     return r.fulfill({ json: doc })
   })
@@ -37,4 +39,21 @@ test('document administration confirms withdrawal and preserves version download
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmer', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Publier', exact: true })).toBeVisible()
   expect(withdrawals).toBe(1)
+})
+
+test('indexing displays a real failed job and retry queues it', async ({ page }) => {
+  await actor(page, 'admin')
+  let retried = false
+  await page.route('**/api/v1/admin/documents/**', (r) => {
+    const path = new URL(r.request().url()).pathname
+    if (path.endsWith('/retry')) { retried = true; return r.fulfill({ json: { retried_job_ids: [8] } }) }
+    if (path.endsWith('/index-jobs')) return r.fulfill({ json: { indexed_passages: 0, items: [{ id: 8, action: 'index', status: retried ? 'pending' : 'failed', attempts: 1, result: null, error_code: retried ? null : 'EMBEDDING_UNAVAILABLE', created_at: '2026-12-31T10:00:00Z' }] } })
+    if (path.endsWith('/changes')) return r.fulfill({ json: { items: [] } })
+    return r.fulfill({ json: { id: 7, title: 'Document pilote', institution: 'IIT', document_type: 'regulation', version: 1, publication_status: 'published', processing_status: 'active', files: [], updated_at: '2026-12-31T10:00:00Z' } })
+  })
+  await page.goto('/staff/documents/7')
+  await expect(page.getByText('Traitement n° 8 · Échec')).toBeVisible()
+  await page.getByRole('button', { name: 'Relancer les traitements échoués' }).click()
+  await expect(page.getByText('Traitement n° 8 · En attente')).toBeVisible()
+  expect(retried).toBe(true)
 })

@@ -29,3 +29,9 @@ export async function downloadDocument(id: string, version: number) {
   const { data } = await apiClient.downloadAuthenticated(`/api/v1/admin/documents/${id}/file?version=${version}`)
   const url = URL.createObjectURL(data); const a = document.createElement('a'); a.href = url; a.download = `document-${id}-v${version}`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+export function indexLabel(job: IndexJob | null | undefined) {
+  if (!job) return 'Aucun traitement enregistré'
+  if (job.status === 'done') return ({ indexed: 'Indexé', removed: 'Passages retirés', superseded: 'Traitement remplacé par une version plus récente' } as Record<string, string>)[job.result ?? ''] ?? 'Traitement terminé'
+  return ({ pending: 'En attente', running: 'En cours', failed: 'Échec' } as Record<string, string>)[job.status] ?? 'État inconnu'
+}
