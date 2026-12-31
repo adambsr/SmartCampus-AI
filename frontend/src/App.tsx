@@ -3,6 +3,7 @@ import LandingPage from './pages/LandingPage'
 import CatalogPage from './pages/CatalogPage'
 import ProgramDetailPage from './pages/ProgramDetailPage'
 import CandidateDashboardPage from './pages/CandidateDashboardPage'
+import CandidateOrientationPage from './pages/CandidateOrientationPage'
 import CandidateEquivalencePage from './pages/CandidateEquivalencePage'
 import CandidateConversationPage from './pages/CandidateConversationPage'
 import CandidateInterviewPage from './pages/CandidateInterviewPage'
@@ -42,6 +43,7 @@ function App() {
           <Route path="/activate" element={<AuthPage mode="activate" />} />
           <Route path="/chat" element={<GuestChatPage />} />
           <Route path="/candidate" element={<ProtectedRoute><CandidateDashboardPage /></ProtectedRoute>} />
+          <Route path="/candidate/orientation" element={<ProtectedRoute><CandidateOrientationPage /></ProtectedRoute>} />
           <Route path="/candidate/equivalences/:id" element={<ProtectedRoute><CandidateEquivalencePage /></ProtectedRoute>} />
           <Route path="/candidate/interviews/:applicationId" element={<ProtectedRoute><CandidateInterviewPage /></ProtectedRoute>} />
           <Route path="/candidate/interviews/:applicationId/report" element={<ProtectedRoute><CandidateInterviewReportPage /></ProtectedRoute>} />
