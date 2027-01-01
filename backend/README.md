@@ -4,6 +4,8 @@ SmartCampus AI backend built with FastAPI, Psycopg, PyJWT, and Alembic. It serve
 
 Sprint 3 adds candidate orientation through SA-66, document indexing summaries, administrator catalogue/payment services, and scoped staff candidate tracking. Deploy migrations `0025_catalogue_management` and `0026_payment_schedules` before this version. The legacy tariff table and programme IDs are preserved. Detailed fees use exact three-decimal money and explicit verification/publication. The guarded import defaults to offline validation and imports official transcriptions only as review drafts. See the [management handoff](../docs/Sprint%203/sa87-sa93-sa94-sa96-sa86-sa97-management-handoff.md) for the exact migration/import commands, permissions, test evidence and real-Ollama acceptance scenarios. These instructions do not authorize changes to a shared database.
 
+Corpus RAG V3 preparation and the test-branch-only document ingestion procedure are in the [Khaled handoff](../docs/Sprint%203/corpus-rag-v3-khaled-handoff.md). The preparation script preserves the original 15 DOCX files, converts seven official IIT Markdown regulations, and verifies the 22-file manifest. The ingestion script uses existing SA-41/42 services, checks the Neon endpoint and revision, and requires a valid admin access token for writes. Neither script publishes documents or runs Ollama.
+
 ## Requirements
 
 - Python 3.11 or newer
