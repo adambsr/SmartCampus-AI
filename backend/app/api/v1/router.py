@@ -3,12 +3,15 @@ from fastapi import APIRouter
 from app.api.v1.endpoints.admission import router as admission_router
 from app.api.v1.endpoints.admin_agent_policy import router as admin_agent_policy_router
 from app.api.v1.endpoints.admin_documents import router as admin_documents_router
+from app.api.v1.endpoints.admin_catalogue import router as admin_catalogue_router
+from app.api.v1.endpoints.admin_payments import router as admin_payments_router
 from app.api.v1.endpoints.admin_equivalence_reports import router as admin_equivalence_router
 from app.api.v1.endpoints.admin_interview_questions import router as admin_interview_questions_router
 from app.api.v1.endpoints.admin_users import router as admin_users_router
 from app.api.v1.endpoints.appointments import router as appointments_router
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.candidates import router as candidates_router
+from app.api.v1.endpoints.staff_candidates import router as staff_candidates_router
 from app.api.v1.endpoints.conversations import router as conversations_router
 from app.api.v1.endpoints.equivalence import router as equivalence_router
 from app.api.v1.endpoints.health import router as health_router
@@ -27,11 +30,14 @@ api_router = APIRouter(responses=ERROR_RESPONSES)
 api_router.include_router(health_router, tags=["Health"])
 api_router.include_router(auth_router, tags=["Account authentication"])
 api_router.include_router(candidates_router, tags=["Candidates"])
+api_router.include_router(staff_candidates_router, tags=["Candidate tracking"])
 api_router.include_router(equivalence_router, tags=["Candidate equivalence"])
 api_router.include_router(admin_equivalence_router, tags=["Equivalence review"])
 api_router.include_router(appointments_router, tags=["Appointments"])
 api_router.include_router(admin_users_router, tags=["User administration"])
 api_router.include_router(admin_documents_router, tags=["Official documents"])
+api_router.include_router(admin_catalogue_router, tags=["Catalogue administration"])
+api_router.include_router(admin_payments_router, tags=["Payment administration"])
 api_router.include_router(admin_agent_policy_router, tags=["Agent policy"])
 api_router.include_router(admin_interview_questions_router, tags=["Interview question bank"])
 api_router.include_router(interviews_router, tags=["Candidate interviews"])

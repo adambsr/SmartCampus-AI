@@ -52,7 +52,7 @@ class SnapshotConnection:
             return Cursor([{**{k: i[k] for k in ("code", "name", "city", "website")},
                             "program_count": sum(p["institution_id"] == i["id"] and p["is_active"] for p in data["programs"])}
                            for i in data["institutions"]])
-        if query.startswith("select id from program") or query.startswith("select id, institution_id, is_active from program"):
+        if query.startswith("select id from program") or query.startswith("select id, institution_id, is_active"):
             return Cursor([{k: p[k] for k in ("id", "institution_id", "is_active")}
                            for p in data["programs"] if p["code"] == params[0].upper()
                            and ("level = 'ingenieur'" not in query or p["level"] == "ingenieur")])
@@ -99,6 +99,8 @@ class SnapshotConnection:
                 rows = [r for r in rows if r["institution_code"] == params["institution"].upper()]
             return Cursor([{**{k: r[k] for k in ("academic_year", "opens_at", "closes_at", "status")},
                             "institution": r["institution_code"]} for r in rows])
+        if "from fee_schedule" in query:
+            return Cursor([])
         if "from tariff" in query:
             return Cursor([{**{k: r[k] for k in ("academic_year", "student_category", "currency", "period", "installments", "is_confirmed", "notes", "source_url")},
                             "amount": Decimal(str(r["amount"])),

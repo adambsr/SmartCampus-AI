@@ -8,6 +8,10 @@ from app.schemas.account import CandidateApplicationsResponse, CandidateProfileR
 from app.schemas.error import ErrorResponse
 from app.schemas.pre_registration import ApplicationCreate, ApplicationDetail, ApplicationDraftUpdate, ApplicationSubmit
 from app.services import accounts, pre_registration
+from app.schemas.agent_tools import RecommendArgs, ToolResult
+from app.core.config import get_settings
+from app.core.errors import AppError
+from app.services import agent_policy, catalog_tools
 
 router = APIRouter(prefix="/candidates", responses=ERROR_RESPONSES)
 PRIVATE_ERRORS = {
@@ -15,6 +19,15 @@ PRIVATE_ERRORS = {
     403: {"model": ErrorResponse, "description": "Role or resource scope denied"},
 }
 APPLICATION_ERRORS = {**PRIVATE_ERRORS, 409: {"model": ErrorResponse, "description": "Application conflict"}}
+
+
+@router.post("/me/orientation", response_model=ToolResult, responses=PRIVATE_ERRORS,
+             summary="Recommend programmes from a candidate-provided profile")
+def orientation(request: RecommendArgs, _: dict = Depends(require_candidate),
+                db: Connection = Depends(get_db)):
+    if not get_settings().catalogue_tools_enabled or "recommend_programs" in agent_policy.disabled_tool_names(db):
+        raise AppError("TOOL_DENIED", "L’orientation est momentanément indisponible.", 403)
+    return catalog_tools.run_validated_tool(db, "recommend_programs", request)
 
 
 @router.get("/me", response_model=CandidateProfileResponse, responses=PRIVATE_ERRORS,

@@ -83,6 +83,7 @@ class DocumentSummary(BaseModel):
     has_file: bool
     published_at: datetime | None = None
     updated_at: datetime
+    indexing: "IndexingSummary | None" = None
 
 
 class DocumentDetail(DocumentSummary):
@@ -149,3 +150,8 @@ class IndexRetry(BaseModel):
 
     document_id: int
     retried_job_ids: list[int]
+
+
+class IndexingSummary(BaseModel):
+    indexed_passages: int
+    latest_job: IndexJob | None = None

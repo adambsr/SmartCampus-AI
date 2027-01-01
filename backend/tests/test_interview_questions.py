@@ -41,7 +41,7 @@ def bank_api(local_api):
     from alembic.config import Config
 
     root = Path(__file__).resolve().parents[2]
-    command.upgrade(Config(str(root / "database/alembic.ini")), "0020_interview_question_bank")
+    command.upgrade(Config(str(root / "database/alembic.ini")), "head")
     return local_api
 
 

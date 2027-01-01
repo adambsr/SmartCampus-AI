@@ -1,3 +1,4 @@
+import type { PaymentSchedule } from '../../components/shared/PaymentSchedules'
 import { apiClient } from './client'
 
 export type ProgramSummary = {
@@ -24,7 +25,7 @@ export type Admission = {
 }
 export type Eligibility = { program_code: string; kind: string; value: string; eligible: boolean | null; reason: string }
 export type Tariff = { academic_year: string; student_category: string; amount: string; currency: string; period: string; installments: number | null; year_total_estimate: string | null; is_confirmed: boolean; notes: string | null; source_url: string | null }
-export type ProgramTariffs = { program_code: string; program_name: string; published: boolean; tariffs: Tariff[]; fee_rules: { rule: string; percent: string | null; source_url: string | null }[]; message: string }
+export type ProgramTariffs = { payment_schedules?: PaymentSchedule[]; program_code: string; program_name: string; published: boolean; tariffs: Tariff[]; fee_rules: { rule: string; percent: string | null; source_url: string | null }[]; message: string }
 export type CatalogFilters = { q?: string; institution?: string; level?: string; field?: string; language?: string; limit?: number; offset?: number }
 
 const query = (values: Record<string, string | number | undefined>) => {

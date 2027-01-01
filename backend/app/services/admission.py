@@ -5,15 +5,16 @@ from typing import Any
 from psycopg import Connection
 
 from app.core.errors import AppError
+from app.services.catalogue_visibility import visible
 
 KINDS = ("bac_section", "prepa_track", "licence_specialty", "diploma")
 
 
 def _program(conn: Connection, code: str) -> dict[str, Any]:
     row = conn.execute(
-        """SELECT p.id, p.code, p.name, p.institution_id, i.code AS institution
+        f"""SELECT p.id, p.code, p.name, p.institution_id, i.code AS institution
            FROM program p JOIN institution i ON i.id = p.institution_id
-           WHERE p.code = upper(%s) AND p.is_active""",
+           WHERE p.code = upper(%s) AND {visible("p", active=True)}""",
         (code,),
     ).fetchone()
     if row is None:
@@ -50,7 +51,7 @@ def get_program_requirements(conn: Connection, program_id: int) -> dict[str, Any
         """SELECT id, entry_level::text AS entry_level, COALESCE(selection_steps, '{}') AS selection_steps,
                   min_average, language_requirement,
                   COALESCE(required_documents, '{}') AS required_documents, notes, source_url
-           FROM admission_requirement WHERE program_id = %s""",
+           FROM admission_requirement WHERE program_id = %s AND """ + visible(""),
         (program_id,),
     ).fetchone()
     if req is None:
@@ -95,28 +96,31 @@ def check_eligibility(conn: Connection, code: str, kind: str, value: str) -> dic
                        else "Not in the published list of accepted backgrounds.")}
 
 
-def get_tariffs(conn: Connection, code: str, academic_year: str | None = None) -> dict[str, Any]:
+def get_tariffs(conn: Connection, code: str, academic_year: str | None = None, *, for_agent=False) -> dict[str, Any]:
+    from app.services.payments import public_schedules
     prog = _program(conn, code)
+    schedules = public_schedules(conn, prog['id'], academic_year, for_agent=for_agent)
     params: dict[str, Any] = {"pid": prog["id"]}
     sql = """SELECT academic_year, student_category::text AS student_category, amount, currency,
                     period::text AS period, installments,
                     CASE WHEN period = 'month' AND installments IS NOT NULL
                          THEN amount * installments END AS year_total_estimate,
                     is_confirmed, notes, source_url
-             FROM tariff WHERE program_id = %(pid)s"""
+             FROM tariff WHERE program_id = %(pid)s AND """ + visible("")
     if academic_year:
         sql += " AND academic_year = %(year)s"
         params["year"] = academic_year
     tariffs = conn.execute(sql + " ORDER BY academic_year DESC, student_category", params).fetchall()
     rules = conn.execute(
-        "SELECT rule, percent, source_url FROM fee_rule WHERE institution_id = %s ORDER BY id",
+        "SELECT rule, percent, source_url FROM fee_rule WHERE institution_id = %s AND " + visible("") + " ORDER BY id",
         (prog["institution_id"],),
     ).fetchall()
-    if not tariffs:
+    if not tariffs and not schedules:
         message = "No fee is published for this program; ask the admissions office."
     elif all(t["is_confirmed"] for t in tariffs):
         message = "Official fees."
     else:
         message = "Fees as shown on the website, not yet confirmed by the admissions office."
-    return {"program_code": prog["code"], "program_name": prog["name"], "published": bool(tariffs),
-            "tariffs": tariffs, "fee_rules": rules, "message": message}
+    return {"program_code": prog["code"], "program_name": prog["name"], "published": bool(tariffs or schedules),
+            "tariffs": tariffs, "fee_rules": rules, "message": message,
+            "payment_schedules": [s.model_dump() for s in schedules]}

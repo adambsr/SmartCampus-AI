@@ -20,7 +20,7 @@ def setup_report(local_api):
     from alembic.config import Config
 
     root = Path(__file__).resolve().parents[2]
-    command.upgrade(Config(str(root / "database/alembic.ini")), "0018_equivalence_report")
+    command.upgrade(Config(str(root / "database/alembic.ini")), "head")
     db, client = local_api.db, local_api.client
     db.execute("""INSERT INTO program (institution_id, code, name, level)
                   SELECT id, 'IIT-ING-GI', 'GI', 'ingenieur' FROM institution WHERE code = 'IIT'""")

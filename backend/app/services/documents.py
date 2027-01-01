@@ -22,6 +22,14 @@ _SELECT = """
            d.publication_status::text AS publication_status, d.status::text AS processing_status,
            d.source_url, d.published_at, d.updated_at, d.created_at, d.created_by, d.updated_by,
            d.published_by, d.withdrawn_at, d.withdrawn_by,
+           json_build_object(
+               'indexed_passages', (SELECT count(*) FROM document_chunk ch WHERE ch.document_id = d.id),
+               'latest_job', (SELECT row_to_json(job) FROM (
+                   SELECT j.*, c.change_type::text AS change_type
+                   FROM document_index_job j JOIN document_change c ON c.id = j.change_id
+                   WHERE j.document_id = d.id ORDER BY j.id DESC LIMIT 1
+               ) job)
+           ) AS indexing,
            EXISTS (SELECT 1 FROM source_document_file f WHERE f.document_id = d.id) AS has_file
     FROM source_document d
     JOIN institution i ON i.id = d.institution_id

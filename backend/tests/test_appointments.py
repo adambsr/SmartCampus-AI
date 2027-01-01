@@ -94,7 +94,7 @@ def local_api(monkeypatch, disposable_postgres_url):
         control.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         try:
             root = Path(__file__).resolve().parents[2]
-            alembic.upgrade(Config(str(root / "database/alembic.ini")), "0010_appointment_booking")
+            alembic.upgrade(Config(str(root / "database/alembic.ini")), "head")
             with connection(autocommit=True) as db, TestClient(app, raise_server_exceptions=False) as client:
                 db.execute("INSERT INTO institution (code, name) VALUES ('IIT', 'IIT'), ('ISB', 'ISB')")
                 db.execute("""INSERT INTO program (institution_id, code, name, level)

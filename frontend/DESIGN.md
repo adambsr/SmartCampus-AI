@@ -1,5 +1,9 @@
 # SmartCampus AI frontend design specification
 
+## Sprint 3 management integration
+
+The approved SA-87/93/94/96/86/97 implementation extends the established candidate/staff shells, typography, controls and cards. Its authorized routes are candidate orientation, admin document/index monitoring, academic catalogue and payment administration, and scoped staff candidate tracking. These replace the former exclusions for those modules in the historical screen inventory below. The user authorized implementation using the existing identity; no separate visual-export gate is introduced. Interfaces remain French, with desktop and 390 px verification and real backend actions. Publication, verification and processing states remain separate, and unknown financial facts stay explicitly unknown.
+
 ## Status and purpose
 
 This is the approved design preparation brief for the next frontend batch. It defines one accessible visual system for Visiteur, Candidat, Responsable entretiens et rendez-vous (`interviewer`), and Administrateur (`admin`). The existing Stitch exports govern refinement of `/` and `/staff`; new Stitch desktop and 390 px mobile exports require review before any screen implementation. The interface copy for this batch is French. Conversation content must accommodate Arabic script and Arabizi.

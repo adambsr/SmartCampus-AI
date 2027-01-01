@@ -1,3 +1,4 @@
+import { PaymentSchedules } from '../components/shared/PaymentSchedules'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router'
@@ -74,7 +75,7 @@ export default function ProgramDetailPage() {
           <Source url={item.source_url} />
         </div>) : <p>Aucun montant sourcé disponible pour cette formation. Contactez le service des admissions.</p>}
         {sourcedRules.length > 0 && <><h3>Règles tarifaires à confirmer</h3><ul className="sc-tariff-rules">{sourcedRules.map((rule, index) => <li key={`${rule.rule}-${index}`}>{rule.rule} <Source url={rule.source_url} /></li>)}</ul></>}
-        <p className="sc-hint">Les dates, montants de chaque versement et moyens de paiement ne sont pas détaillés dans ce catalogue. Vérifiez les modalités auprès du service financier.</p>
+        <PaymentSchedules schedules={tariffs.value?.payment_schedules ?? []} />
       </LoadState></section></aside></div>
     </>}</LoadState>
   </main></PublicShell>

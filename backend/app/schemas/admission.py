@@ -2,6 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel
+from app.schemas.payment import PublicPayment
 
 
 class Campaign(BaseModel):
@@ -67,3 +68,4 @@ class ProgramTariffs(BaseModel):
     tariffs: list[Tariff]
     fee_rules: list[FeeRule]
     message: str
+    payment_schedules: list[PublicPayment] = []

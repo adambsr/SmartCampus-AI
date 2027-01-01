@@ -1723,64 +1723,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/documents:
-    get:
-      x-implementation-status: implemented
-      tags: [Documents officiels]
-      summary: Lister les documents officiels (administrateur)
-      description: SA-41. Corpus officiel IIT/ISB utilisé par le RAG, y compris les pages importées par le crawler.
-      parameters:
-      - {in: query, name: publication_status, schema: {$ref: '#/components/schemas/PublicationStatus'}}
-      - {in: query, name: institution, schema: {type: string, example: IIT}}
-      - {in: query, name: document_type, schema: {$ref: '#/components/schemas/OfficialDocumentType'}}
-      - {in: query, name: program_code, schema: {type: string}}
-      - {in: query, name: q, description: Partie du titre ou de l'identifiant externe, schema: {type: string, minLength: 2}}
-      - {in: query, name: limit, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
-      - {in: query, name: offset, schema: {type: integer, minimum: 0, default: 0}}
-      responses:
-        '200':
-          description: Page de documents, du plus récemment modifié au plus ancien
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/OfficialDocumentList'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationError'}
-    post:
-      x-implementation-status: implemented
-      tags: [Documents officiels]
-      summary: Importer un document officiel (enregistré en brouillon)
-      description: 'SA-41/SA-42. Fichier PDF ou DOCX, 10 Mo maximum (DOCUMENT_MAX_UPLOAD_MB). Le backend vérifie
-        l''extension et la signature du contenu, calcule le SHA-256 et range le fichier hors de git dans DOCUMENT_STORAGE_DIR.
-        Le document est créé en version 1, au statut draft.'
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file, title, document_type, institution]
-              properties:
-                file: {type: string, format: binary, description: PDF ou DOCX ; 10 Mo maximum.}
-                title: {type: string, minLength: 3, maxLength: 300}
-                document_type: {$ref: '#/components/schemas/OfficialDocumentType'}
-                institution: {type: string, description: IIT ou ISB}
-                program_code: {type: string, description: Formation liée ; doit appartenir au même établissement.}
-                language: {type: string, example: fr}
-                academic_year: {type: string, pattern: '^\d{4}-\d{4}$', example: 2026-2027}
-      responses:
-        '201':
-          description: Document créé en brouillon
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/OfficialDocument'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '413':
-          description: Fichier supérieur à la taille maximale.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
-        '422': {$ref: '#/components/responses/ValidationError'}
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1documents'
   /admin/documents/{document_id}:
     parameters:
     - $ref: '#/components/parameters/OfficialDocumentId'
@@ -2902,6 +2845,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /candidates/me/orientation:
+    $ref: './SA-5_Sprint3.json#/paths/~1candidates~1me~1orientation'
+  /programs/{code}/tariffs:
+    $ref: './SA-5_Sprint3.json#/paths/~1programs~1{code}~1tariffs'
+  /admin/catalogue/programs:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs'
+  /admin/catalogue/programs/{code}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}'
+  /admin/catalogue/programs/{code}/admission:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1admission'
+  /admin/catalogue/programs/{code}/specializations:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1specializations'
+  /admin/catalogue/programs/{code}/pathways:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1pathways'
+  /admin/catalogue/programs/{code}/tariffs:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1tariffs'
+  /admin/catalogue/programs/{code}/study-plans:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1programs~1{code}~1study-plans'
+  /admin/catalogue/institutions/{institution}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}'
+  /admin/catalogue/institutions/{institution}/campaigns:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1campaigns'
+  /admin/catalogue/institutions/{institution}/fee-rules:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules'
+  /admin/catalogue/institutions/{institution}/fee-rules/{rule_id}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1catalogue~1institutions~1{institution}~1fee-rules~1{rule_id}'
+  /admin/payment-schedules:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1payment-schedules'
+  /admin/payment-schedules/{schedule_id}:
+    $ref: './SA-5_Sprint3.json#/paths/~1admin~1payment-schedules~1{schedule_id}'
+  /staff/candidates:
+    $ref: './SA-5_Sprint3.json#/paths/~1staff~1candidates'
+  /staff/candidates/{candidate_id}/activity:
+    $ref: './SA-5_Sprint3.json#/paths/~1staff~1candidates~1{candidate_id}~1activity'
 components:
   securitySchemes:
     accountBearer:
