@@ -6,9 +6,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -96,6 +97,36 @@ def import_rows(conn, records, *, actor_id, apply=False):
     return report
 
 
+def validated_target(url):
+    """Accept explicit direct targets with only secure TLS connection options."""
+    parsed = urlsplit(url)
+    if (parsed.scheme not in {'postgresql', 'postgres'} or not parsed.hostname
+            or not parsed.username or not parsed.path.startswith('/') or parsed.path == '/'
+            or parsed.fragment):
+        raise ValueError('An explicit single PostgreSQL target is required')
+    if ',' in parsed.hostname or '/' in parsed.path[1:]:
+        raise ValueError('Multiple or ambiguous PostgreSQL targets are refused')
+    port = parsed.port or 5432
+    options = {}
+    for key, value in parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True):
+        if key in options or key not in {'sslmode', 'channel_binding'}:
+            raise ValueError('Duplicate or unsupported PostgreSQL connection option')
+        options[key] = value
+    if options.get('sslmode', 'require') not in {'require', 'verify-ca', 'verify-full'}:
+        raise ValueError('Insecure PostgreSQL SSL mode')
+    if 'channel_binding' in options and (options['channel_binding'] != 'require' or 'sslmode' not in options):
+        raise ValueError('Channel binding requires explicit secure SSL mode')
+    # Check libpq's interpretation as well as the URL spelling: query options must
+    # never change the connection target used for the reviewed digest.
+    resolved = conninfo_to_dict(url)
+    if (resolved.get('host', '').lower() != parsed.hostname.lower()
+            or resolved.get('port', str(port)) != str(port)
+            or resolved.get('dbname') != unquote(parsed.path[1:])
+            or resolved.get('user') != unquote(parsed.username)):
+        raise ValueError('PostgreSQL target differs from the explicit URL authority')
+    return hashlib.sha256(f'{parsed.hostname}:{port}:{parsed.path}:{parsed.username}'.encode()).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=DEFAULT_SOURCE)
@@ -113,12 +144,9 @@ def main():
         if not args.authorize_database_read or not args.actor_id:
             raise ValueError('Database read authorization and administrator actor ID required')
         url = os.environ.get('DATABASE_URL', '')
-        parsed = urlparse(url)
-        if parsed.scheme not in {'postgresql', 'postgres'} or not parsed.hostname or not parsed.username or not parsed.path or parsed.query:
-            raise ValueError('An explicit single PostgreSQL target without connection overrides is required')
         if any(k.startswith('PG') for k in os.environ):
             raise ValueError('Remove inherited PG connection overrides')
-        target = hashlib.sha256(f'{parsed.hostname}:{parsed.port or 5432}:{parsed.path}:{parsed.username}'.encode()).hexdigest()
+        target = validated_target(url)
         result['target_sha256'] = target
         if args.apply and (not args.authorize_database_write or args.expected_source_sha256 != digest or args.expected_target_sha256 != target):
             raise ValueError('Apply requires write authorization and matching reviewed source/target digests')
