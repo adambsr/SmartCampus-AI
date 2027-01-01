@@ -11,18 +11,18 @@ import os
 import subprocess
 import sys
 
-import httpx
 import psycopg
 from psycopg.rows import dict_row
 
 from app.core.config import Settings
 from app.services import accounts
-from scripts.ingest_corpus_v3 import manifest, verify_target
+from scripts.corpus_target import validate_target_url, verified_api_client, verify_target
+from scripts.ingest_corpus_v3 import manifest
 
 
 EMAIL = "corpus-admin@example.com"
 NAME = "Corpus Test Administrator"
-LOGIN_URL = "http://127.0.0.1:8000/api/v1/auth/login"
+LOGIN_PATH = "/api/v1/auth/login"
 
 
 def main() -> None:
@@ -31,6 +31,7 @@ def main() -> None:
     if not url or settings.database_url != url:
         raise SystemExit("Set DATABASE_URL explicitly to the authorized test endpoint")
     manifest()
+    validate_target_url(url, "test")
     with psycopg.connect(url, row_factory=dict_row, autocommit=True) as conn:
         verify_target(conn, url, "test")
         existing = conn.execute(
@@ -62,10 +63,10 @@ def main() -> None:
         else:
             user_id = existing["id"]
             print(f"Using existing dedicated test administrator id={user_id}; account unchanged.")
-    with httpx.Client(timeout=30) as client:
-        response = client.post(LOGIN_URL, json={"email": EMAIL, "password": password})
-        response.raise_for_status()
-        auth = response.json()
+        with verified_api_client(conn, url) as client:
+            response = client.post(LOGIN_PATH, json={"email": EMAIL, "password": password})
+            response.raise_for_status()
+            auth = response.json()
     del password
     if auth.get("user", {}).get("id") != user_id or auth["user"]["role"] != "admin":
         raise SystemExit("Login endpoint did not authenticate the dedicated test administrator")

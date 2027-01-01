@@ -7,13 +7,8 @@ $workspace = Split-Path (Split-Path $backend -Parent) -Parent
 Set-Location $backend
 
 if (-not $env:DATABASE_URL) { throw 'DATABASE_URL must be set to smartcampus-test.' }
-$target = [uri]$env:DATABASE_URL
-if ($target.Host -notin @(
-    'ep-royal-cherry-bgk0edh9.c-9.eu-central-1.aws.neon.tech',
-    'ep-royal-cherry-bgk0edh9-pooler.c-9.eu-central-1.aws.neon.tech'
-) -or $target.AbsolutePath -ne '/neondb') {
-    throw 'Refusing a non-test Neon endpoint.'
-}
+& (Join-Path $backend '.venv\Scripts\python.exe') -c 'import os; from scripts.corpus_target import validate_target_url; validate_target_url(os.environ["DATABASE_URL"], "test")'
+if ($LASTEXITCODE -ne 0) { throw 'Refusing an unsafe or non-test Neon endpoint.' }
 
 $secretDir = Join-Path $workspace '.credentials'
 $secretFile = Join-Path $secretDir 'corpus-admin-test.dpapi'
